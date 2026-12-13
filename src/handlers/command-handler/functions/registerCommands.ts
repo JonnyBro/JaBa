@@ -1,3 +1,4 @@
+import { getDevGuildIds } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { ExtendedClient } from "@/structures/client.js";
 import { CommandData, CommandFileObject } from "@/types.js";
@@ -23,9 +24,7 @@ const handleRegistration = async (client: ExtendedClient, commands: CommandFileO
 
 	await syncCommands(client.application!.commands, globalCommands, "global");
 
-	const devGuildsIds = client.configService.get<string>("DEV_GUILDS_IDS").split(" ").filter(Boolean);
-
-	for (const guildId of devGuildsIds) {
+	for (const guildId of getDevGuildIds()) {
 		const guild = client.guilds.cache.get(guildId) || (await client.guilds.fetch(guildId).catch(() => null));
 
 		if (!guild) {

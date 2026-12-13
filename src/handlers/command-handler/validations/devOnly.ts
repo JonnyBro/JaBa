@@ -1,11 +1,9 @@
-import { replyError } from "@/helpers/functions.js";
+import { getDevGuildIds, replyError } from "@/helpers/functions.js";
 import { BuiltInValidationParams } from "@/types.js";
 import { ChannelType } from "discord.js";
 
 export default function ({ interaction, targetCommand, client }: BuiltInValidationParams) {
 	if (interaction.isAutocomplete()) return;
-
-	const devGuildsIds = client.configService.get<string[]>("DEV_GUILDS_IDS");
 
 	if (!targetCommand.options?.devOnly) return;
 	if (!interaction.isRepliable()) return;
@@ -18,7 +16,7 @@ export default function ({ interaction, targetCommand, client }: BuiltInValidati
 		return true;
 	}
 
-	if (interaction.inGuild() && !devGuildsIds.includes(interaction.guildId)) {
+	if (interaction.inGuild() && !getDevGuildIds().includes(interaction.guildId)) {
 		replyError(interaction, "This command is only available in development servers", null, {
 			ephemeral: true,
 		});

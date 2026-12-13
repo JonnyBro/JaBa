@@ -34,6 +34,9 @@ export const formatReply = (message: string, prefixEmoji?: string) => {
 	return prefixEmoji ? `${emoji.toString()} ${message}` : `${message}`;
 };
 
+export const getDevGuildIds = () =>
+	(useClient().configService.get<string>("DEV_GUILDS_IDS") ?? "").split(" ").filter(Boolean);
+
 export const asyncForEach = async <T>(collection: T[], callback: (item: T) => Promise<void>) => {
 	for (const item of collection) await callback(item);
 };

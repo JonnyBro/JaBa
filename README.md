@@ -25,11 +25,7 @@ JaBa is an open-source Discord Bot written in [TypeScript](https://www.typescrip
 
 ### Selfhosting
 
-> [!WARNING]
-> Somewhat outdated! Don't follow if you don't really know what your are doing.\
-> I'll rewrite it sometime later.
-
-You can also host JaBa yourself! Follow [this instruction](https://github.com/JonnyBro/JaBa/wiki/Self-Hosting) to learn how.
+You can also host JaBa yourself! Follow [the instructions in the wiki](https://github.com/JonnyBro/JaBa/wiki/Self-Hosting).
 
 ## Links
 
