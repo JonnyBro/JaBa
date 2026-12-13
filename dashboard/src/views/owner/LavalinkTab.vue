@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { destroyPlayer, getLavalink } from "@/api";
+import { destroyPlayer, getLavalink, getLavalinkMetrics, lavalinkLogsSocketUrl } from "@/api";
 import EmptyState from "@/components/common/EmptyState.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
 import StatTile from "@/components/common/StatTile.vue";
+import LavalinkMetrics from "@/components/owner/LavalinkMetrics.vue";
+import LogViewer from "@/components/owner/LogViewer.vue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,9 +16,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
+const LOG_LEVELS = ["ERROR", "WARN", "INFO", "DEBUG", "TRACE"];
+
 const { t } = useI18n();
 const queryClient = useQueryClient();
 const lavalink = useQuery({ queryKey: ["owner", "lavalink"], queryFn: getLavalink, refetchInterval: 5_000 });
+// Lavalink writes every request to its log, so ask for the metrics less often
+const metrics = useQuery({
+	queryKey: ["owner", "lavalink-metrics"],
+	queryFn: getLavalinkMetrics,
+	refetchInterval: 30_000,
+});
+
+const nodeMetrics = (id: string) => metrics.data.value?.find(node => node.id === id);
 
 const megabytes = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`;
 const percent = (load: number) => `${Math.round(load * 100)}%`;
@@ -66,6 +78,19 @@ const destroy = useMutation({
 					"
 				/>
 			</div>
+
+			<template v-if="node.connected">
+				<LavalinkMetrics v-if="nodeMetrics(node.id)?.data" :metrics="nodeMetrics(node.id)!.data!" />
+				<p v-else-if="nodeMetrics(node.id)?.status === 'disabled'" class="text-sm text-muted-foreground">
+					{{ $t("owner.lavalink.metrics.disabled") }}
+				</p>
+				<p
+					v-else-if="metrics.isError.value || nodeMetrics(node.id)?.status === 'failed'"
+					class="text-sm text-muted-foreground"
+				>
+					{{ $t("owner.lavalink.metrics.unavailable") }}
+				</p>
+			</template>
 		</section>
 
 		<section class="space-y-3">
@@ -87,7 +112,7 @@ const destroy = useMutation({
 							<TableCell class="max-w-56">
 								<p class="truncate">{{ player.guildName }}</p>
 								<p v-if="player.voiceChannel" class="truncate text-sm text-muted-foreground">
-									🔊 {{ player.voiceChannel }}
+									{{ player.voiceChannel }}
 								</p>
 							</TableCell>
 							<TableCell class="max-w-72">
@@ -113,6 +138,15 @@ const destroy = useMutation({
 					</TableBody>
 				</Table>
 			</div>
+		</section>
+
+		<section class="space-y-3">
+			<h3 class="hud-title text-lg">{{ $t("owner.lavalink.logs") }}</h3>
+			<LogViewer
+				:url="lavalinkLogsSocketUrl()"
+				:levels="LOG_LEVELS"
+				:missing-text="$t('owner.lavalink.logsMissing')"
+			/>
 		</section>
 	</div>
 </template>

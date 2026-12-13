@@ -39,6 +39,7 @@ import type {
 	GuildTickets,
 	GuildStanding,
 	LavalinkInfo,
+	LavalinkNodeMetrics,
 	LevelSettings,
 	Me,
 	MemberSort,
@@ -291,14 +292,18 @@ export const getGuildLeaderboard = (id: string, type: GuildLeaderboardType) =>
 // Owner
 const del = async <T>(url: string) => (await api.delete<Response<T>>(url)).data.data;
 
-export const ownerLogsSocketUrl = () =>
-	`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/owner/logs/ws`;
+const ownerSocketUrl = (path: string) =>
+	`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/owner${path}`;
+
+export const ownerLogsSocketUrl = () => ownerSocketUrl("/logs/ws");
+export const lavalinkLogsSocketUrl = () => ownerSocketUrl("/lavalink/logs/ws");
 export const getBotSettings = () => get<BotSettings>("/api/owner/settings");
 export const updateBotSettings = async (body: Partial<BotSettings>) =>
 	(await api.patch<Response<BotSettings>>("/api/owner/settings", body)).data.data;
 export const getOwnerGuilds = () => get<OwnerGuild[]>("/api/owner/guilds");
 export const leaveGuild = (id: string) => post<{ ok: true }>(`/api/owner/guilds/${encodeURIComponent(id)}/leave`);
 export const getLavalink = () => get<LavalinkInfo>("/api/owner/lavalink");
+export const getLavalinkMetrics = () => get<LavalinkNodeMetrics[]>("/api/owner/lavalink/metrics");
 export const destroyPlayer = (guildId: string) =>
 	post<{ ok: true }>(`/api/owner/lavalink/players/${encodeURIComponent(guildId)}/destroy`);
 export const getTasks = () => get<{ tasks: CronTaskInfo[]; migrations: MigrationInfo[] }>("/api/owner/tasks");

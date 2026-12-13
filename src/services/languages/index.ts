@@ -62,14 +62,7 @@ export default class InternationalizationService {
 		return { namespaces: [...new Set(namespaces)], languages };
 	}
 
-	public translate(
-		key: string,
-		options?:
-			| TOptionsBase
-			| {
-				[key: string]: string;
-			},
-	) {
+	public translate(key: string, options?: TOptionsBase | Record<string, string>) {
 		const lng = options?.lng || this.options.defaultLanguage;
 		return i18next.t(key, { lng, ...options });
 	}

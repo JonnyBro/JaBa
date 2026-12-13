@@ -807,7 +807,32 @@
 			"listeners": "Слухачі",
 			"queue": "Черга",
 			"destroy": "Зупинити плеєр",
-			"destroyed": "Плеєр зупинено"
+			"destroyed": "Плеєр зупинено",
+			"logs": "Логи Lavalink",
+			"logsMissing": "Файл логів Lavalink не знайдено. Перевірте LAVALINK_LOGS_DIR у .env бота.",
+			"metrics": {
+				"sinceStart": "Рахується з останнього запуску Lavalink",
+				"played": "Запущено треків",
+				"failed": "Помилки завантаження",
+				"failedHint": "{failed} із {total} запитів",
+				"gc": "Середня пауза GC",
+				"gcHint": "Пауз: {value}",
+				"errors": "Помилки в лозі",
+				"warnings": "Попереджень: {value}",
+				"sources": "Треки за джерелами",
+				"loads": "Результати завантаження",
+				"guilds": "Треки за серверами",
+				"unknown": "Невідомо",
+				"disabled": "Метрики вимкнено. Увімкніть metrics.prometheus.enabled в application.yml у Lavalink і перезапустіть його.",
+				"unavailable": "Не вдалося отримати метрики, подробиці в логах бота",
+				"results": {
+					"track": "Трек",
+					"playlist": "Плейлист",
+					"search": "Пошук",
+					"empty": "Не знайдено",
+					"error": "Помилка"
+				}
+			}
 		},
 		"stats": {
 			"days": "{n} днів",

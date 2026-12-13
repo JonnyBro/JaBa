@@ -807,7 +807,32 @@
 			"listeners": "Listeners",
 			"queue": "Queue",
 			"destroy": "Stop the player",
-			"destroyed": "Player stopped"
+			"destroyed": "Player stopped",
+			"logs": "Lavalink logs",
+			"logsMissing": "The Lavalink log file was not found. Check LAVALINK_LOGS_DIR in the bot's .env.",
+			"metrics": {
+				"sinceStart": "Counted since the last Lavalink start",
+				"played": "Tracks played",
+				"failed": "Failed loads",
+				"failedHint": "{failed} of {total} requests",
+				"gc": "Average GC pause",
+				"gcHint": "Pauses: {value}",
+				"errors": "Errors in the log",
+				"warnings": "Warnings: {value}",
+				"sources": "Plays by source",
+				"loads": "Load results",
+				"guilds": "Plays by server",
+				"unknown": "Unknown",
+				"disabled": "Metrics are off. Set metrics.prometheus.enabled to true in the Lavalink application.yml and restart it.",
+				"unavailable": "Couldn't get the metrics, see the bot logs",
+				"results": {
+					"track": "Track",
+					"playlist": "Playlist",
+					"search": "Search",
+					"empty": "Nothing found",
+					"error": "Error"
+				}
+			}
 		},
 		"stats": {
 			"days": "{n} days",

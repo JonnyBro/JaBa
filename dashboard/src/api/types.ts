@@ -348,6 +348,23 @@ export type LavalinkInfo = {
 	}[];
 };
 
+type MetricCount = { key: string; count: number };
+
+export type LavalinkMetrics = {
+	played: number;
+	sources: MetricCount[];
+	guilds: MetricCount[];
+	loads: MetricCount[];
+	gc: { count: number; seconds: number };
+	logs: { errors: number; warnings: number };
+};
+
+export type LavalinkNodeMetrics = {
+	id: string;
+	status: "ok" | "disabled" | "failed";
+	data: LavalinkMetrics | null;
+};
+
 export type CronTaskInfo = {
 	name: string;
 	schedule: string;

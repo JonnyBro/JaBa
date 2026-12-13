@@ -1,4 +1,6 @@
-import { getRecentLogs, logEvents } from "@/helpers/logger.js";
+import { followLavalinkLog } from "@/helpers/lavalink-log.js";
+import { getLavalinkMetrics } from "@/helpers/lavalink-metrics.js";
+import logger, { getRecentLogs, logEvents } from "@/helpers/logger.js";
 import { notifyMusicChange } from "@/helpers/music-events.js";
 import { applyPresence } from "@/helpers/presence.js";
 import { getMigrationStatus } from "@/migrations/index.js";
@@ -117,6 +119,26 @@ export default async function ownerRoutes(fastify: FastifyInstance) {
 		return send(reply, { nodes, players });
 	});
 
+	fastify.get("/lavalink/metrics", async (_req, reply) => {
+		const nodes = [...useClient().lavalink.nodeManager.nodes.values()].filter(node => node.connected);
+
+		const metrics = await Promise.all(
+			nodes.map(async node => {
+				try {
+					const data = await getLavalinkMetrics(node);
+
+					return { id: node.id, status: data ? "ok" : "disabled", data };
+				} catch (error) {
+					logger.warn(`[Lavalink] Failed to get metrics of node "${node.id}":`, error);
+
+					return { id: node.id, status: "failed", data: null };
+				}
+			}),
+		);
+
+		return send(reply, metrics);
+	});
+
 	fastify.post("/lavalink/players/:guildId/destroy", async (req, reply) => {
 		const guildId = (req.params as { guildId: string }).guildId;
 		const player = useClient().lavalink.getPlayer(guildId);
@@ -222,6 +244,17 @@ export default async function ownerRoutes(fastify: FastifyInstance) {
 				.map(([command, count]) => ({ command, count }))
 				.sort((a, b) => b.count - a.count),
 		});
+	});
+
+	fastify.get("/lavalink/logs/ws", { websocket: true }, socket => {
+		const sendMessage = (type: string, data?: unknown) => socket.send(JSON.stringify({ type, data }));
+
+		const stop = followLavalinkLog({
+			onHistory: lines => sendMessage("history", lines),
+			onLines: lines => sendMessage("lines", lines),
+			onMissing: () => sendMessage("missing"),
+		});
+		socket.on("close", stop);
 	});
 
 	fastify.get("/logs/ws", { websocket: true }, socket => {
