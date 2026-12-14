@@ -12,15 +12,18 @@ import {
 	ContainerComponent,
 	Guild,
 	GuildMember,
+	GuildTextBasedChannel,
 	Message,
 	MessageFlags,
 	PermissionsBitField,
+	SnowflakeUtil,
 	TextDisplayComponent,
 } from "discord.js";
 
 const UNDO_ID = "honeypot_undo";
 const HANDLING_TTL = 30_000;
 const HOUR = 3_600_000;
+const BULK_DELETE_LIMIT = 100;
 
 /** Members being punished right now, so a burst of spam doesn't punish them several times */
 const handling = new Set<string>();
@@ -33,8 +36,12 @@ const t = (guild: Guild, key: string, args?: Record<string, unknown>) =>
 export const getHoneypotSettings = async (guildId: string) =>
 	(await useClient().getGuildData(guildId)).plugins.honeypot;
 
-export const isHoneypotChannel = async (guildId: string, channelId: string) =>
-	(await getHoneypotSettings(guildId)).channels.some(channel => channel.id === channelId);
+/** Threads inside a trap channel count as the trap too */
+const isTrap = (settings: HoneypotSettings, channel: GuildTextBasedChannel) =>
+	settings.channels.some(({ id }) => id === channel.id || (channel.isThread() && id === channel.parentId));
+
+export const isHoneypotChannel = async (channel: GuildTextBasedChannel) =>
+	isTrap(await getHoneypotSettings(channel.guildId), channel);
 
 const isExempt = (member: GuildMember) =>
 	member.id === member.guild.ownerId ||
@@ -128,7 +135,7 @@ const punish = async (member: GuildMember, settings: HoneypotSettings, reason: s
 	}
 };
 
-// Bans clean up the messages on Discord's side, timeouts don't, so this goes through what the bot has seen
+// Discord's cleanup on a ban can miss some messages, so this runs after any punishment
 const deleteRecentMessages = async (guild: Guild, userId: string, hours: number) => {
 	if (!hours) return;
 
@@ -137,13 +144,21 @@ const deleteRecentMessages = async (guild: Guild, userId: string, hours: number)
 	for (const channel of guild.channels.cache.values()) {
 		if (!channel.isTextBased()) continue;
 
-		const messages = channel.messages.cache.filter(m => m.author.id === userId && m.createdTimestamp >= since);
-		if (messages.size === 1)
-			await messages
-				.first()
-				?.delete()
-				.catch(() => {});
-		else if (messages.size > 1) await channel.bulkDelete(messages, true).catch(() => {});
+		// Fetching fills the cache, so messages sent before the bot started get deleted too
+		if (
+			(channel.isVoiceBased() || channel.isThread()) &&
+			channel.lastMessageId &&
+			SnowflakeUtil.timestampFrom(channel.lastMessageId) >= since
+		)
+			await channel.messages
+				.fetch({ limit: 100 })
+				.catch(error => logger.warn(`[Honeypot] Can't read messages in ${channel.id}:`, error));
+
+		const messages = [
+			...channel.messages.cache.filter(m => m.author?.id === userId && m.createdTimestamp >= since).values(),
+		];
+		for (let i = 0; i < messages.length; i += BULK_DELETE_LIMIT)
+			await channel.bulkDelete(messages.slice(i, i + BULK_DELETE_LIMIT), true).catch(() => {});
 	}
 };
 
@@ -167,7 +182,7 @@ const undoButton = async (guild: Guild, action: HoneypotAction, userId: string) 
 export const handleHoneypotMessage = async (message: Message<true>) => {
 	const { guild } = message;
 	const settings = await getHoneypotSettings(guild.id);
-	if (!settings.channels.some(channel => channel.id === message.channelId)) return;
+	if (!isTrap(settings, message.channel)) return;
 
 	const member = message.member ?? (await guild.members.fetch(message.author.id).catch(() => null));
 	if (!member || isExempt(member)) return;
@@ -187,7 +202,7 @@ export const handleHoneypotMessage = async (message: Message<true>) => {
 	if (settings.dm && canPunish) await sendDm(member, settings);
 
 	const punished = await punish(member, settings, await t(guild, "REASON", { channel: message.channel.name }));
-	if (settings.action === "timeout" || !punished) await deleteRecentMessages(guild, member.id, settings.deleteHours);
+	await deleteRecentMessages(guild, member.id, settings.deleteHours);
 
 	const ends = timestamp(Date.now() + settings.timeoutMinutes * 60_000);
 	const result = punished ? `HONEYPOT_${settings.action.toUpperCase()}` : "HONEYPOT_FAILED";

@@ -9,9 +9,9 @@ export const data = {
 
 export async function run(message: Message | PartialMessage) {
 	const guild = message.guild;
-	if (!guild || message.author?.bot || message.system) return;
+	if (!guild || message.channel.isDMBased() || message.author?.bot || message.system) return;
 	// The honeypot logs these itself, with the forwarded message
-	if (await isHoneypotChannel(guild.id, message.channelId)) return;
+	if (await isHoneypotChannel(message.channel)) return;
 
 	const parentId = message.channel.isThread() ? message.channel.parentId : null;
 

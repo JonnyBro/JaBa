@@ -6,5 +6,8 @@ export const getSendableChannel = (guild: Guild, channelId: unknown, extra: Perm
 
 	const required = [PermissionsBitField.Flags.ViewChannel, PermissionsBitField.Flags.SendMessages, ...extra];
 
+	// Without Connect Discord also hides the chat of a voice channel
+	if (channel.isVoiceBased()) required.push(PermissionsBitField.Flags.Connect);
+
 	return channel.permissionsFor(guild.members.me).has(required) ? channel : null;
 };

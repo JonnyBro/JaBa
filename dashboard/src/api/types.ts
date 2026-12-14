@@ -62,6 +62,7 @@ export type GuildInfo = {
 export type GuildDetails = GuildInfo & {
 	settings: GuildSettings;
 	channels: GuildChannel[];
+	voiceChannels: GuildChannel[];
 	roles: GuildRole[];
 	languages: GuildLanguage[];
 };

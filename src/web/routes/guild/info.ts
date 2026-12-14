@@ -19,15 +19,18 @@ export default async function infoRoutes(fastify: FastifyInstance) {
 
 		if (!req.canManage) return send(reply, info);
 
-		const channels = guild.channels.cache
-			.filter(c => c.type === ChannelType.GuildText || c.type === ChannelType.GuildAnnouncement)
-			.sort((a, b) => a.rawPosition - b.rawPosition)
-			.map(c => ({ id: c.id, name: c.name, category: c.parent?.name ?? null }));
+		const listChannels = (...types: ChannelType[]) =>
+			[...guild.channels.cache.values()]
+				.filter(c => !c.isThread())
+				.filter(c => types.includes(c.type))
+				.sort((a, b) => a.rawPosition - b.rawPosition)
+				.map(c => ({ id: c.id, name: c.name, category: c.parent?.name ?? null }));
 
 		return send(reply, {
 			...info,
 			settings: await getSettings(guild.id),
-			channels,
+			channels: listChannels(ChannelType.GuildText, ChannelType.GuildAnnouncement),
+			voiceChannels: listChannels(ChannelType.GuildVoice, ChannelType.GuildStageVoice),
 			roles: guild.roles.cache
 				.filter(role => role.id !== guild.id && !role.managed)
 				.sort((a, b) => b.position - a.position)

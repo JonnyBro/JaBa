@@ -83,9 +83,11 @@ const missingPermission = computed(() => {
 
 const previewText = computed(() => form.warningText.trim() || honeypot.data.value?.defaultWarnings[form.action] || "");
 
-const channelName = (id: string) => props.guild.channels.find(c => c.id === id)?.name ?? id;
+const allChannels = computed(() => [...props.guild.channels, ...props.guild.voiceChannels]);
 
-const freeChannels = computed(() => props.guild.channels.filter(c => !form.channels.includes(c.id)));
+const channelName = (id: string) => allChannels.value.find(c => c.id === id)?.name ?? id;
+
+const freeChannels = computed(() => allChannels.value.filter(c => !form.channels.includes(c.id)));
 
 // The select only serves to pick a channel, it goes back to empty right after
 const toAdd = ref<string | null>(null);
