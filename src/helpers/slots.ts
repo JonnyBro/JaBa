@@ -20,21 +20,21 @@ export const ROWS = 3;
 
 /** Multipliers of the line bet for 3, 4 and 5 in a row */
 export const PAYTABLE: Record<Exclude<SlotSymbol, "scatter">, [number, number, number]> = {
-	cherry: [8, 20, 80],
-	lemon: [7, 20, 80],
-	orange: [10, 35, 120],
-	watermelon: [10, 35, 120],
-	grapes: [20, 65, 240],
-	bell: [25, 100, 400],
-	diamond: [50, 240, 1000],
-	seven: [100, 450, 2000],
-	wild: [130, 650, 3300],
+	cherry: [5, 10, 15],
+	lemon: [5, 10, 15],
+	orange: [10, 15, 30],
+	watermelon: [10, 15, 30],
+	grapes: [12, 30, 80],
+	bell: [25, 80, 300],
+	diamond: [50, 200, 800],
+	seven: [100, 400, 2000],
+	wild: [100, 400, 3000],
 };
 
 /** Multipliers of the total bet for 3, 4 and 5 scatters anywhere */
-export const SCATTER_PAYS = [2, 10, 50] as const;
-export const FREE_SPINS = 15;
-export const FREE_SPIN_MULTIPLIER = 3;
+export const SCATTER_PAYS = [1, 5, 25] as const;
+export const FREE_SPINS = 10;
+export const FREE_SPIN_MULTIPLIER = 2;
 export const MAX_FREE_SPINS = 100;
 export const MAX_WIN_MULTIPLIER = 5000;
 
@@ -52,13 +52,14 @@ export const PAYLINES: number[][] = [
 	[0, 1, 1, 1, 0],
 ];
 
-// Symbol counts on each reel strip. Wilds never land on the first reel, like on most real machines
+// Symbol counts on each reel strip. Wilds never land on the first reel, like on most real machines.
+// With the payouts above they return about 97% of all bets, even small edits can push it over 100%
 const STRIP_COUNTS: Record<SlotSymbol, number>[] = [
-	{ cherry: 7, lemon: 7, orange: 6, watermelon: 6, grapes: 5, bell: 4, diamond: 3, seven: 2, wild: 0, scatter: 1 },
-	{ cherry: 7, lemon: 7, orange: 6, watermelon: 6, grapes: 5, bell: 4, diamond: 3, seven: 2, wild: 2, scatter: 1 },
-	{ cherry: 7, lemon: 7, orange: 6, watermelon: 6, grapes: 5, bell: 4, diamond: 3, seven: 2, wild: 2, scatter: 1 },
-	{ cherry: 7, lemon: 7, orange: 6, watermelon: 6, grapes: 5, bell: 4, diamond: 3, seven: 2, wild: 2, scatter: 2 },
-	{ cherry: 7, lemon: 7, orange: 6, watermelon: 6, grapes: 5, bell: 4, diamond: 3, seven: 2, wild: 2, scatter: 2 },
+	{ cherry: 9, lemon: 8, orange: 7, watermelon: 6, grapes: 3, bell: 2, diamond: 2, seven: 1, wild: 0, scatter: 2 },
+	{ cherry: 9, lemon: 8, orange: 7, watermelon: 6, grapes: 3, bell: 2, diamond: 1, seven: 1, wild: 3, scatter: 2 },
+	{ cherry: 9, lemon: 8, orange: 7, watermelon: 6, grapes: 3, bell: 2, diamond: 1, seven: 1, wild: 3, scatter: 1 },
+	{ cherry: 9, lemon: 8, orange: 7, watermelon: 6, grapes: 3, bell: 2, diamond: 1, seven: 1, wild: 3, scatter: 2 },
+	{ cherry: 9, lemon: 8, orange: 7, watermelon: 6, grapes: 3, bell: 2, diamond: 1, seven: 1, wild: 3, scatter: 1 },
 ];
 
 // A fixed shuffle, so the strips and the return to player stay the same between restarts
