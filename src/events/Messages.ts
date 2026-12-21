@@ -92,7 +92,7 @@ const handleLinkQuote = async (message: Message) => {
 					.setURL(msg.url),
 				new ButtonBuilder()
 					.setCustomId(DELETE_BUTTON_ID)
-					.setEmoji("1273665480451948544")
+					.setEmoji("🗑️")
 					.setStyle(ButtonStyle.Danger),
 			),
 		);
