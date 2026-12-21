@@ -90,10 +90,7 @@ const handleLinkQuote = async (message: Message) => {
 					.setLabel(await translateContext(message, "misc:QUOTE_JUMP"))
 					.setStyle(ButtonStyle.Link)
 					.setURL(msg.url),
-				new ButtonBuilder()
-					.setCustomId(DELETE_BUTTON_ID)
-					.setEmoji("🗑️")
-					.setStyle(ButtonStyle.Danger),
+				new ButtonBuilder().setCustomId(DELETE_BUTTON_ID).setEmoji("🗑️").setStyle(ButtonStyle.Danger),
 			),
 		);
 
