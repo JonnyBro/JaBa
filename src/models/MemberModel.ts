@@ -45,6 +45,10 @@ export interface IMemberSchema {
 		rob: number;
 		daily: number;
 	};
+	/** The job /work uses, null is the free one */
+	job: string | null;
+	/** Jobs the member has paid the training for */
+	jobs: string[];
 	inventory: InventoryEntry[];
 	/** Until when a consumable's effect lasts */
 	effects: {
@@ -81,6 +85,8 @@ const memberSchema = new Schema<IMemberSchema>({
 	registeredAt: { type: Number, default: () => Date.now() },
 	dailyStreak: { type: Number, default: 0, min: 0 },
 	cooldowns: { type: cooldownSchema, default: () => ({ work: 0, rob: 0, daily: 0 }) },
+	job: { type: String, default: null },
+	jobs: { type: [String], default: [] },
 	inventory: { type: [inventorySchema], default: [] },
 	effects: { type: effectsSchema, default: () => ({ robShield: 0, workBoost: 0 }) },
 });

@@ -7,6 +7,7 @@ import {
 	getXpForNextLevel,
 	translateContext,
 } from "@/helpers/functions.js";
+import { currentJob } from "@/helpers/jobs.js";
 import { activeEffects, EFFECT_EMOJI, getShopItems, itemLabel } from "@/helpers/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -72,11 +73,14 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 
 	const header = [`## ${name}`, userData.bio && `*${userData.bio}*`, `-# ${user.toString()}`].filter(Boolean);
 
+	const job = currentJob(memberData);
+
 	const economy = [
 		await t("economy/profile:CREDITS", { credits: await formatCredits(interaction, memberData.money) }),
 		await t("economy/profile:BANK", { credits: await formatCredits(interaction, memberData.bank) }),
 		await t("economy/profile:GLOBAL", { credits: await formatCredits(interaction, globalCredits) }),
 		ranks && (await t("economy/profile:RANK", { credits: ranks.credits, level: ranks.level, total: ranks.total })),
+		job !== "none" && (await t("economy/profile:JOB", { job: await t(`economy/jobs:NAMES:${job}`) })),
 		memberData.dailyStreak > 1 && (await t("economy/profile:STREAK", { streak: memberData.dailyStreak })),
 	].filter(Boolean);
 

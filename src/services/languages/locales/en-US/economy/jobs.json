@@ -1,0 +1,44 @@
+{
+	"DESCRIPTION": "Learn a job and choose where to work",
+	"USAGE": "",
+	"EXAMPLES": "jobs",
+
+	"TITLE": "Jobs",
+	"CASH": "Cash on hand: {{credits}}",
+	"SELECT": "Pick a job",
+	"ACTIVE": "you work here now",
+	"KNOWN": "learned",
+	"PAY": "Pay per shift: {{min}}-{{max}}",
+	"PRICE": "Training: {{credits}}",
+	"LEVEL": "requires level {{level}}",
+	"LEVEL_NOW": "Requires level {{level}}, you have {{current}}",
+	"FEE": "10% of every shift goes to: {{fee}}",
+	"FEE_HINT": "Training is paid once. Learned jobs take 10% of every shift for expenses",
+	"LEARN": "Learn",
+	"BACK": "Back",
+	"TRANSACTION": "Training: {{job}}",
+	"LEARNED": "You learned a new job: {{job}}. /work already uses it",
+	"SWITCHED": "You work here now: {{job}}",
+	"NOT_ENOUGH": "You don't have {{credits}} on hand",
+
+	"NAMES": {
+		"none": "Odd jobs",
+		"courier": "Courier",
+		"barista": "Barista",
+		"mechanic": "Mechanic",
+		"programmer": "Programmer",
+		"streamer": "Streamer",
+		"doctor": "Doctor",
+		"astronaut": "Astronaut"
+	},
+
+	"FEES": {
+		"courier": "Bike repairs",
+		"barista": "Spilled milk",
+		"mechanic": "Lost wrenches",
+		"programmer": "Subscriptions",
+		"streamer": "New microphone",
+		"doctor": "Coffee for the night shift",
+		"astronaut": "Rocket fuel"
+	}
+}

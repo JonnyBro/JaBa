@@ -7,6 +7,7 @@
 	"BANK": "💳 У банку: {{credits}}",
 	"GLOBAL": "🌍 Кредити на всіх серверах: {{credits}}",
 	"RANK": "🏅 Місце на сервері: #{{credits}} за кредитами і #{{level}} за рівнем із {{total}}",
+	"JOB": "💼 Професія: {{job}}",
 	"STREAK": "🔥 Стрік /daily: {{streak}} дн. поспіль",
 	"REPUTATION": "🎩 Репутація: {{rep}}",
 	"LEVEL": "📊 Рівень: {{level}}",

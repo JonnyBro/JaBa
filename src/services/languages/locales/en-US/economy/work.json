@@ -7,13 +7,67 @@
 	"COOLDOWN": "You're still tired after the last shift, come back {{time}}",
 	"FIRST_SHIFT": "Hey! Where are you going? Fill out the paperwork and try again\n-# This is a joke, obviously, just type the command again :-)",
 	"TRANSACTION": "Work",
+	"FEE": "{{name}}: -{{fee}} | You keep {{credits}}",
 
-	"JOB_1": "You washed dishes in a cafe all evening and got {{credits}}",
-	"JOB_2": "You delivered pizza across the city and earned {{credits}}",
-	"JOB_3": "You fixed a neighbour's computer, they paid you {{credits}}",
-	"JOB_4": "You walked three dogs at once and survived. Pay: {{credits}}",
-	"JOB_5": "You unloaded a truck at the warehouse and got {{credits}}",
-	"JOB_6": "You wrote a landing page for a startup, the invoice was {{credits}}",
-	"JOB_7": "You worked a night shift at the gas station and earned {{credits}}",
-	"JOB_8": "You moderated a Discord server for the whole day. Somebody actually paid you {{credits}}"
+	"SHIFTS": {
+		"none": {
+			"1": "You washed dishes in a cafe all evening and got {{credits}}",
+			"2": "You walked three dogs at once and survived. Pay: {{credits}}",
+			"3": "You unloaded a truck at the warehouse and got {{credits}}",
+			"4": "You worked a night shift at the gas station and earned {{credits}}",
+			"5": "You moderated a Discord server for the whole day. Somebody actually paid you {{credits}}",
+			"6": "You handed out flyers in a dinosaur costume. Pay: {{credits}}",
+			"7": "You helped a grandma move her wardrobe. Three times. She thanked you with {{credits}}",
+			"8": "You stood in line for somebody else's new phone and got {{credits}}"
+		},
+		"courier": {
+			"1": "You delivered pizza across the city and earned {{credits}}",
+			"2": "You carried sushi across the whole city, the client lives next door to the restaurant. Pay: {{credits}}",
+			"3": "You climbed to the 16th floor on foot, the elevator started working on your way down. You got {{credits}}",
+			"4": "You outran three dogs and one goose, the parcel survived. Pay: {{credits}}",
+			"5": "You found the right entrance on the fourth try. The client gave you {{credits}} out of pity"
+		},
+		"barista": {
+			"1": "You spelled the name on the cup right, the touched client left you {{credits}}",
+			"2": "You drew a swan on the latte, everyone thought it was a potato. You still got {{credits}}",
+			"3": "You listened to a client's whole life story over one espresso. Tips: {{credits}}",
+			"4": "You made a decaf for someone who asked for a regular one, and nobody noticed. Pay: {{credits}}",
+			"5": "You served a line of forty people before the first lecture and earned {{credits}}"
+		},
+		"mechanic": {
+			"1": "You rebuilt an engine and had three bolts left over. They paid you {{credits}}",
+			"2": "You fixed a strange knocking noise, it was a watermelon in the trunk. Pay: {{credits}}",
+			"3": "You changed the tires on time, a day before the first snow. You got {{credits}}",
+			"4": "You told the client \"it's fine, it'll run\", and it did. They paid you {{credits}}",
+			"5": "You spent the whole day looking for a 10mm wrench, it was in your pocket. Pay: {{credits}}"
+		},
+		"programmer": {
+			"1": "You wrote a landing page for a startup, the invoice was {{credits}}",
+			"2": "You fixed a neighbour's computer, they paid you {{credits}}",
+			"3": "You fixed one bug and got two new ones. They paid you {{credits}} for all three",
+			"4": "You deployed on Friday and nothing broke. Bonus: {{credits}}",
+			"5": "You deleted a line nobody understood, and everything got faster. You earned {{credits}}"
+		},
+		"streamer": {
+			"1": "You streamed for six hours to two viewers, one of them was your mom. Donations: {{credits}}",
+			"2": "You forgot to turn on the microphone and talked to yourself for an hour. Viewers felt sorry and sent {{credits}}",
+			"3": "Your cat walked across the keyboard and became the star of the stream. Donations: {{credits}}",
+			"4": "You beat the final boss on the 87th try, the chat went wild and sent {{credits}}",
+			"5": "You read out a donation message without checking it first. It cost you your dignity, but you got {{credits}}"
+		},
+		"doctor": {
+			"1": "You deciphered your own handwriting and got a bonus of {{credits}}",
+			"2": "You talked a patient out of a diagnosis from the internet. Pay: {{credits}}",
+			"3": "You worked a 24-hour shift on coffee alone and earned {{credits}}",
+			"4": "You prescribed sleep and water, and the patient called you a genius. Pay: {{credits}}",
+			"5": "You found the patient's card in the archive on the first try. They gave you an award of {{credits}}"
+		},
+		"astronaut": {
+			"1": "You went on a spacewalk and forgot why. Travel allowance: {{credits}}",
+			"2": "You spent the whole shift catching a runaway sandwich in zero gravity. Pay: {{credits}}",
+			"3": "You fixed the station with duct tape, Houston pretended not to see it. You got {{credits}}",
+			"4": "You saw sixteen sunrises in a day and overslept every one. Pay: {{credits}}",
+			"5": "You waved to Earth from the window, nobody waved back. They paid you {{credits}} as compensation"
+		}
+	}
 }
