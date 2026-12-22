@@ -1,6 +1,6 @@
 # JaBa Bot
 
-![Avatar](https://images-ext-1.discordapp.net/external/-c1tHeOXck3bStDGw8hhNrm8OKuupnIc1bNDfDJh03Q/%3Fsize%3D2048/https/cdn.discordapp.com/avatars/708637495054565426/b1f752f3c8571128bc6666006d18b129.webp?format=webp&width=128&height=128)
+![Avatar](https://cdn.discordapp.com/avatars/708637495054565426/1185da760c995390caa78d6ae5f7f385.webp?size=128)
 
 JaBa is an open-source Discord Bot written in [TypeScript](https://www.typescriptlang.org/) using [discord.js](https://github.com/discordjs/discord.js) and [Mongoose](https://mongoosejs.com).
 
