@@ -117,7 +117,30 @@ export type MessageBlock =
 	| { type: "text"; content: string }
 	| { type: "separator"; divider: boolean; large: boolean }
 	| { type: "gallery"; urls: string[] }
-	| { type: "buttons"; buttons: { label: string; url: string }[] };
+	| { type: "buttons"; buttons: LinkButton[] };
+
+export type LinkButton = { label: string; url: string };
+
+export type SentMessage = {
+	url: string;
+	channelId: string;
+	plain: boolean;
+	content: string;
+	buttons: LinkButton[];
+	/** Uploaded images in galleries are attachment://<file id> */
+	blocks: MessageBlock[];
+	color: string | null;
+	files: { id: string; name: string; url: string; size: number | null }[];
+};
+
+export type MessageInput = {
+	plain: boolean;
+	content: string;
+	buttons: LinkButton[];
+	blocks: MessageBlock[];
+	color: string | null;
+	mentions: boolean;
+};
 
 export type AuditEntry = {
 	id: string;

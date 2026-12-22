@@ -42,6 +42,16 @@ export const formatNumber = (n: number | null | undefined) =>
 export const formatCompact = (n: number | null | undefined) =>
 	n === null || n === undefined ? "-" : n < 10000 ? numberFormat().format(n) : compactFormat().format(n);
 
+export const formatFileSize = (bytes: number) => {
+	const megabyte = 1024 * 1024;
+	const [size, unit] = bytes >= megabyte ? [bytes / megabyte, "megabyte"] : [bytes / 1024, "kilobyte"];
+
+	return cached(
+		unit,
+		l => new Intl.NumberFormat(l, { style: "unit", unit, unitDisplay: "short", maximumFractionDigits: 1 }),
+	).format(size);
+};
+
 export const formatDate = (timestamp: number | null | undefined) => (timestamp ? dateFormat().format(timestamp) : "-");
 
 export const formatDateTime = (timestamp: number | null | undefined) =>

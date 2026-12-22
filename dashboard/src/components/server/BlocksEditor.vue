@@ -1,14 +1,22 @@
 <script setup lang="ts">
-import type { MessageBlock } from "@/api/types";
+import type { GuildDetails, MessageBlock } from "@/api/types";
+import LinkButtonsEditor from "@/components/server/LinkButtonsEditor.vue";
+import MentionTextarea from "@/components/server/MentionTextarea.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { attachmentKey } from "@/lib/message-files";
 import { ArrowDown, ArrowUp, Image, Minus, MousePointerClick, Plus, Trash2, Type } from "@lucide/vue";
 
 const MAX_GALLERY_ITEMS = 10;
-const MAX_BUTTONS = 5;
 
-defineProps<{ placeholder?: string }>();
+const props = defineProps<{
+	placeholder?: string;
+	/** Suggests members and roles after @ */
+	guild?: GuildDetails;
+	/** Names of the uploaded files galleries can point to */
+	fileNames?: Record<string, string>;
+}>();
 const blocks = defineModel<MessageBlock[]>({ required: true });
 
 const templates: Record<MessageBlock["type"], () => MessageBlock> = {
@@ -27,6 +35,11 @@ const addButtons = [
 
 const add = (type: MessageBlock["type"]) => blocks.value.push(templates[type]());
 const remove = (index: number) => blocks.value.splice(index, 1);
+const uploadedName = (url: string) => {
+	const key = attachmentKey(url);
+	return key && (props.fileNames?.[key] ?? key);
+};
+
 const move = (index: number, by: number) => {
 	const [block] = blocks.value.splice(index, 1);
 	blocks.value.splice(index + by, 0, block);
@@ -57,13 +70,13 @@ const move = (index: number, by: number) => {
 				</Button>
 			</div>
 
-			<textarea
+			<MentionTextarea
 				v-if="block.type === 'text'"
 				v-model="block.content"
+				:guild="guild"
 				rows="4"
 				maxlength="4000"
 				:placeholder="placeholder ?? $t('messages.textPlaceholder')"
-				class="w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-hl"
 			/>
 
 			<div v-else-if="block.type === 'separator'" class="flex flex-wrap gap-4">
@@ -78,8 +91,11 @@ const move = (index: number, by: number) => {
 			</div>
 
 			<div v-else-if="block.type === 'gallery'" class="space-y-2">
-				<div v-for="(_url, j) in block.urls" :key="j" class="flex gap-2">
-					<Input v-model="block.urls[j]" type="url" :placeholder="'https:\/\/...\/image.png'" />
+				<div v-for="(url, j) in block.urls" :key="j" class="flex items-center gap-2">
+					<span v-if="uploadedName(url)" class="min-w-0 flex-1 truncate px-3 text-sm">
+						{{ uploadedName(url) }}
+					</span>
+					<Input v-else v-model="block.urls[j]" type="url" :placeholder="'https:\/\/...\/image.png'" />
 					<Button type="button" variant="ghost" size="icon" @click="block.urls.splice(j, 1)">
 						<Trash2 />
 					</Button>
@@ -96,25 +112,7 @@ const move = (index: number, by: number) => {
 				</Button>
 			</div>
 
-			<div v-else-if="block.type === 'buttons'" class="space-y-2">
-				<div v-for="(button, j) in block.buttons" :key="j" class="grid grid-cols-[1fr_1.5fr_auto] gap-2">
-					<Input v-model="button.label" maxlength="80" :placeholder="$t('messages.buttonLabel')" />
-					<Input v-model="button.url" type="url" :placeholder="'https:\/\/...'" />
-					<Button type="button" variant="ghost" size="icon" @click="block.buttons.splice(j, 1)">
-						<Trash2 />
-					</Button>
-				</div>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					:disabled="block.buttons.length >= MAX_BUTTONS"
-					@click="block.buttons.push({ label: '', url: '' })"
-				>
-					<Plus />
-					{{ $t("messages.addButton") }}
-				</Button>
-			</div>
+			<LinkButtonsEditor v-else-if="block.type === 'buttons'" v-model="block.buttons" />
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2">

@@ -196,7 +196,11 @@ const toggleRole = (id: string, on: boolean) => {
 					</p>
 				</div>
 
-				<BlocksEditor v-model="current.blocks" :placeholder="$t(`greetings.starter.${kind}`, PLACEHOLDERS)">
+				<BlocksEditor
+					v-model="current.blocks"
+					:guild="guild"
+					:placeholder="$t(`greetings.starter.${kind}`, PLACEHOLDERS)"
+				>
 					<Button
 						type="button"
 						variant="outline"
@@ -214,6 +218,7 @@ const toggleRole = (id: string, on: boolean) => {
 
 			<div class="lg:sticky lg:top-20 lg:self-start">
 				<MessagePreview
+					:guild="guild"
 					:blocks="preview"
 					:color="current.useColor ? current.color : null"
 					:thumbnail="current.avatar ? me?.avatar : null"

@@ -28,14 +28,24 @@ const LINE_RULES: [RegExp, string][] = [
 	[/^&gt; (.*)$/, '<p class="border-l-4 border-muted-foreground/40 pl-2">$1</p>'],
 ];
 
+const MENTION = /&lt;@(!|&amp;)?(\d+)&gt;|(?<![\w@])@(everyone|here)\b/g;
+
+/** Mentions are the keys of `names`: "@id" for users and "@&id" for roles */
+const renderMentions = (html: string, names: Record<string, string>) =>
+	html.replace(MENTION, (_, kind: string | undefined, id: string | undefined, everyone: string | undefined) => {
+		const name = everyone ?? names[`@${kind === "&amp;" ? "&" : ""}${id}`] ?? id!;
+
+		return `<span class="bg-[rgb(88_101_242/0.3)] px-0.5 text-[rgb(201_205_251)]">@${escapeHtml(name)}</span>`;
+	});
+
 /**
  * A rough preview of Discord markdown. The text is escaped first, so only the tags added here end up in the HTML
  */
-export const renderDiscordMarkdown = (text: string) =>
+export const renderDiscordMarkdown = (text: string, names: Record<string, string> = {}) =>
 	unescapeMarkdown(escapeHtml(text))
 		.split("\n")
 		.map(line => {
-			const content = inline(line);
+			const content = renderMentions(inline(line), names);
 
 			for (const [rule, html] of LINE_RULES) if (rule.test(content)) return content.replace(rule, html);
 

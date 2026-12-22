@@ -43,7 +43,7 @@ import type {
 	LevelSettings,
 	Me,
 	MemberSort,
-	MessageBlock,
+	MessageInput,
 	MigrationInfo,
 	ModerationAction,
 	HoneypotSettings,
@@ -60,6 +60,7 @@ import type {
 	Remind,
 	RepStanding,
 	SearchSource,
+	SentMessage,
 	Warn,
 	WarnSettings,
 	ShopItem,
@@ -161,10 +162,32 @@ export const updateTicketSettings = async (id: string, body: TicketSettings) =>
 	(await api.put<Response<TicketSettings>>(guildUrl(id, "/tickets/settings"), body)).data.data;
 export const sendTicketPanel = (id: string, body: { channelId: string; text: string; label: string; emoji?: string }) =>
 	post<{ url: string }>(guildUrl(id, "/tickets/panel"), body);
-export const sendMessage = (
+
+// Messages
+type Upload = { key: string; file: File };
+
+const messageForm = (payload: object, uploads: Upload[]) => {
+	const form = new FormData();
+	form.append("payload", JSON.stringify(payload));
+	for (const { key, file } of uploads) form.append(key, file);
+
+	return form;
+};
+const messageUrl = (id: string, channelId: string, messageId: string) =>
+	guildUrl(id, `/messages/${encodeURIComponent(channelId)}/${encodeURIComponent(messageId)}`);
+export const sendMessage = async (id: string, body: MessageInput & { channelId: string }, uploads: Upload[]) =>
+	(await api.post<Response<{ url: string }>>(guildUrl(id, "/messages"), messageForm(body, uploads))).data.data;
+export const getSentMessage = (id: string, channelId: string, messageId: string) =>
+	get<SentMessage>(messageUrl(id, channelId, messageId));
+export const editMessage = async (
 	id: string,
-	body: { channelId: string; blocks: MessageBlock[]; color: string | null; mentions: boolean },
-) => post<{ url: string }>(guildUrl(id, "/messages"), body);
+	channelId: string,
+	messageId: string,
+	body: MessageInput & { keep: string[] },
+	uploads: Upload[],
+) =>
+	(await api.patch<Response<{ url: string }>>(messageUrl(id, channelId, messageId), messageForm(body, uploads))).data
+		.data;
 
 // Giveaways
 const giveawayUrl = (id: string, giveawayId: string, path = "") =>
