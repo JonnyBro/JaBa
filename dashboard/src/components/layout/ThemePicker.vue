@@ -2,6 +2,7 @@
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
+	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
 	DropdownMenuLabel,
 	DropdownMenuRadioGroup,
@@ -11,9 +12,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { accents, themes, useTheme, type AccentName, type ThemeName } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { useWinter } from "@/lib/winter";
 import { Check, Palette } from "@lucide/vue";
 
 const { theme, accent } = useTheme();
+const { isSeason, enabled: winterEnabled } = useWinter();
 
 const select = (value: unknown) => (theme.value = value as ThemeName);
 const selectAccent = (value: AccentName) => (accent.value = value);
@@ -64,6 +67,13 @@ const selectAccent = (value: AccentName) => (accent.value = value);
 					<Check v-if="accent === a.name" class="size-4" />
 				</button>
 			</div>
+
+			<template v-if="isSeason">
+				<DropdownMenuSeparator />
+				<DropdownMenuCheckboxItem v-model="winterEnabled" @select.prevent>
+					{{ $t("theme.winter") }}
+				</DropdownMenuCheckboxItem>
+			</template>
 		</DropdownMenuContent>
 	</DropdownMenu>
 </template>
