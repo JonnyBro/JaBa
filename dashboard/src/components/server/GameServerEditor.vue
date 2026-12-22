@@ -16,6 +16,7 @@ import {
 	type MessageBlock,
 } from "@/api/types";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
+import MentionTextarea from "@/components/server/MentionTextarea.vue";
 import MessagePreview from "@/components/server/MessagePreview.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -323,13 +324,13 @@ const save = useMutation({
 
 			<div class="space-y-2">
 				<Label for="gs-description">{{ $t("gameservers.description") }}</Label>
-				<textarea
+				<MentionTextarea
 					id="gs-description"
 					v-model="form.description"
+					:guild="guild"
 					rows="3"
 					:maxlength="GAME_SERVER_MAX_DESCRIPTION"
 					:placeholder="$t('gameservers.descriptionPlaceholder')"
-					class="w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-hl"
 				/>
 				<p class="text-xs text-muted-foreground">{{ $t("gameservers.descriptionHint") }}</p>
 			</div>
@@ -428,7 +429,7 @@ const save = useMutation({
 		</div>
 
 		<div class="space-y-4">
-			<MessagePreview v-if="preview" :blocks="previewBlocks" :color="preview.color">
+			<MessagePreview v-if="preview" :guild="guild" :blocks="previewBlocks" :color="preview.color">
 				<div v-if="preview.buttons.length" class="flex flex-wrap gap-2">
 					<span
 						v-for="button in preview.buttons"

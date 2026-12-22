@@ -16,7 +16,7 @@ const props = defineProps<{
 	plain?: boolean;
 	/** Names of files shown under the message */
 	files?: string[];
-	/** Where to look up the names of mentioned members and roles */
+	/** Where to look up the names of mentioned members, roles and channels */
 	guild?: GuildDetails;
 }>();
 
@@ -40,6 +40,9 @@ const users = useQueries({
 });
 const names = computed(() => ({
 	...Object.fromEntries((props.guild?.roles ?? []).map(role => [`@&${role.id}`, role.name])),
+	...Object.fromEntries(
+		[...(props.guild?.channels ?? []), ...(props.guild?.voiceChannels ?? [])].map(c => [`#${c.id}`, c.name]),
+	),
 	...Object.fromEntries(
 		userIds.value.flatMap((id, i) => {
 			const name = users.value[i]?.data;

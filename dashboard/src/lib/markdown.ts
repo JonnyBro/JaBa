@@ -28,14 +28,15 @@ const LINE_RULES: [RegExp, string][] = [
 	[/^&gt; (.*)$/, '<p class="border-l-4 border-muted-foreground/40 pl-2">$1</p>'],
 ];
 
-const MENTION = /&lt;@(!|&amp;)?(\d+)&gt;|(?<![\w@])@(everyone|here)\b/g;
+const MENTION = /&lt;(@!?|@&amp;|#)(\d+)&gt;|(?<![\w@])@(everyone|here)\b/g;
 
-/** Mentions are the keys of `names`: "@id" for users and "@&id" for roles */
+/** Mentions are the keys of `names`: "@id" for users, "@&id" for roles and "#id" for channels */
 const renderMentions = (html: string, names: Record<string, string>) =>
-	html.replace(MENTION, (_, kind: string | undefined, id: string | undefined, everyone: string | undefined) => {
-		const name = everyone ?? names[`@${kind === "&amp;" ? "&" : ""}${id}`] ?? id!;
+	html.replace(MENTION, (_, sign: string | undefined, id: string | undefined, everyone: string | undefined) => {
+		const key = `${sign?.replace("!", "").replace("&amp;", "&")}${id}`;
+		const name = (sign === "#" ? "#" : "@") + (everyone ?? names[key] ?? id);
 
-		return `<span class="bg-[rgb(88_101_242/0.3)] px-0.5 text-[rgb(201_205_251)]">@${escapeHtml(name)}</span>`;
+		return `<span class="bg-[rgb(88_101_242/0.3)] px-0.5 text-[rgb(201_205_251)]">${escapeHtml(name)}</span>`;
 	});
 
 /**

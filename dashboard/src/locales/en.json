@@ -531,7 +531,7 @@
 		"badLink": "This isn't a link to a message on this server",
 		"editing": "Editing a message in #{channel}",
 		"edited": "Message changed",
-		"textPlaceholder": "Text, {'@'} suggests members and roles, Discord markdown works: **bold**, # heading, -# small text",
+		"textPlaceholder": "Text, {'@'} suggests members and roles, # suggests channels, Discord markdown works: **bold**, # heading, -# small text",
 		"divider": "Line",
 		"large": "Big gap",
 		"addImage": "Add image",

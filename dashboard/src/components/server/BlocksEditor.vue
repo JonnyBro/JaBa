@@ -12,7 +12,7 @@ const MAX_GALLERY_ITEMS = 10;
 
 const props = defineProps<{
 	placeholder?: string;
-	/** Suggests members and roles after @ */
+	/** Suggests members and roles after @, channels after # */
 	guild?: GuildDetails;
 	/** Names of the uploaded files galleries can point to */
 	fileNames?: Record<string, string>;

@@ -9,7 +9,8 @@ import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 
 const MAX_ROLES = 5;
 const MAX_MEMBERS = 8;
-const TYPED_MENTION = /(?:^|[\s(])@([^\s@<>]{0,32})$/;
+const MAX_CHANNELS = 10;
+const TYPED_MENTION = /(?:^|[\s(])(?:@([^\s@<>]{0,32})|#([^\s#<>]{0,32}))$/;
 
 defineOptions({ inheritAttrs: false });
 
@@ -30,22 +31,34 @@ const queryClient = useQueryClient();
 const listId = useId();
 const textarea = useTemplateRef("textarea");
 
-const typed = ref<string | null>(null);
+const typed = ref<{ sign: "@" | "#"; query: string } | null>(null);
 const active = ref(0);
 
-const search = refDebounced(typed, 200);
+const memberQuery = computed(() => (typed.value?.sign === "@" ? typed.value.query : null));
+const search = refDebounced(memberQuery, 200);
 const members = useQuery({
 	queryKey: computed(() => ["guild", props.guild?.id, "mention-search", search.value]),
 	queryFn: () => getMembers(props.guild!.id, { q: search.value || undefined, limit: MAX_MEMBERS }),
-	enabled: () => !!props.guild && typed.value !== null && search.value !== null,
+	enabled: () => !!props.guild && memberQuery.value !== null && search.value !== null,
 	placeholderData: keepPreviousData,
 });
 
 const options = computed<Option[]>(() => {
-	if (!props.guild || typed.value === null) return [];
+	if (!props.guild || !typed.value) return [];
 
-	const q = typed.value.toLowerCase();
+	const q = typed.value.query.toLowerCase();
 	const matches = (name: string) => name.toLowerCase().includes(q);
+
+	if (typed.value.sign === "#")
+		return [...props.guild.channels, ...props.guild.voiceChannels]
+			.filter(channel => matches(channel.name))
+			.slice(0, MAX_CHANNELS)
+			.map(({ id, name, category }) => ({
+				id,
+				name: `#${name}`,
+				insert: `<#${id}>`,
+				detail: category ?? undefined,
+			}));
 
 	const people = (members.data.value?.items ?? [])
 		// The list is a moment behind the typing
@@ -77,15 +90,17 @@ const update = () => {
 		return;
 	}
 
-	typed.value = el.value.slice(0, el.selectionStart).match(TYPED_MENTION)?.[1] ?? null;
+	const match = el.value.slice(0, el.selectionStart).match(TYPED_MENTION);
+	if (!match) typed.value = null;
+	else typed.value = match[2] === undefined ? { sign: "@", query: match[1] ?? "" } : { sign: "#", query: match[2] };
 };
 
 const pick = async (option: Option) => {
 	const el = textarea.value;
-	if (!el || typed.value === null) return;
+	if (!el || !typed.value) return;
 
 	const end = el.selectionStart;
-	const before = `${text.value.slice(0, end - typed.value.length - 1)}${option.insert} `;
+	const before = `${text.value.slice(0, end - typed.value.query.length - 1)}${option.insert} `;
 	const next = before + text.value.slice(end).replace(/^ /, "");
 	typed.value = null;
 
@@ -128,7 +143,7 @@ const onKeyup = (event: KeyboardEvent) => {
 			v-bind="$attrs"
 			:aria-controls="options.length ? listId : undefined"
 			:aria-activedescendant="options.length ? `${listId}-${active}` : undefined"
-			class="w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-hl"
+			class="w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-hl disabled:opacity-50"
 			@input="update"
 			@click="update"
 			@keydown="onKeydown"

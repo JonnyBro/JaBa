@@ -3,6 +3,7 @@ import { getHoneypot, updateHoneypot } from "@/api";
 import { HONEYPOT_ACTIONS, type GuildDetails, type HoneypotSettings } from "@/api/types";
 import ErrorState from "@/components/common/ErrorState.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
+import MentionTextarea from "@/components/server/MentionTextarea.vue";
 import MessagePreview from "@/components/server/MessagePreview.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -215,14 +216,14 @@ const save = useMutation({
 
 				<div class="space-y-2">
 					<Label for="honeypot-text">{{ $t("honeypot.warningText") }}</Label>
-					<textarea
+					<MentionTextarea
 						id="honeypot-text"
 						v-model="form.warningText"
+						:guild="guild"
 						rows="6"
 						:maxlength="MAX_TEXT"
 						:disabled="!form.warning"
 						:placeholder="honeypot.data.value.defaultWarnings[form.action]"
-						class="w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-hl disabled:opacity-50"
 					/>
 					<p class="text-xs text-muted-foreground">{{ $t("honeypot.warningTextHint") }}</p>
 				</div>
@@ -230,6 +231,7 @@ const save = useMutation({
 
 			<MessagePreview
 				v-if="form.warning"
+				:guild="guild"
 				:blocks="[{ type: 'text', content: previewText }]"
 				:color="WARNING_COLOR"
 			/>

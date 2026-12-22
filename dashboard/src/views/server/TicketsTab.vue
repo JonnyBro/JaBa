@@ -3,6 +3,7 @@ import { getTickets, sendTicketPanel, updateTicketSettings } from "@/api";
 import type { GuildDetails, TicketSettings } from "@/api/types";
 import ErrorState from "@/components/common/ErrorState.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
+import MentionTextarea from "@/components/server/MentionTextarea.vue";
 import MessagePreview from "@/components/server/MessagePreview.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -148,13 +149,13 @@ const send = useMutation({
 
 				<div class="space-y-2">
 					<Label for="ticket-text">{{ $t("tickets.text") }}</Label>
-					<textarea
+					<MentionTextarea
 						id="ticket-text"
 						v-model="text"
+						:guild="guild"
 						rows="6"
 						maxlength="4000"
 						:placeholder="$t('tickets.textPlaceholder')"
-						class="w-full resize-y rounded-md border border-input bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-hl"
 					/>
 				</div>
 
@@ -184,6 +185,7 @@ const send = useMutation({
 			</form>
 
 			<MessagePreview
+				:guild="guild"
 				:blocks="[{ type: 'text', content: text || $t('tickets.textPlaceholder') }]"
 				:color="guild.embedColor"
 			>
