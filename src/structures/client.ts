@@ -5,6 +5,7 @@ import logger from "@/helpers/logger.js";
 import { QueueChangesNotifier } from "@/helpers/music-events.js";
 import { runMigrations } from "@/migrations/index.js";
 import { loadBotSettings } from "@/services/bot-settings/index.js";
+import { startActivityStats } from "@/services/activity-stats/index.js";
 import { startCommandStats } from "@/services/command-stats/index.js";
 import { startEconomyStats } from "@/services/economy-stats/index.js";
 import ConfigService from "@/services/config/index.js";
@@ -77,6 +78,7 @@ export class ExtendedClient extends Client<true> {
 			await loadBotSettings();
 			startCommandStats();
 			startEconomyStats();
+			startActivityStats();
 
 			await this.login(this.configService.get<string>("TOKEN"));
 		} catch (error) {

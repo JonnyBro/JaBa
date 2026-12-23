@@ -2,6 +2,7 @@ import { updateMember } from "@/helpers/economy.js";
 import { getUsername, getXpForNextLevel, shortenString, translateContext } from "@/helpers/functions.js";
 import { handleLevelUp, rollXp } from "@/helpers/levels.js";
 import logger from "@/helpers/logger.js";
+import { recordActivity } from "@/services/activity-stats/index.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { addTextWithThumbnail, containerMessage, createContainer, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
@@ -29,6 +30,12 @@ export const data = {
 export async function run(message: Message) {
 	if (message.author.bot) return;
 	if (!message.guild) return;
+
+	if (!message.system) {
+		const { channel } = message;
+		recordActivity(message.guild.id, "message", channel.isThread() ? channel.parentId : channel.id);
+	}
+
 	if (message.content.match(QUOTE_REGEXP)) await handleLinkQuote(message);
 	if (message.content.length > 3) await updateXp(message as Message<true>);
 

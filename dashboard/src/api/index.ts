@@ -1,5 +1,6 @@
 import { api, type Response } from "@/plugins/axios";
 import type {
+	ActivityStats,
 	AuditEntry,
 	BankAction,
 	BlacklistEntry,
@@ -278,6 +279,7 @@ export const getEconomySettings = (id: string) => get<GuildEconomySettings>(guil
 export const updateEconomySettings = async (id: string, body: EconomySettings) =>
 	(await api.put<Response<EconomySettings>>(guildUrl(id, "/economy/settings"), body)).data.data;
 
+export const getActivityStats = (id: string, days: number) => get<ActivityStats>(guildUrl(id, "/activity"), { days });
 export const getEconomyStats = (id: string, days: number) =>
 	get<EconomyStats>(guildUrl(id, "/economy/stats"), { days });
 

@@ -1,4 +1,5 @@
 import { giveAutoroles, sendGreeting } from "@/helpers/greetings.js";
+import { recordActivity } from "@/services/activity-stats/index.js";
 import { GuildMember } from "discord.js";
 
 export const data = {
@@ -8,6 +9,8 @@ export const data = {
 
 export async function run(member: GuildMember) {
 	if (member.user.bot) return;
+
+	recordActivity(member.guild.id, "join");
 
 	await Promise.all([sendGreeting(member, "welcome"), sendGreeting(member, "dm")]);
 

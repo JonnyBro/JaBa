@@ -616,6 +616,17 @@ type CreditFlow = { earned: number; spent: number };
 export type CreditSource =
 	"work" | "daily" | "slots" | "coinflip" | "shop" | "jobs" | "pets" | "levels" | "giveaways" | "admin";
 
+export type ActivityStats = {
+	days: number;
+	members: number;
+	messages: number;
+	joins: number;
+	leaves: number;
+	daily: { day: number; messages: number; joins: number; leaves: number }[];
+	/** `name` is null when the channel was deleted */
+	channels: { id: string; name: string | null; count: number }[];
+};
+
 export type EconomyStats = CreditFlow & {
 	days: number;
 	totals: { cash: number; bank: number; holders: number; average: number; richestShare: number };

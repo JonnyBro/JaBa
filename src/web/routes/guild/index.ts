@@ -2,6 +2,7 @@ import useClient from "@/utils/use-client.js";
 import { PermissionsBitField } from "discord.js";
 import { FastifyInstance } from "fastify";
 import { fail, isOwner } from "../../utils.js";
+import activityRoutes from "./activity.js";
 import auditRoutes from "./audit.js";
 import economyRoutes from "./economy.js";
 import economySettingsRoutes from "./economy-settings.js";
@@ -64,6 +65,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 		await manage.register(shopRoutes);
 		await manage.register(economySettingsRoutes);
 		await manage.register(economyStatsRoutes);
+		await manage.register(activityRoutes);
 		await manage.register(ticketsRoutes);
 		await manage.register(warnsRoutes);
 		await manage.register(modlogRoutes);

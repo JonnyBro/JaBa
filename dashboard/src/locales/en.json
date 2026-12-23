@@ -1027,6 +1027,27 @@
 			"coinflip": "Applies to games against the bot and against other members."
 		}
 	},
+	"activityStats": {
+		"title": "Activity",
+		"hint": "Messages, new members and those who left. Bots aren't counted.",
+		"members": "Members now",
+		"change": "Change in {n} days",
+		"flow": "Joined: {joins}, left: {leaves}",
+		"messages": "Messages",
+		"average": "Messages per day",
+		"empty": "No data yet",
+		"emptyText": "Messages and members are counted since the last bot update.",
+		"messagesPerDay": "Messages by day",
+		"messagesDay": "{day}. Messages: {n}",
+		"messagesPeak": "Most in a day: {n}",
+		"membersPerDay": "Members by day",
+		"joins": "Joined",
+		"leaves": "Left",
+		"membersDay": "{day}. Joined: {joins}, left: {leaves}",
+		"membersPeak": "Most in a day: {joins} joined, {leaves} left",
+		"channels": "Most active channels",
+		"deletedChannel": "Deleted channel"
+	},
 	"economyStats": {
 		"title": "Economy",
 		"hint": "How many credits members have, where they come from and what they are spent on.",

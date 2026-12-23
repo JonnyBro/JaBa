@@ -1,12 +1,12 @@
 import { ensureMembers } from "@/helpers/members-cache.js";
-import EconomyFlowModel, { CREDIT_SOURCES, MAX_ECONOMY_STATS_DAYS } from "@/models/EconomyFlowModel.js";
+import { lastDays } from "@/helpers/stats-days.js";
+import EconomyFlowModel, { CREDIT_SOURCES } from "@/models/EconomyFlowModel.js";
 import MemberModel from "@/models/MemberModel.js";
-import { DAY, flushEconomyStats, today } from "@/services/economy-stats/index.js";
+import { flushEconomyStats } from "@/services/economy-stats/index.js";
 import { Guild } from "discord.js";
 import { FastifyInstance } from "fastify";
 import { send } from "../../utils.js";
 
-const DEFAULT_DAYS = 30;
 const RICHEST = 10;
 
 /** Counts the same people as the leaderboards: bots and members who left are skipped */
@@ -39,15 +39,13 @@ const getTotals = async (guild: Guild) => {
 
 export default async function economyStatsRoutes(fastify: FastifyInstance) {
 	fastify.get("/economy/stats", async (req, reply) => {
-		const requested = Math.floor(Number((req.query as { days?: string }).days)) || DEFAULT_DAYS;
-		const days = Math.min(Math.max(requested, 1), MAX_ECONOMY_STATS_DAYS);
-		const since = today() - (days - 1) * DAY;
+		const days = lastDays((req.query as { days?: string }).days);
 
 		await flushEconomyStats();
 
 		const [totals, flows] = await Promise.all([
 			getTotals(req.guild),
-			EconomyFlowModel.find({ guildId: req.guild.id, day: { $gte: new Date(since) } }).lean(),
+			EconomyFlowModel.find({ guildId: req.guild.id, day: { $gte: new Date(days[0]) } }).lean(),
 		]);
 
 		const sumOf = (entries: typeof flows) => ({
@@ -56,13 +54,13 @@ export default async function economyStatsRoutes(fastify: FastifyInstance) {
 		});
 
 		return send(reply, {
-			days,
+			days: days.length,
 			totals,
 			...sumOf(flows),
-			daily: Array.from({ length: days }, (_, i) => {
-				const day = since + i * DAY;
-				return { day, ...sumOf(flows.filter(entry => entry.day.getTime() === day)) };
-			}),
+			daily: days.map(day => ({
+				day,
+				...sumOf(flows.filter(entry => entry.day.getTime() === day)),
+			})),
 			sources: CREDIT_SOURCES.map(source => ({
 				source,
 				...sumOf(flows.filter(entry => entry.source === source)),

@@ -1,6 +1,5 @@
+import { STATS_TTL_SECONDS } from "@/helpers/stats-days.js";
 import { model, Schema } from "mongoose";
-
-export const MAX_ECONOMY_STATS_DAYS = 90;
 
 export const CREDIT_SOURCES = [
 	"work",
@@ -38,6 +37,6 @@ const economyFlowSchema = new Schema<IEconomyFlowSchema>(
 );
 
 economyFlowSchema.index({ guildId: 1, day: 1, source: 1 }, { unique: true });
-economyFlowSchema.index({ day: 1 }, { expireAfterSeconds: (MAX_ECONOMY_STATS_DAYS + 1) * 24 * 60 * 60 });
+economyFlowSchema.index({ day: 1 }, { expireAfterSeconds: STATS_TTL_SECONDS });
 
 export default model<IEconomyFlowSchema>("EconomyFlow", economyFlowSchema);

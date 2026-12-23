@@ -1,4 +1,5 @@
 import { sendGreeting } from "@/helpers/greetings.js";
+import { recordActivity } from "@/services/activity-stats/index.js";
 import { GuildMember, PartialGuildMember } from "discord.js";
 
 export const data = {
@@ -8,6 +9,8 @@ export const data = {
 
 export async function run(member: GuildMember | PartialGuildMember) {
 	if (member.user.bot) return;
+
+	recordActivity(member.guild.id, "leave");
 
 	await sendGreeting(member, "goodbye");
 }

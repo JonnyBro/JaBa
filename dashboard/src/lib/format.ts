@@ -39,6 +39,7 @@ const relativeFormat = () => cached("relative", l => new Intl.RelativeTimeFormat
 
 export const formatNumber = (n: number | null | undefined) =>
 	n === null || n === undefined ? "-" : numberFormat().format(n);
+export const formatSigned = (n: number) => (n > 0 ? `+${formatNumber(n)}` : formatNumber(n));
 export const formatCompact = (n: number | null | undefined) =>
 	n === null || n === undefined ? "-" : n < 10000 ? numberFormat().format(n) : compactFormat().format(n);
 
