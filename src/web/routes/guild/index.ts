@@ -3,6 +3,7 @@ import { PermissionsBitField } from "discord.js";
 import { FastifyInstance } from "fastify";
 import { fail, isOwner } from "../../utils.js";
 import auditRoutes from "./audit.js";
+import economyRoutes from "./economy.js";
 import gameServersRoutes from "./gameservers.js";
 import giveawaysRoutes from "./giveaways.js";
 import greetingsRoutes from "./greetings.js";
@@ -41,6 +42,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 	await fastify.register(musicRoutes);
 	await fastify.register(leaderboardRoutes);
 	await fastify.register(meRoutes);
+	await fastify.register(economyRoutes);
 
 	await fastify.register(async manage => {
 		manage.addHook("preHandler", async (req, reply) => {

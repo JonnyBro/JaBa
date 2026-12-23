@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
 	ArrowLeft,
+	Coins,
 	Gamepad2,
 	Gift,
 	Hand,
@@ -66,6 +67,7 @@ const MEMBER_GROUP: TabGroup = {
 	label: "server.groups.general",
 	tabs: [
 		{ name: "server-profile", label: "server.tabs.profile", icon: UserRound },
+		{ name: "server-economy", label: "server.tabs.economy", icon: Coins },
 		MUSIC_TAB,
 		{ name: "server-leaderboard", label: "server.tabs.leaderboard", icon: Trophy },
 	],

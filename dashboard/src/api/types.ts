@@ -338,24 +338,40 @@ export type GuildProfile = {
 		quantity: number;
 	}[];
 	effects: { effect: ShopEffect; until: number }[];
-	/** Learned jobs, the free one is always there */
-	jobs: { id: string; emoji: string; pay: [min: number, max: number]; active: boolean }[];
-	pets: {
-		kind: string;
-		emoji: string;
-		name: string | null;
-		/** From 0 to 1 */
-		satiety: number;
-		fedUntil: number;
-		bonuses: { type: "work" | "daily" | "guard"; percent: number }[];
-		active: boolean;
-	}[];
+	job: { id: string; emoji: string; pay: [min: number, max: number] };
+	/** The one that helps now */
+	pet: { id: string; emoji: string; name: string | null; satiety: number; fedUntil: number } | null;
 	/** `got` adds credits, `send` takes them */
 	transactions: { user: string; amount: number; date: number; type: string }[];
 	warns: { id: string; reason: string | null; createdAt: number }[];
 	registeredAt: number;
 	rep: number;
 };
+
+export type EconomyJob = {
+	id: string;
+	emoji: string;
+	price: number;
+	level: number;
+	pay: [min: number, max: number];
+	known: boolean;
+	active: boolean;
+};
+
+export type EconomyPet = {
+	id: string;
+	emoji: string;
+	price: number;
+	level: number;
+	/** Price of the food for a whole day */
+	food: number;
+	bonuses: { type: "work" | "daily" | "guard"; percent: number }[];
+	active: boolean;
+	/** Satiety goes from 0 to 1 */
+	owned: { name: string | null; satiety: number; fedUntil: number; full: boolean; feedPrice: number } | null;
+};
+
+export type GuildEconomy = { money: number; level: number; jobs: EconomyJob[]; pets: EconomyPet[] };
 
 export type GuildStanding = {
 	position: number;

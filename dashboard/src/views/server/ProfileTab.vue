@@ -7,7 +7,6 @@ import SectionTitle from "@/components/common/SectionTitle.vue";
 import StatTile from "@/components/common/StatTile.vue";
 import UserAvatar from "@/components/common/UserAvatar.vue";
 import ProfileEditor from "@/components/profile/ProfileEditor.vue";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { currentLocale } from "@/i18n";
 import { formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
@@ -105,58 +104,45 @@ const isReady = (until: number) => until <= Date.now();
 			</div>
 		</section>
 
-		<section class="space-y-4">
-			<SectionTitle :title="$t('myProfile.jobs')" :subtitle="$t('myProfile.jobsHint')" />
-			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				<div v-for="job in data.jobs" :key="job.id" class="hud-panel space-y-1 p-3">
-					<p class="flex items-center justify-between gap-2 font-medium">
-						<span class="truncate">{{ job.emoji }} {{ $t(`myProfile.jobNames.${job.id}`) }}</span>
-						<Badge v-if="job.active" class="shrink-0">{{ $t("myProfile.jobActive") }}</Badge>
-					</p>
-					<p class="text-sm text-muted-foreground">
-						{{
-							$t("myProfile.pay", {
-								min: formatNumber(job.pay[0]),
-								max: formatNumber(job.pay[1]),
-							})
-						}}
-					</p>
-				</div>
-			</div>
-		</section>
+		<section class="grid gap-4 lg:grid-cols-2">
+			<RouterLink
+				:to="{ name: 'server-economy', params: { id: guild.id } }"
+				class="hud-panel space-y-2 p-4 transition-colors hover:border-hl"
+			>
+				<h3 class="hud-title text-lg">{{ $t("myProfile.job") }}</h3>
+				<p class="font-medium">{{ data.job.emoji }} {{ $t(`economy.jobNames.${data.job.id}`) }}</p>
+				<p class="text-sm text-muted-foreground">
+					{{
+						$t("economy.pay", {
+							min: formatNumber(data.job.pay[0]),
+							max: formatNumber(data.job.pay[1]),
+						})
+					}}
+				</p>
+			</RouterLink>
 
-		<section class="space-y-4">
-			<SectionTitle :title="$t('myProfile.pets')" :subtitle="$t('myProfile.petsHint')" />
-			<EmptyState
-				v-if="!data.pets.length"
-				:title="$t('myProfile.petsEmpty')"
-				:description="$t('myProfile.petsEmptyHint')"
-			/>
-			<div v-else class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				<div v-for="pet in data.pets" :key="pet.kind" class="hud-panel space-y-2 p-3">
-					<p class="flex items-center justify-between gap-2 font-medium">
-						<span class="truncate">
-							{{ pet.emoji }} {{ pet.name ?? $t(`myProfile.petNames.${pet.kind}`) }}
-						</span>
-						<Badge v-if="pet.active" class="shrink-0">{{ $t("myProfile.petActive") }}</Badge>
+			<RouterLink
+				:to="{ name: 'server-economy', params: { id: guild.id } }"
+				class="hud-panel space-y-2 p-4 transition-colors hover:border-hl"
+			>
+				<h3 class="hud-title text-lg">{{ $t("myProfile.pet") }}</h3>
+				<template v-if="data.pet">
+					<p class="truncate font-medium">
+						{{ data.pet.emoji }} {{ data.pet.name ?? $t(`economy.petNames.${data.pet.id}`) }}
 					</p>
 					<div class="h-2 overflow-hidden rounded-full bg-muted">
-						<div class="h-full bg-hl" :style="{ width: `${pet.satiety * 100}%` }" />
+						<div class="h-full bg-hl" :style="{ width: `${data.pet.satiety * 100}%` }" />
 					</div>
-					<p :class="cn('text-sm', pet.satiety ? 'text-muted-foreground' : 'text-destructive')">
+					<p :class="cn('text-sm', data.pet.satiety ? 'text-muted-foreground' : 'text-destructive')">
 						{{
-							pet.satiety
-								? $t("myProfile.petHungryAt", { time: formatRelative(pet.fedUntil) })
-								: $t("myProfile.petHungry")
+							data.pet.satiety
+								? $t("economy.petHungryAt", { time: formatRelative(data.pet.fedUntil) })
+								: $t("economy.petHungry")
 						}}
 					</p>
-					<ul class="text-sm">
-						<li v-for="bonus in pet.bonuses" :key="bonus.type">
-							{{ $t(`myProfile.petBonus.${bonus.type}`, { n: bonus.percent }) }}
-						</li>
-					</ul>
-				</div>
-			</div>
+				</template>
+				<p v-else class="text-sm text-muted-foreground">{{ $t("myProfile.petNone") }}</p>
+			</RouterLink>
 		</section>
 
 		<section class="space-y-4">

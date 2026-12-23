@@ -31,6 +31,7 @@ import type {
 	GuildListItem,
 	GuildMember,
 	GuildMemberDetails,
+	GuildEconomy,
 	GuildGameServers,
 	GuildHoneypot,
 	GuildModLog,
@@ -328,6 +329,18 @@ export const deleteRemind = async (remind: Remind) =>
 export const getCommands = (lang: string) => get<BotCommand[]>("/api/commands", { lang });
 export const getRepLeaderboard = () => get<RepStanding[]>("/api/leaderboard/rep");
 export const getGuildProfile = (id: string) => get<GuildProfile>(guildUrl(id, "/me"));
+
+export const getGuildEconomy = (id: string) => get<GuildEconomy>(guildUrl(id, "/economy"));
+const jobUrl = (id: string, jobId: string) => guildUrl(id, `/economy/jobs/${encodeURIComponent(jobId)}`);
+export const learnJob = (id: string, jobId: string) => post<GuildEconomy>(`${jobUrl(id, jobId)}/learn`);
+export const selectJob = (id: string, jobId: string) => post<GuildEconomy>(`${jobUrl(id, jobId)}/select`);
+const petUrl = (id: string, petId: string) => guildUrl(id, `/economy/pets/${encodeURIComponent(petId)}`);
+export const buyPet = (id: string, petId: string) => post<GuildEconomy>(`${petUrl(id, petId)}/buy`);
+export const selectPet = (id: string, petId: string) => post<GuildEconomy>(`${petUrl(id, petId)}/select`);
+export const feedPet = (id: string, petId: string) => post<GuildEconomy>(`${petUrl(id, petId)}/feed`);
+export const renamePet = async (id: string, petId: string, name: string) =>
+	(await api.put<Response<GuildEconomy>>(`${petUrl(id, petId)}/name`, { name })).data.data;
+
 export const getGuildLeaderboard = (id: string, type: GuildLeaderboardType) =>
 	get<{ type: GuildLeaderboardType; items: GuildStanding[] }>(guildUrl(id, "/leaderboard"), { type });
 

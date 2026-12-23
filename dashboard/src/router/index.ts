@@ -127,6 +127,11 @@ const router = createRouter({
 					component: () => import("@/views/server/ProfileTab.vue"),
 				},
 				{
+					path: "economy",
+					name: "server-economy",
+					component: () => import("@/views/server/EconomyTab.vue"),
+				},
+				{
 					path: "leaderboard",
 					name: "server-leaderboard",
 					component: () => import("@/views/server/LeaderboardTab.vue"),
