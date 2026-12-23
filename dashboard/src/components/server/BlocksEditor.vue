@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { GuildDetails, MessageBlock } from "@/api/types";
-import LinkButtonsEditor from "@/components/server/LinkButtonsEditor.vue";
+import type { GuildDetails, GuildRole, MessageBlock } from "@/api/types";
+import ButtonsEditor from "@/components/server/ButtonsEditor.vue";
 import MentionTextarea from "@/components/server/MentionTextarea.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,8 @@ const props = defineProps<{
 	placeholder?: string;
 	/** Suggests members and roles after @, channels after # */
 	guild?: GuildDetails;
+	/** Allows buttons that give these roles */
+	roles?: GuildRole[];
 	/** Names of the uploaded files galleries can point to */
 	fileNames?: Record<string, string>;
 }>();
@@ -112,7 +114,7 @@ const move = (index: number, by: number) => {
 				</Button>
 			</div>
 
-			<LinkButtonsEditor v-else-if="block.type === 'buttons'" v-model="block.buttons" />
+			<ButtonsEditor v-else-if="block.type === 'buttons'" v-model="block.buttons" :roles="roles" />
 		</div>
 
 		<div class="flex flex-wrap items-center gap-2">

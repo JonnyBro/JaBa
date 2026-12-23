@@ -22,6 +22,12 @@
 	"QUOTE_JUMP": "Jump to",
 	"QUOTE_FOOTER": "Sent at",
 
+	"ROLE_BUTTON": {
+		"ADDED": "You got the role {{role}}",
+		"REMOVED": "You no longer have the role {{role}}",
+		"UNAVAILABLE": "I can't give this role right now, ask an admin"
+	},
+
 	"MONTHS": {
 		"JANUARY": "January",
 		"FEBRUARY": "February",

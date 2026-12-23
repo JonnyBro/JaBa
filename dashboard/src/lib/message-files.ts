@@ -24,11 +24,13 @@ export const attachmentKey = (url: string) => (url.startsWith(ATTACHMENT) ? url.
 
 export const isMedia = ({ name }: MessageFile) => IMAGE.test(name) || VIDEO.test(name);
 
-// crypto.randomUUID() only exists on HTTPS pages and localhost
+// crypto.randomUUID() only exists on HTTPS pages and localhost. The time keeps keys apart from the ones
+// scheduled messages have saved before
+const keyPrefix = `new-${Date.now().toString(36)}`;
 let nextKey = 0;
 
 export const fromUpload = (file: File): MessageFile => ({
-	key: `new-${nextKey++}`,
+	key: `${keyPrefix}-${nextKey++}`,
 	name: file.name,
 	size: file.size,
 	image: IMAGE.test(file.name) ? URL.createObjectURL(file) : null,

@@ -1,12 +1,14 @@
-import type { MessageBlock } from "@/api/types";
+import type { MessageBlock, MessageButton } from "@/api/types";
+
+export const cleanButtons = (buttons: MessageButton[]) =>
+	buttons.filter(b => b.label.trim() || ("url" in b ? b.url.trim() : b.roleId));
 
 /** Drops empty blocks and empty rows inside them, the way the bot would refuse them anyway */
 export const cleanBlocks = (blocks: MessageBlock[]): MessageBlock[] =>
 	blocks
 		.map(block => {
 			if (block.type === "gallery") return { ...block, urls: block.urls.map(u => u.trim()).filter(Boolean) };
-			if (block.type === "buttons")
-				return { ...block, buttons: block.buttons.filter(b => b.label.trim() || b.url.trim()) };
+			if (block.type === "buttons") return { ...block, buttons: cleanButtons(block.buttons) };
 
 			return block;
 		})

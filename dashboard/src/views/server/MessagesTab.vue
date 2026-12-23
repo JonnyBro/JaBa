@@ -1,17 +1,33 @@
 <script setup lang="ts">
-import { editMessage, getSentMessage, sendMessage } from "@/api";
-import type { GuildDetails, LinkButton, MessageBlock, SentMessage } from "@/api/types";
+import {
+	editMessage,
+	getScheduledMessages,
+	getSentMessage,
+	scheduleMessage,
+	sendMessage,
+	updateScheduledMessage,
+} from "@/api";
+import type {
+	GuildDetails,
+	MessageBlock,
+	MessageButton,
+	MessageRepeat,
+	ScheduledMessage,
+	SentMessage,
+} from "@/api/types";
 import BlocksEditor from "@/components/server/BlocksEditor.vue";
+import ButtonsEditor from "@/components/server/ButtonsEditor.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
-import LinkButtonsEditor from "@/components/server/LinkButtonsEditor.vue";
 import MentionTextarea from "@/components/server/MentionTextarea.vue";
 import MessageFiles from "@/components/server/MessageFiles.vue";
 import MessagePreview from "@/components/server/MessagePreview.vue";
+import ScheduledMessages from "@/components/server/ScheduledMessages.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cleanBlocks } from "@/lib/blocks";
-import { formatFileSize } from "@/lib/format";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { cleanBlocks, cleanButtons } from "@/lib/blocks";
+import { formatFileSize, toDateTimeInput } from "@/lib/format";
 import {
 	attachmentKey,
 	attachmentUrl,
@@ -24,19 +40,30 @@ import {
 	type MessageFile,
 } from "@/lib/message-files";
 import { getErrorMessage } from "@/plugins/axios";
-import { ExternalLink, LoaderCircle, Pencil, Save, Send, X } from "@lucide/vue";
-import { useMutation } from "@tanstack/vue-query";
+import { CalendarClock, ExternalLink, LoaderCircle, Pencil, Save, Send, X } from "@lucide/vue";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
 const MAX_CONTENT = 2000;
 const MAX_GALLERY_ITEMS = 10;
+const REPEATS = ["none", "daily", "weekly"] as const;
+const MAX_DELAY = 365 * 24 * 60 * 60 * 1000;
 const MESSAGE_LINK = /\/channels\/(\d+)\/(\d+)\/(\d+)/;
 
 const props = defineProps<{ guild: GuildDetails }>();
 
 const { t } = useI18n();
+const queryClient = useQueryClient();
+
+const scheduledKey = ["guild", props.guild.id, "scheduled"];
+const scheduled = useQuery({
+	queryKey: scheduledKey,
+	queryFn: () => getScheduledMessages(props.guild.id),
+	refetchInterval: 60_000,
+});
+const roles = computed(() => scheduled.data.value?.roles ?? []);
 
 const defaultColor = props.guild.embedColor ?? "#5865F2";
 
@@ -46,19 +73,28 @@ const useColor = ref(true);
 const color = ref(defaultColor);
 const mentions = ref(false);
 const content = ref("");
-const buttons = ref<LinkButton[]>([]);
+const buttons = ref<MessageButton[]>([]);
 const blocks = ref<MessageBlock[]>([{ type: "text", content: "" }]);
 const files = ref<MessageFile[]>([]);
 
 const link = ref("");
 const editing = ref<SentMessage | null>(null);
+const editingScheduled = ref<ScheduledMessage | null>(null);
+const later = ref(false);
+const sendAt = ref("");
+const repeat = ref<(typeof REPEATS)[number]>("none");
+const sendAtLimits = () => ({
+	min: toDateTimeInput(Date.now() + 60_000),
+	max: toDateTimeInput(Date.now() + MAX_DELAY),
+});
+
 const editingChannel = computed(
 	() => props.guild.channels.find(c => c.id === editing.value?.channelId)?.name ?? editing.value?.channelId,
 );
 
 const accent = computed(() => (useColor.value ? color.value : null));
 const cleaned = computed(() => cleanBlocks(blocks.value));
-const cleanedButtons = computed(() => buttons.value.filter(b => b.label.trim() || b.url.trim()));
+const cleanedButtons = computed(() => cleanButtons(buttons.value));
 
 const galleryKeys = (list: MessageBlock[]) =>
 	new Set(list.flatMap(b => (b.type === "gallery" ? b.urls.map(attachmentKey).filter(key => key !== null) : [])));
@@ -140,18 +176,28 @@ const onPaste = (event: ClipboardEvent) => {
 	addFiles([...event.clipboardData.files]);
 };
 
-const reset = (message: SentMessage | null) => {
+const reset = (message: SentMessage | ScheduledMessage | null) => {
 	dropFiles(() => true);
 
-	editing.value = message;
+	const entry = message && "sendAt" in message ? message : null;
+	editingScheduled.value = entry;
+	editing.value = message && "url" in message ? message : null;
+	if (entry) channelId.value = entry.channelId;
+	later.value = !!entry;
+	sendAt.value = entry && !entry.failed ? toDateTimeInput(entry.sendAt) : "";
+	repeat.value = entry?.repeat ?? "none";
+
 	link.value = "";
 	plain.value = message?.plain ?? false;
 	content.value = message?.content ?? "";
-	buttons.value = message?.buttons ?? [];
+	// The scheduled ones come from the query cache, which can't be edited in place
+	buttons.value = message?.buttons.map(b => ({ ...b })) ?? [];
 	useColor.value = !message || message.color !== null;
 	color.value = message?.color ?? defaultColor;
-	mentions.value = false;
-	blocks.value = message?.blocks.length ? message.blocks : [{ type: "text", content: "" }];
+	mentions.value = entry?.mentions ?? false;
+	blocks.value = message?.blocks.length
+		? (JSON.parse(JSON.stringify(message.blocks)) as MessageBlock[])
+		: [{ type: "text", content: "" }];
 	files.value = message?.files.map(fromSent) ?? [];
 };
 
@@ -171,11 +217,12 @@ const load = useMutation({
 const canSend = computed(
 	() =>
 		(editing.value || channelId.value) &&
+		(!later.value || sendAt.value) &&
 		(files.value.length || (plain.value ? content.value.trim() : cleaned.value.length)),
 );
 
 const send = useMutation({
-	mutationFn: () => {
+	mutationFn: (): Promise<{ url: string } | { id: string }> => {
 		const body = {
 			plain: plain.value,
 			content: content.value,
@@ -185,14 +232,37 @@ const send = useMutation({
 			mentions: mentions.value,
 		};
 		const uploads = files.value.flatMap(({ key, file }) => (file ? [{ key, file }] : []));
+		const keep = files.value.filter(f => !f.file).map(f => f.key);
+
+		if (later.value) {
+			const entry = {
+				...body,
+				channelId: channelId.value!,
+				sendAt: new Date(sendAt.value).getTime(),
+				repeat: repeat.value === "none" ? null : (repeat.value satisfies MessageRepeat),
+				timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+			};
+
+			return editingScheduled.value
+				? updateScheduledMessage(props.guild.id, editingScheduled.value.id, { ...entry, keep }, uploads)
+				: scheduleMessage(props.guild.id, entry, uploads);
+		}
+
 		if (!editing.value) return sendMessage(props.guild.id, { ...body, channelId: channelId.value! }, uploads);
 
 		const [, , channel, message] = editing.value.url.match(MESSAGE_LINK)!;
-		const keep = files.value.filter(f => !f.file).map(f => f.key);
 
 		return editMessage(props.guild.id, channel, message, { ...body, keep }, uploads);
 	},
-	onSuccess: ({ url }) => {
+	onSuccess: result => {
+		if (!("url" in result)) {
+			toast.success(t("messages.scheduledToast"));
+			reset(null);
+			void queryClient.invalidateQueries({ queryKey: scheduledKey });
+			return;
+		}
+
+		const { url } = result;
 		toast.success(t(editing.value ? "messages.edited" : "messages.sent"), {
 			action: { label: t("common.open"), onClick: () => window.open(url) },
 		});
@@ -200,6 +270,11 @@ const send = useMutation({
 	},
 	onError: error => toast.error(getErrorMessage(error)),
 });
+
+const onDeleted = (id: string) => {
+	if (editingScheduled.value?.id === id) reset(null);
+	void queryClient.invalidateQueries({ queryKey: scheduledKey });
+};
 
 const fileNames = computed(() => Object.fromEntries(files.value.map(f => [f.key, f.name])));
 
@@ -250,6 +325,13 @@ const preview = computed(() => {
 					{{ $t("common.cancel") }}
 				</Button>
 			</div>
+			<div v-else-if="editingScheduled" class="hud-panel flex items-center gap-2 p-4">
+				<p class="mr-auto min-w-0 truncate">{{ $t("messages.editingScheduled") }}</p>
+				<Button type="button" variant="outline" size="sm" :disabled="send.isPending.value" @click="reset(null)">
+					<X />
+					{{ $t("common.cancel") }}
+				</Button>
+			</div>
 			<form v-else class="hud-panel space-y-2 p-4" @submit.prevent="load.mutate()">
 				<Label for="message-link">{{ $t("messages.editTitle") }}</Label>
 				<div class="flex gap-2">
@@ -262,6 +344,15 @@ const preview = computed(() => {
 				</div>
 				<p class="text-xs text-muted-foreground">{{ $t("messages.editHint") }}</p>
 			</form>
+
+			<ScheduledMessages
+				v-if="scheduled.data.value?.items.length"
+				:guild="guild"
+				:items="scheduled.data.value.items"
+				:editing-id="editingScheduled?.id"
+				@edit="reset"
+				@deleted="onDeleted"
+			/>
 
 			<form
 				class="space-y-4"
@@ -300,6 +391,35 @@ const preview = computed(() => {
 						<input v-model="mentions" type="checkbox" class="accent-hl" />
 						{{ $t("messages.mentions") }}
 					</Label>
+					<Label v-if="!editing" class="flex items-center gap-2 font-normal sm:col-span-2">
+						<input v-model="later" type="checkbox" class="accent-hl" :disabled="!!editingScheduled" />
+						{{ $t("messages.later") }}
+					</Label>
+					<template v-if="later">
+						<div class="space-y-2">
+							<Label for="message-time">{{ $t("messages.sendAt") }}</Label>
+							<Input
+								id="message-time"
+								v-model="sendAt"
+								type="datetime-local"
+								v-bind="sendAtLimits()"
+								required
+							/>
+						</div>
+						<div class="space-y-2">
+							<Label for="message-repeat">{{ $t("messages.repeat") }}</Label>
+							<Select id="message-repeat" v-model="repeat">
+								<SelectTrigger class="w-full">
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectItem v-for="option in REPEATS" :key="option" :value="option">
+										{{ $t(`messages.repeats.${option}`) }}
+									</SelectItem>
+								</SelectContent>
+							</Select>
+						</div>
+					</template>
 				</div>
 
 				<template v-if="plain">
@@ -316,19 +436,28 @@ const preview = computed(() => {
 							{{ content.length }} / {{ MAX_CONTENT }}
 						</p>
 						<p class="font-hud text-sm text-muted-foreground">{{ $t("messages.blocks.buttons") }}</p>
-						<LinkButtonsEditor v-model="buttons" />
+						<ButtonsEditor v-model="buttons" :roles="roles" />
 					</div>
 				</template>
-				<BlocksEditor v-else v-model="blocks" :guild="guild" :file-names="fileNames" />
+				<BlocksEditor v-else v-model="blocks" :guild="guild" :roles="roles" :file-names="fileNames" />
 
 				<MessageFiles :files="files" @add="addFiles" @remove="removeFile" />
 
 				<div class="flex justify-end">
 					<Button type="submit" :disabled="!canSend || send.isPending.value">
 						<LoaderCircle v-if="send.isPending.value" class="animate-spin" />
-						<Save v-else-if="editing" />
+						<Save v-else-if="editing || editingScheduled" />
+						<CalendarClock v-else-if="later" />
 						<Send v-else />
-						{{ $t(editing ? "common.save" : "messages.send") }}
+						{{
+							$t(
+								editing || editingScheduled
+									? "common.save"
+									: later
+										? "messages.schedule"
+										: "messages.send",
+							)
+						}}
 					</Button>
 				</div>
 			</form>

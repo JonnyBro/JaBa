@@ -15,6 +15,7 @@ import membersRoutes from "./members.js";
 import messagesRoutes from "./messages.js";
 import modlogRoutes from "./modlog.js";
 import musicRoutes from "./music.js";
+import scheduledRoutes from "./scheduled.js";
 import settingsRoutes from "./settings.js";
 import shopRoutes from "./shop.js";
 import ticketsRoutes from "./tickets.js";
@@ -58,6 +59,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 		await manage.register(honeypotRoutes);
 		await manage.register(gameServersRoutes);
 		await manage.register(messagesRoutes);
+		await manage.register(scheduledRoutes);
 		await manage.register(auditRoutes);
 	});
 }

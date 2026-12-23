@@ -57,6 +57,10 @@ export const formatDate = (timestamp: number | null | undefined) => (timestamp ?
 export const formatDateTime = (timestamp: number | null | undefined) =>
 	timestamp ? dateTimeFormat().format(timestamp) : "-";
 
+/** Value for a datetime-local input, it wants local time without a zone */
+export const toDateTimeInput = (timestamp: number) =>
+	new Date(timestamp - new Date(timestamp).getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+
 const units: Array<[Intl.RelativeTimeFormatUnit, number]> = [
 	["year", 365 * 24 * 3600],
 	["month", 30 * 24 * 3600],

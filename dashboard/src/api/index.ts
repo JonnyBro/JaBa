@@ -26,6 +26,7 @@ import type {
 	GuildInfo,
 	GuildLeaderboardType,
 	GuildProfile,
+	GuildScheduledMessages,
 	InventoryEntry,
 	GuildListItem,
 	GuildMember,
@@ -44,6 +45,7 @@ import type {
 	Me,
 	MemberSort,
 	MessageInput,
+	MessageSchedule,
 	MigrationInfo,
 	ModerationAction,
 	HoneypotSettings,
@@ -188,6 +190,22 @@ export const editMessage = async (
 ) =>
 	(await api.patch<Response<{ url: string }>>(messageUrl(id, channelId, messageId), messageForm(body, uploads))).data
 		.data;
+
+type ScheduledInput = MessageInput & MessageSchedule;
+const scheduledUrl = (id: string, messageId: string) =>
+	guildUrl(id, `/messages/scheduled/${encodeURIComponent(messageId)}`);
+export const getScheduledMessages = (id: string) => get<GuildScheduledMessages>(guildUrl(id, "/messages/scheduled"));
+export const scheduleMessage = async (id: string, body: ScheduledInput, uploads: Upload[]) =>
+	(await api.post<Response<{ id: string }>>(guildUrl(id, "/messages/scheduled"), messageForm(body, uploads))).data
+		.data;
+export const updateScheduledMessage = async (
+	id: string,
+	messageId: string,
+	body: ScheduledInput & { keep: string[] },
+	uploads: Upload[],
+) => (await api.put<Response<{ id: string }>>(scheduledUrl(id, messageId), messageForm(body, uploads))).data.data;
+export const deleteScheduledMessage = async (id: string, messageId: string) =>
+	(await api.delete<Response<{ ok: true }>>(scheduledUrl(id, messageId))).data.data;
 
 // Giveaways
 const giveawayUrl = (id: string, giveawayId: string, path = "") =>

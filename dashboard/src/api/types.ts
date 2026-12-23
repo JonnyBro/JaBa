@@ -117,16 +117,16 @@ export type MessageBlock =
 	| { type: "text"; content: string }
 	| { type: "separator"; divider: boolean; large: boolean }
 	| { type: "gallery"; urls: string[] }
-	| { type: "buttons"; buttons: LinkButton[] };
+	| { type: "buttons"; buttons: MessageButton[] };
 
-export type LinkButton = { label: string; url: string };
+export type MessageButton = { label: string; url: string } | { label: string; roleId: string };
 
 export type SentMessage = {
 	url: string;
 	channelId: string;
 	plain: boolean;
 	content: string;
-	buttons: LinkButton[];
+	buttons: MessageButton[];
 	/** Uploaded images in galleries are attachment://<file id> */
 	blocks: MessageBlock[];
 	color: string | null;
@@ -136,11 +136,35 @@ export type SentMessage = {
 export type MessageInput = {
 	plain: boolean;
 	content: string;
-	buttons: LinkButton[];
+	buttons: MessageButton[];
 	blocks: MessageBlock[];
 	color: string | null;
 	mentions: boolean;
 };
+
+export type MessageRepeat = "daily" | "weekly";
+
+export type MessageSchedule = {
+	channelId: string;
+	sendAt: number;
+	repeat: MessageRepeat | null;
+	timeZone: string;
+};
+
+export type ScheduledMessage = Omit<SentMessage, "url"> & {
+	id: string;
+	author: string;
+	mentions: boolean;
+	sendAt: number;
+	repeat: MessageRepeat | null;
+	/** Wasn't sent and won't be until it gets a new time */
+	failed: boolean;
+	/** Why the last try didn't work */
+	error: string | null;
+};
+
+/** `roles` are the ones members can take with a button */
+export type GuildScheduledMessages = { items: ScheduledMessage[]; max: number; roles: GuildRole[] };
 
 export type AuditEntry = {
 	id: string;

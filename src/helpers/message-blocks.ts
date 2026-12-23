@@ -1,3 +1,4 @@
+import { ROLE_BUTTON_ID } from "@/helpers/role-buttons.js";
 import { createContainer, createSeparator, createText } from "@/utils/create-container.js";
 import {
 	ActionRowBuilder,
@@ -21,13 +22,13 @@ const MAX_BUTTON_LABEL = 80;
 
 const ATTACHMENT = "attachment://";
 
-export type LinkButton = { label: string; url: string };
+export type MessageButton = { label: string; url: string } | { label: string; roleId: string };
 
 export type Block =
 	| { type: "text"; content: string }
 	| { type: "separator"; divider: boolean; large: boolean }
 	| { type: "gallery"; urls: string[] }
-	| { type: "buttons"; buttons: LinkButton[] };
+	| { type: "buttons"; buttons: MessageButton[] };
 
 const isUrl = (value: unknown): value is string => {
 	if (typeof value !== "string") return false;
@@ -39,19 +40,39 @@ const isUrl = (value: unknown): value is string => {
 	}
 };
 
-export const parseButtons = (input: unknown): LinkButton[] | string => {
-	const buttons = Array.isArray(input) ? (input as Record<string, unknown>[]) : [];
-	const valid = buttons.every(
-		b => typeof b?.label === "string" && b.label.trim() && b.label.length <= MAX_BUTTON_LABEL && isUrl(b.url),
-	);
-	if (!buttons.length || buttons.length > MAX_BUTTONS || !valid)
-		return `A button row needs 1-${MAX_BUTTONS} buttons with a label and a link`;
+const SAME_ROLE_ERROR = "Two buttons can't give the same role";
 
-	return buttons.map(b => ({ label: String(b.label).trim(), url: String(b.url) }));
+const hasSameRole = (buttons: MessageButton[]) => {
+	const roles = buttons.flatMap(b => ("roleId" in b ? [b.roleId] : []));
+
+	return new Set(roles).size !== roles.length;
+};
+
+type RoleCheck = (roleId: string) => boolean;
+
+/** Role buttons are only accepted with isRole, they don't work in DMs */
+export const parseButtons = (input: unknown, isRole?: RoleCheck): MessageButton[] | string => {
+	const raw = Array.isArray(input) ? (input as Record<string, unknown>[]) : [];
+	if (!raw.length || raw.length > MAX_BUTTONS) return `A button row needs 1-${MAX_BUTTONS} buttons`;
+
+	const buttons: MessageButton[] = [];
+	for (const button of raw) {
+		const label = typeof button?.label === "string" ? button.label.trim() : "";
+		if (!label || label.length > MAX_BUTTON_LABEL)
+			return `Every button needs a text of up to ${MAX_BUTTON_LABEL} characters`;
+
+		if (isRole && typeof button.roleId === "string") {
+			if (!isRole(button.roleId)) return `The bot can't give the role of the "${label}" button`;
+			buttons.push({ label, roleId: button.roleId });
+		} else if (isUrl(button.url)) buttons.push({ label, url: button.url });
+		else return `The "${label}" button needs a link${isRole ? " or a role" : ""}`;
+	}
+
+	return hasSameRole(buttons) ? SAME_ROLE_ERROR : buttons;
 };
 
 /** Galleries can point to uploaded files as attachment://<key>, the ones no gallery uses become file components */
-export const parseBlocks = (input: unknown, fileKeys: string[] = []): Block[] | string => {
+export const parseBlocks = (input: unknown, fileKeys: string[] = [], isRole?: RoleCheck): Block[] | string => {
 	if (!Array.isArray(input) || (!input.length && !fileKeys.length)) return "Add at least one block";
 
 	const unusedFiles = new Set(fileKeys);
@@ -85,13 +106,14 @@ export const parseBlocks = (input: unknown, fileKeys: string[] = []): Block[] | 
 			components += 1 + urls.length;
 			blocks.push({ type: "gallery", urls });
 		} else if (raw?.type === "buttons") {
-			const buttons = parseButtons(raw.buttons);
+			const buttons = parseButtons(raw.buttons, isRole);
 			if (typeof buttons === "string") return buttons;
 
 			components += 1 + buttons.length;
 			blocks.push({ type: "buttons", buttons });
 		} else return "Unknown block type";
 
+	if (hasSameRole(blocks.flatMap(b => (b.type === "buttons" ? b.buttons : [])))) return SAME_ROLE_ERROR;
 	if (textLength > MAX_TEXT) return `The text is longer than ${MAX_TEXT} characters`;
 	if (components + unusedFiles.size > MAX_COMPONENTS) return `The message has more than ${MAX_COMPONENTS} components`;
 
@@ -104,9 +126,15 @@ export const parseColor = (value: unknown) => {
 	return parseInt(value.slice(1), 16);
 };
 
-export const buildButtonRow = (buttons: LinkButton[]) =>
+export const buildButtonRow = (buttons: MessageButton[]) =>
 	new ActionRowBuilder<ButtonBuilder>().addComponents(
-		buttons.map(b => new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(b.label).setURL(b.url)),
+		buttons.map(b => {
+			const button = new ButtonBuilder().setLabel(b.label);
+
+			return "url" in b
+				? button.setStyle(ButtonStyle.Link).setURL(b.url)
+				: button.setStyle(ButtonStyle.Secondary).setCustomId(`${ROLE_BUTTON_ID}:${b.roleId}`);
+		}),
 	);
 
 /** With a thumbnail, the first text block becomes a section with the image on its right */
@@ -190,14 +218,18 @@ const parseDiscordFile = (url: string): SentFile | null => {
 	return match && { id: match[1], name: match[2], url, size: null };
 };
 
-/** Turns a link button row back into the editor format, null if there is anything else in it */
-export const readButtons = (row: ReturnType<TopLevelComponent["toJSON"]>): LinkButton[] | null => {
+/** Turns a button row back into the editor format, null if there is anything else in it */
+export const readButtons = (row: ReturnType<TopLevelComponent["toJSON"]>): MessageButton[] | null => {
 	if (row.type !== ComponentType.ActionRow) return null;
 
-	const buttons: LinkButton[] = [];
+	const buttons: MessageButton[] = [];
 	for (const button of row.components) {
-		if (button.type !== ComponentType.Button || button.style !== ButtonStyle.Link) return null;
-		buttons.push({ label: button.label ?? "", url: button.url });
+		if (button.type !== ComponentType.Button) return null;
+
+		if (button.style === ButtonStyle.Link) buttons.push({ label: button.label ?? "", url: button.url });
+		else if ("custom_id" in button && button.custom_id.startsWith(`${ROLE_BUTTON_ID}:`))
+			buttons.push({ label: button.label ?? "", roleId: button.custom_id.split(":")[1] });
+		else return null;
 	}
 
 	return buttons;

@@ -22,6 +22,12 @@
 	"QUOTE_JUMP": "Перейти",
 	"QUOTE_FOOTER": "Надіслано",
 
+	"ROLE_BUTTON": {
+		"ADDED": "Ти отримав роль {{role}}",
+		"REMOVED": "Роль {{role}} знято",
+		"UNAVAILABLE": "Зараз не можу видати цю роль, спитай адміна"
+	},
+
 	"MONTHS": {
 		"JANUARY": "Січень",
 		"FEBRUARY": "Лютий",

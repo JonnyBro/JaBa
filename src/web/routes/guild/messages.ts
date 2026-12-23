@@ -1,27 +1,16 @@
 import {
-	buildButtonRow,
-	buildContainer,
-	buildFile,
-	parseBlocks,
-	parseButtons,
-	parseColor,
-	readButtons,
-	readContainer,
-	resolveFiles,
-	SentFile,
-} from "@/helpers/message-blocks.js";
+	buildMessage,
+	describeDiscordError,
+	getMentions,
+	parseMessage,
+	sendDashboardMessage,
+} from "@/helpers/dashboard-messages.js";
+import { readButtons, readContainer, SentFile } from "@/helpers/message-blocks.js";
 import AuditLogModel from "@/models/AuditLogModel.js";
 import useClient from "@/utils/use-client.js";
-import {
-	DiscordAPIError,
-	GuildTextBasedChannel,
-	Message,
-	MessageFlags,
-	MessageMentionOptions,
-	PermissionsBitField,
-} from "discord.js";
+import { Message, MessageFlags, PermissionsBitField } from "discord.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { logAction } from "../../audit.js";
+import { getActor, logAction } from "../../audit.js";
 import { getSendableChannel } from "../../channels.js";
 import {
 	downloadFiles,
@@ -30,64 +19,8 @@ import {
 	MessageFile,
 	readMessageForm,
 	SIZE_ERROR,
-	uniqueNames,
 } from "../../message-form.js";
 import { fail, send } from "../../utils.js";
-
-const MAX_CONTENT = 2000;
-
-const getMentions = async (
-	req: FastifyRequest,
-	channel: GuildTextBasedChannel,
-	allowed: unknown,
-): Promise<MessageMentionOptions> => {
-	if (allowed !== true) return { parse: [] };
-
-	// @everyone only works for those who could ping it themselves
-	const actor = await req.guild.members.fetch(req.session.user!.id).catch(() => null);
-	const canPingEveryone = !!actor?.permissionsIn(channel.id).has(PermissionsBitField.Flags.MentionEveryone);
-
-	return { parse: ["users", "roles", ...(canPingEveryone ? ["everyone" as const] : [])] };
-};
-
-const toUploads = (files: MessageFile[], names: Map<string, string>) =>
-	files.map(({ key, data }) => ({ attachment: data, name: names.get(key)! }));
-
-const buildPlain = (payload: Record<string, unknown>, files: MessageFile[], kept: SentFile[] = []) => {
-	const content = typeof payload.content === "string" ? payload.content.trim() : "";
-	if (content.length > MAX_CONTENT) return `The text is longer than ${MAX_CONTENT} characters`;
-	if (!content && !files.length && !kept.length) return "Add some text or a file";
-
-	const hasButtons = Array.isArray(payload.buttons) && payload.buttons.length > 0;
-	const buttons = hasButtons ? parseButtons(payload.buttons) : [];
-	if (typeof buttons === "string") return buttons;
-
-	const names = uniqueNames(files);
-
-	return {
-		content,
-		components: buttons.length ? [buildButtonRow(buttons)] : [],
-		files: toUploads(files, names),
-	};
-};
-
-const buildBlocks = (payload: Record<string, unknown>, files: MessageFile[]) => {
-	const parsed = parseBlocks(
-		payload.blocks,
-		files.map(f => f.key),
-	);
-	if (typeof parsed === "string") return parsed;
-
-	const names = uniqueNames(files);
-	const { blocks, rest } = resolveFiles(parsed, names);
-	const container = buildContainer(blocks, parseColor(payload.color));
-	if (rest.length) container.addFileComponents(rest.map(buildFile));
-
-	return {
-		components: [container],
-		files: toUploads(files, names),
-	};
-};
 
 const readMessage = (message: Message<true>) => {
 	if (message.flags.has(MessageFlags.IsComponentsV2)) {
@@ -145,48 +78,16 @@ const getSentMessage = async (req: FastifyRequest, reply: FastifyReply) => {
 	return { message, channel, current };
 };
 
-const failDiscord = (reply: FastifyReply, error: unknown) => {
-	if (!(error instanceof DiscordAPIError)) throw error;
-
-	return fail(reply, 400, `Discord didn't accept the message: ${error.message}`);
-};
-
 export default async function messagesRoutes(fastify: FastifyInstance) {
 	fastify.post("/messages", async (req, reply) => {
 		const form = await readMessageForm(req);
 		if (typeof form === "string") return fail(reply, 400, form);
 
 		const { payload, files } = form;
-		const channel = getSendableChannel(
-			req.guild,
-			payload.channelId,
-			files.length ? [PermissionsBitField.Flags.AttachFiles] : [],
-		);
-		if (!channel)
-			return fail(reply, 400, `The bot can't send ${files.length ? "files" : "messages"} in this channel`);
+		const message = await sendDashboardMessage(req.guild, getActor(req), payload.channelId, payload, files);
+		if (typeof message === "string") return fail(reply, 400, message);
 
-		const plain = payload.plain === true;
-		const body = plain ? buildPlain(payload, files) : buildBlocks(payload, files);
-		if (typeof body === "string") return fail(reply, 400, body);
-
-		const allowedMentions = await getMentions(req, channel, payload.mentions);
-
-		try {
-			const message = await channel.send({
-				...body,
-				flags: plain ? undefined : MessageFlags.IsComponentsV2,
-				allowedMentions,
-			});
-
-			await logAction(req, req.guild.id, {
-				action: "message.send",
-				details: { channelId: channel.id, messageUrl: message.url, plain, files: files.length },
-			});
-
-			return send(reply, { url: message.url });
-		} catch (error) {
-			return failDiscord(reply, error);
-		}
+		return send(reply, { url: message.url });
 	});
 
 	fastify.get("/messages/:channelId/:messageId", async (req, reply) => {
@@ -213,30 +114,33 @@ export default async function messagesRoutes(fastify: FastifyInstance) {
 		if (files.length && !getSendableChannel(req.guild, channel.id, [PermissionsBitField.Flags.AttachFiles]))
 			return fail(reply, 400, "The bot can't send files in this channel");
 
-		let body;
-		if (current.plain) body = buildPlain(payload, files, kept);
-		else {
+		let uploads: MessageFile[] = files;
+		if (!current.plain) {
 			// File and gallery components need attachment:// names, so the kept files are uploaded again
 			const downloaded = await downloadFiles(kept);
 			if (typeof downloaded === "string") return fail(reply, 400, downloaded);
 
-			const all = [...downloaded, ...files];
-			if (all.reduce((sum, f) => sum + f.data.length, 0) > MAX_FILES_SIZE) return fail(reply, 400, SIZE_ERROR);
-
-			body = buildBlocks(payload, all);
+			uploads = [...downloaded, ...files];
+			if (uploads.reduce((sum, f) => sum + f.data.length, 0) > MAX_FILES_SIZE)
+				return fail(reply, 400, SIZE_ERROR);
 		}
-		if (typeof body === "string") return fail(reply, 400, body);
 
-		const allowedMentions = await getMentions(req, channel, payload.mentions);
+		const parsed = parseMessage(req.guild, { ...payload, plain: current.plain }, [
+			...kept.map(f => f.id),
+			...files.map(f => f.key),
+		]);
+		if (typeof parsed === "string") return fail(reply, 400, parsed);
+
+		const allowedMentions = await getMentions(req.guild, channel, req.session.user!.id, parsed.mentions);
 
 		try {
 			await message.edit({
-				...body,
+				...buildMessage(parsed, uploads),
 				attachments: current.plain ? kept.map(({ id }) => ({ id })) : [],
 				allowedMentions,
 			});
 		} catch (error) {
-			return failDiscord(reply, error);
+			return fail(reply, 400, describeDiscordError(error));
 		}
 
 		await logAction(req, req.guild.id, {

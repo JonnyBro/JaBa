@@ -94,7 +94,7 @@ const names = computed(() => ({
 						:key="j"
 						class="rounded bg-[rgb(78_80_88)] px-3 py-1.5 text-white"
 					>
-						{{ button.label || "..." }} ->
+						{{ button.label || "..." }}{{ "url" in button ? " ->" : "" }}
 					</span>
 				</div>
 			</template>
