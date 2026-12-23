@@ -338,6 +338,18 @@ export type GuildProfile = {
 		quantity: number;
 	}[];
 	effects: { effect: ShopEffect; until: number }[];
+	/** Learned jobs, the free one is always there */
+	jobs: { id: string; emoji: string; pay: [min: number, max: number]; active: boolean }[];
+	pets: {
+		kind: string;
+		emoji: string;
+		name: string | null;
+		/** From 0 to 1 */
+		satiety: number;
+		fedUntil: number;
+		bonuses: { type: "work" | "daily" | "guard"; percent: number }[];
+		active: boolean;
+	}[];
 	/** `got` adds credits, `send` takes them */
 	transactions: { user: string; amount: number; date: number; type: string }[];
 	warns: { id: string; reason: string | null; createdAt: number }[];

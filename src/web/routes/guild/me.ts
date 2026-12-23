@@ -1,5 +1,7 @@
 import { getRanks } from "@/helpers/economy.js";
 import { getXpForNextLevel } from "@/helpers/functions.js";
+import { currentJob, JOB_IDS, JOBS, knowsJob } from "@/helpers/jobs.js";
+import { currentPet, findPet, PET_IDS, petBonuses, PETS, satiety } from "@/helpers/pets.js";
 import { activeEffects, getShopItems } from "@/helpers/shop.js";
 import { getWarnSettings, isActive, shortId } from "@/helpers/warns.js";
 import WarnModel from "@/models/WarnModel.js";
@@ -40,6 +42,25 @@ export default async function meRoutes(fastify: FastifyInstance) {
 				quantity,
 			}));
 
+		const job = currentJob(memberData);
+		const jobs = JOB_IDS.filter(id => knowsJob(memberData, id)).map(id => ({
+			id,
+			emoji: JOBS[id].emoji,
+			pay: JOBS[id].pay,
+			active: id === job,
+		}));
+
+		const activePet = currentPet(memberData);
+		const pets = PET_IDS.flatMap(id => findPet(memberData, id) ?? []).map(pet => ({
+			kind: pet.kind,
+			emoji: PETS[pet.kind].emoji,
+			name: pet.name,
+			satiety: satiety(pet),
+			fedUntil: pet.fedUntil,
+			bonuses: petBonuses(pet.kind).map(([type, percent]) => ({ type, percent })),
+			active: pet.kind === activePet?.kind,
+		}));
+
 		return send(reply, {
 			displayName: member.displayName,
 			avatar: member.displayAvatarURL({ size: 256 }),
@@ -58,6 +79,8 @@ export default async function meRoutes(fastify: FastifyInstance) {
 			},
 			inventory,
 			effects: activeEffects(memberData),
+			jobs,
+			pets,
 			transactions: [...memberData.transactions]
 				.sort((a, b) => b.date - a.date)
 				.slice(0, MAX_TRANSACTIONS)

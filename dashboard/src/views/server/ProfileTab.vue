@@ -7,6 +7,7 @@ import SectionTitle from "@/components/common/SectionTitle.vue";
 import StatTile from "@/components/common/StatTile.vue";
 import UserAvatar from "@/components/common/UserAvatar.vue";
 import ProfileEditor from "@/components/profile/ProfileEditor.vue";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { currentLocale } from "@/i18n";
 import { formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
@@ -101,6 +102,60 @@ const isReady = (until: number) => until <= Date.now();
 					</span>
 				</p>
 				<p class="text-sm text-muted-foreground">{{ $t("myProfile.streak", { n: data.dailyStreak }) }}</p>
+			</div>
+		</section>
+
+		<section class="space-y-4">
+			<SectionTitle :title="$t('myProfile.jobs')" :subtitle="$t('myProfile.jobsHint')" />
+			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				<div v-for="job in data.jobs" :key="job.id" class="hud-panel space-y-1 p-3">
+					<p class="flex items-center justify-between gap-2 font-medium">
+						<span class="truncate">{{ job.emoji }} {{ $t(`myProfile.jobNames.${job.id}`) }}</span>
+						<Badge v-if="job.active" class="shrink-0">{{ $t("myProfile.jobActive") }}</Badge>
+					</p>
+					<p class="text-sm text-muted-foreground">
+						{{
+							$t("myProfile.pay", {
+								min: formatNumber(job.pay[0]),
+								max: formatNumber(job.pay[1]),
+							})
+						}}
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="space-y-4">
+			<SectionTitle :title="$t('myProfile.pets')" :subtitle="$t('myProfile.petsHint')" />
+			<EmptyState
+				v-if="!data.pets.length"
+				:title="$t('myProfile.petsEmpty')"
+				:description="$t('myProfile.petsEmptyHint')"
+			/>
+			<div v-else class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				<div v-for="pet in data.pets" :key="pet.kind" class="hud-panel space-y-2 p-3">
+					<p class="flex items-center justify-between gap-2 font-medium">
+						<span class="truncate">
+							{{ pet.emoji }} {{ pet.name ?? $t(`myProfile.petNames.${pet.kind}`) }}
+						</span>
+						<Badge v-if="pet.active" class="shrink-0">{{ $t("myProfile.petActive") }}</Badge>
+					</p>
+					<div class="h-2 overflow-hidden rounded-full bg-muted">
+						<div class="h-full bg-hl" :style="{ width: `${pet.satiety * 100}%` }" />
+					</div>
+					<p :class="cn('text-sm', pet.satiety ? 'text-muted-foreground' : 'text-destructive')">
+						{{
+							pet.satiety
+								? $t("myProfile.petHungryAt", { time: formatRelative(pet.fedUntil) })
+								: $t("myProfile.petHungry")
+						}}
+					</p>
+					<ul class="text-sm">
+						<li v-for="bonus in pet.bonuses" :key="bonus.type">
+							{{ $t(`myProfile.petBonus.${bonus.type}`, { n: bonus.percent }) }}
+						</li>
+					</ul>
+				</div>
 			</div>
 		</section>
 
