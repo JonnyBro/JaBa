@@ -1,10 +1,27 @@
 import { formatCredits, giveCredits } from "@/helpers/economy.js";
-import { translateContext } from "@/helpers/functions.js";
+import { randomNum, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
+import { XpSettings } from "@/models/GuildModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import useClient from "@/utils/use-client.js";
 import { Guild, Message } from "discord.js";
 import { Types } from "mongoose";
+
+/** How much experience the message gives, 0 when its channel or author doesn't get any */
+export const rollXp = (message: Message<true>, xp: XpSettings) => {
+	const { channel, member } = message;
+	const channelId = channel.isThread() ? channel.parentId : channel.id;
+	if (!xp.enabled || (channelId && xp.ignoredChannels.includes(channelId))) return 0;
+
+	const percents = xp.multipliers.filter(m => member?.roles.cache.has(m.roleId)).map(m => m.percent);
+	if (percents.includes(0)) return 0;
+
+	const percent = percents.length ? Math.max(...percents) : 100;
+	const amount = (randomNum(xp.min, xp.max) * percent) / 100;
+
+	// The fraction becomes a chance of one more point, otherwise +10% to 1-3 experience would round to nothing
+	return Math.floor(amount) + (Math.random() < amount % 1 ? 1 : 0);
+};
 
 /** Hands out the reward of the reached level and congratulates the member where the server wants it */
 export const handleLevelUp = async (message: Message<true>, memberRef: { _id: Types.ObjectId }, level: number) => {

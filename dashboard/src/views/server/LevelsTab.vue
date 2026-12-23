@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { getLevels, syncLevelRoles, updateLevels } from "@/api";
-import type { GuildDetails, LevelSettings, LevelUpMode } from "@/api/types";
+import type { GuildDetails, LevelSettings, LevelUpMode, XpSettings as Xp } from "@/api/types";
 import ConfirmDialog from "@/components/common/ConfirmDialog.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
+import XpSettings from "@/components/server/XpSettings.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,10 +41,12 @@ const form = reactive<{ mode: LevelUpMode; channel: string | null; stack: boolea
 	stack: true,
 });
 const rewards = ref<RewardRow[]>([]);
+const xp = ref<Xp | null>(null);
 let nextKey = 0;
 
 const reset = (settings: LevelSettings) => {
 	Object.assign(form, { mode: settings.mode, channel: settings.channel, stack: settings.stack });
+	xp.value = JSON.parse(JSON.stringify(settings.xp)) as Xp;
 	rewards.value = settings.rewards.map(r => ({
 		key: nextKey++,
 		level: r.level,
@@ -69,13 +72,15 @@ const payload = computed<LevelSettings>(() => ({
 			credits: Number(r.credits) || 0,
 		}))
 		.sort((a, b) => a.level - b.level),
+	xp: xp.value!,
 }));
 
 const isDirty = computed(() => {
 	const data = levels.data.value;
 	if (!data) return false;
 
-	const saved: LevelSettings = { mode: data.mode, channel: data.channel, stack: data.stack, rewards: data.rewards };
+	const { mode, channel, stack, rewards, xp } = data;
+	const saved: LevelSettings = { mode, channel, stack, rewards, xp };
 	return JSON.stringify(payload.value) !== JSON.stringify(saved);
 });
 
@@ -112,7 +117,7 @@ const sync = useMutation({
 	<ErrorState v-if="levels.isError.value" :error="levels.error.value" @retry="levels.refetch()" />
 	<Skeleton v-else-if="levels.isPending.value" class="h-64" />
 
-	<form v-else-if="levels.data.value" class="space-y-6" @submit.prevent="save.mutate()">
+	<form v-else-if="levels.data.value && xp" class="space-y-6" @submit.prevent="save.mutate()">
 		<section class="hud-panel grid gap-6 p-4 sm:grid-cols-2">
 			<h2 class="hud-title text-lg sm:col-span-2">{{ $t("levels.messageTitle") }}</h2>
 
@@ -135,6 +140,8 @@ const sync = useMutation({
 				<ChannelSelect id="levels-channel" v-model="form.channel" :channels="guild.channels" />
 			</div>
 		</section>
+
+		<XpSettings v-model="xp" :channels="guild.channels" :roles="levels.data.value.xpRoles" />
 
 		<section class="hud-panel space-y-4 p-4">
 			<div class="flex flex-wrap items-center justify-between gap-2">

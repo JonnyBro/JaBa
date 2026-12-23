@@ -1,6 +1,6 @@
 import { updateMember } from "@/helpers/economy.js";
-import { getUsername, getXpForNextLevel, randomNum, shortenString, translateContext } from "@/helpers/functions.js";
-import { handleLevelUp } from "@/helpers/levels.js";
+import { getUsername, getXpForNextLevel, shortenString, translateContext } from "@/helpers/functions.js";
+import { handleLevelUp, rollXp } from "@/helpers/levels.js";
 import logger from "@/helpers/logger.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { addTextWithThumbnail, containerMessage, createContainer, createText } from "@/utils/create-container.js";
@@ -15,7 +15,6 @@ import {
 } from "discord.js";
 
 const client = useClient();
-const XP_COOLDOWN = 15_000;
 const XP_COOLDOWN_PRUNE_SIZE = 1000;
 const xpCooldown = new Map<string, number>();
 const QUOTE_REGEXP = /discord\.com\/channels\/(?<guildId>\d+)\/(?<channelId>\d+)\/(?<messageId>\d+)/g;
@@ -31,7 +30,7 @@ export async function run(message: Message) {
 	if (message.author.bot) return;
 	if (!message.guild) return;
 	if (message.content.match(QUOTE_REGEXP)) await handleLinkQuote(message);
-	if (message.content.length > 3) await updateXp(message);
+	if (message.content.length > 3) await updateXp(message as Message<true>);
 
 	return;
 }
@@ -105,33 +104,45 @@ const handleLinkQuote = async (message: Message) => {
 	}
 };
 
-const updateXp = async (message: Message) => {
+const updateXp = async (message: Message<true>) => {
 	const key = `${message.guildId}:${message.author.id}`;
 	const now = Date.now();
 
 	if ((xpCooldown.get(key) ?? 0) > now) return;
 
-	xpCooldown.set(key, now + XP_COOLDOWN);
-
-	if (xpCooldown.size > XP_COOLDOWN_PRUNE_SIZE)
-		for (const [id, until] of xpCooldown) if (until <= now) xpCooldown.delete(id);
-
 	try {
-		const memberData = await client.getMemberData(message.guildId!, message.author.id);
-		const won = randomNum(1, 3);
-		const needed = getXpForNextLevel(memberData.level);
+		const { xp } = (await client.getGuildData(message.guildId)).plugins.levels;
+		const won = rollXp(message, xp);
+		if (!won) return;
 
-		if (memberData.exp + won < needed) {
+		// Another message of the same member could have got here first
+		if ((xpCooldown.get(key) ?? 0) > now) return;
+
+		xpCooldown.set(key, now + xp.cooldown * 1000);
+
+		if (xpCooldown.size > XP_COOLDOWN_PRUNE_SIZE)
+			for (const [id, until] of xpCooldown) if (until <= now) xpCooldown.delete(id);
+
+		const memberData = await client.getMemberData(message.guildId, message.author.id);
+
+		let { level } = memberData;
+		let exp = memberData.exp + won;
+		while (exp >= getXpForNextLevel(level)) exp -= getXpForNextLevel(level++);
+
+		if (level === memberData.level) {
 			await updateMember({ _id: memberData._id }, { $inc: { exp: won } });
 			return;
 		}
 
 		const result = await updateMember(
 			{ _id: memberData._id, level: memberData.level, exp: memberData.exp },
-			{ $inc: { level: 1 }, $set: { exp: memberData.exp + won - needed } },
+			{ $set: { level, exp } },
 		);
 
-		if (result.modifiedCount) await handleLevelUp(message as Message<true>, memberData, memberData.level + 1);
+		if (!result.modifiedCount) return;
+
+		for (let reached = memberData.level + 1; reached <= level; reached++)
+			await handleLevelUp(message, memberData, reached);
 	} catch (error) {
 		logger.error(`Failed to update XP for ${message.author.id}: ${error}`);
 		xpCooldown.delete(key);

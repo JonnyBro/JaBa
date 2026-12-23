@@ -13,6 +13,24 @@ export interface LevelReward {
 	credits: number;
 }
 
+export interface XpMultiplier {
+	roleId: string;
+	/** Percent of the usual experience, 0 turns it off for the role */
+	percent: number;
+}
+
+export interface XpSettings {
+	enabled: boolean;
+	/** Experience for one message */
+	min: number;
+	max: number;
+	/** Seconds between messages that count */
+	cooldown: number;
+	/** Threads inside these channels are skipped too */
+	ignoredChannels: string[];
+	multipliers: XpMultiplier[];
+}
+
 export interface LevelSettings {
 	/** "reply" answers the message that got the level, "channel" posts to `channel` */
 	mode: LevelUpMode;
@@ -20,6 +38,7 @@ export interface LevelSettings {
 	/** Keep the roles of lower rewards, otherwise only the highest one stays */
 	stack: boolean;
 	rewards: LevelReward[];
+	xp: XpSettings;
 }
 
 export interface GreetingMessage {
@@ -177,12 +196,33 @@ const levelRewardSchema = new Schema<LevelReward>(
 	{ _id: false },
 );
 
+const xpMultiplierSchema = new Schema<XpMultiplier>(
+	{
+		roleId: { type: String, required: true },
+		percent: { type: Number, required: true, min: 0 },
+	},
+	{ _id: false },
+);
+
+const xpSchema = new Schema<XpSettings>(
+	{
+		enabled: { type: Boolean, default: true },
+		min: { type: Number, default: 1, min: 1 },
+		max: { type: Number, default: 3, min: 1 },
+		cooldown: { type: Number, default: 15, min: 0 },
+		ignoredChannels: { type: [String], default: [] },
+		multipliers: { type: [xpMultiplierSchema], default: [] },
+	},
+	{ _id: false },
+);
+
 const levelsSchema = new Schema<LevelSettings>(
 	{
 		mode: { type: String, enum: LEVEL_UP_MODES, default: "reply" },
 		channel: { type: String, default: null },
 		stack: { type: Boolean, default: true },
 		rewards: { type: [levelRewardSchema], default: [] },
+		xp: { type: xpSchema, default: () => ({}) },
 	},
 	{ _id: false },
 );

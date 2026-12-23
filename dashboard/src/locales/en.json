@@ -408,7 +408,20 @@
 		"sync": "Give out roles",
 		"syncConfirm": "Give out reward roles to everyone?",
 		"syncConfirmText": "On big servers this takes a few minutes. The bot does it in the background.",
-		"syncStarted": "Started for {n} member | Started for {n} members"
+		"syncStarted": "Started for {n} member | Started for {n} members",
+		"xp": {
+			"title": "Experience",
+			"hint": "Members get it for messages longer than 3 characters.",
+			"enabled": "Turned on",
+			"min": "Least per message",
+			"max": "Most per message",
+			"cooldown": "Cooldown, seconds",
+			"channels": "Channels without experience",
+			"channelsHint": "Messages in these channels and their threads don't give experience.",
+			"roles": "Role multipliers",
+			"rolesHint": "100% is the usual amount. If a member has several of these roles, the highest one counts, but 0% always turns experience off.",
+			"addRole": "Add a role"
+		}
 	},
 	"shop": {
 		"intro": "Items members can buy with /shop.",

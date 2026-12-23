@@ -627,9 +627,24 @@ export type LevelUpMode = "reply" | "channel" | "off";
 
 export type LevelReward = { level: number; roleId: string | null; credits: number };
 
-export type LevelSettings = { mode: LevelUpMode; channel: string | null; stack: boolean; rewards: LevelReward[] };
+export type XpSettings = {
+	enabled: boolean;
+	min: number;
+	max: number;
+	cooldown: number;
+	ignoredChannels: string[];
+	multipliers: { roleId: string; percent: number }[];
+};
 
-export type GuildLevels = LevelSettings & { roles: GuildRole[] };
+export type LevelSettings = {
+	mode: LevelUpMode;
+	channel: string | null;
+	stack: boolean;
+	rewards: LevelReward[];
+	xp: XpSettings;
+};
+
+export type GuildLevels = LevelSettings & { roles: GuildRole[]; xpRoles: GuildRole[] };
 
 export type GreetingKind = "welcome" | "goodbye" | "dm";
 
