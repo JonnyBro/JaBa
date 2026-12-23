@@ -9,6 +9,7 @@ import type {
 	CommandStats,
 	CronTaskInfo,
 	Economy,
+	EconomySettings,
 	GameServer,
 	GameServerHistory,
 	GameServerInput,
@@ -20,6 +21,7 @@ import type {
 	GreetingMessage,
 	GreetingSettings,
 	GuildDetails,
+	GuildEconomySettings,
 	GuildGiveaways,
 	GuildGreetings,
 	GuildLevels,
@@ -269,6 +271,11 @@ export const getLevels = (id: string) => get<GuildLevels>(guildUrl(id, "/levels"
 export const updateLevels = async (id: string, body: LevelSettings) =>
 	(await api.put<Response<LevelSettings>>(guildUrl(id, "/levels"), body)).data.data;
 export const syncLevelRoles = (id: string) => post<{ members: number }>(guildUrl(id, "/levels/sync"));
+
+// Economy settings
+export const getEconomySettings = (id: string) => get<GuildEconomySettings>(guildUrl(id, "/economy/settings"));
+export const updateEconomySettings = async (id: string, body: EconomySettings) =>
+	(await api.put<Response<EconomySettings>>(guildUrl(id, "/economy/settings"), body)).data.data;
 
 // Shop
 export const getShop = (id: string) => get<GuildShop>(guildUrl(id, "/shop"));

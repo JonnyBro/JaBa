@@ -595,6 +595,22 @@ export type GuildEmojis = {
 
 export type GuildShop = { items: ShopItem[]; roles: GuildRole[]; effects: ShopEffect[]; max: number };
 
+type BetSettings = { enabled: boolean; minBet: number; maxBet: number };
+
+export type EconomySettings = {
+	work: { enabled: boolean; cooldown: number; pay: number };
+	daily: { enabled: boolean; reward: number; streakBonus: number };
+	rob: { enabled: boolean; cooldown: number; chance: number; fine: number };
+	slots: BetSettings;
+	coinflip: BetSettings;
+};
+
+export type GuildEconomySettings = {
+	settings: EconomySettings;
+	defaults: EconomySettings;
+	limits: Record<keyof EconomySettings, Record<string, [min: number, max: number]>>;
+};
+
 export type LevelUpMode = "reply" | "channel" | "off";
 
 export type LevelReward = { level: number; roleId: string | null; credits: number };

@@ -1,4 +1,5 @@
 import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy.js";
+import { getEconomySettings } from "@/helpers/economy-settings.js";
 import { editReplyError, formatReply, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
 import { getPetBonus } from "@/helpers/pets.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
@@ -8,8 +9,6 @@ import { ApplicationIntegrationType, InteractionContextType } from "discord.js";
 const client = useClient();
 
 const DAY = 24 * 60 * 60 * 1000;
-const BASE_REWARD = 500;
-const STREAK_BONUS = 100;
 const MAX_STREAK = 10;
 
 export const data: CommandData = {
@@ -24,11 +23,14 @@ export const data: CommandData = {
 export const run = async ({ interaction }: SlashCommandProps) => {
 	await interaction.deferReply();
 
+	const { daily } = await getEconomySettings(interaction.guildId!);
+	if (!daily.enabled) return editReplyError(interaction, "misc:COMMAND_DISABLED");
+
 	const memberData = await client.getMemberData(interaction.guildId!, interaction.user.id);
 	const nextClaim = memberData.cooldowns.daily;
 
 	const streak = nextClaim && Date.now() - nextClaim < DAY ? memberData.dailyStreak + 1 : 1;
-	const reward = BASE_REWARD + STREAK_BONUS * (Math.min(streak, MAX_STREAK) - 1);
+	const reward = daily.reward + daily.streakBonus * (Math.min(streak, MAX_STREAK) - 1);
 	const pet = await getPetBonus(interaction, memberData, "daily", reward);
 	const label = await translateContext(interaction, "economy/daily:TRANSACTION");
 
@@ -44,7 +46,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const content = await translateContext(interaction, key, {
 		credits: await formatCredits(interaction, reward),
 		streak,
-		next: await formatCredits(interaction, reward + (streak < MAX_STREAK ? STREAK_BONUS : 0)),
+		next: await formatCredits(interaction, reward + (streak < MAX_STREAK ? daily.streakBonus : 0)),
 	});
 
 	const lines = [formatReply(content, "success")];

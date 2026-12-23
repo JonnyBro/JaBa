@@ -118,6 +118,38 @@ export interface HoneypotSettings {
 	warningText: string | null;
 }
 
+type BetSettings = { enabled: boolean; minBet: number; maxBet: number };
+
+export interface EconomySettings {
+	/** Cooldowns are in minutes, pay is a percent of the usual one */
+	work: { enabled: boolean; cooldown: number; pay: number };
+	daily: { enabled: boolean; reward: number; streakBonus: number };
+	/** Chance and fine are percents */
+	rob: { enabled: boolean; cooldown: number; chance: number; fine: number };
+	slots: BetSettings;
+	coinflip: BetSettings;
+}
+
+export const ECONOMY_DEFAULTS: EconomySettings = {
+	work: { enabled: true, cooldown: 60, pay: 100 },
+	daily: { enabled: true, reward: 500, streakBonus: 100 },
+	rob: { enabled: true, cooldown: 120, chance: 40, fine: 15 },
+	slots: { enabled: true, minBet: 10, maxBet: 100_000 },
+	coinflip: { enabled: true, minBet: 10, maxBet: 100_000 },
+};
+
+/** Slash command options are the same on all servers, so a server can only narrow this range */
+export const BET_LIMITS: [min: number, max: number] = [10, 100_000];
+const COOLDOWN_LIMITS: [min: number, max: number] = [1, 7 * 24 * 60];
+
+export const ECONOMY_LIMITS: Record<keyof EconomySettings, Record<string, [min: number, max: number]>> = {
+	work: { cooldown: COOLDOWN_LIMITS, pay: [10, 1000] },
+	daily: { reward: [1, 1_000_000], streakBonus: [0, 1_000_000] },
+	rob: { cooldown: COOLDOWN_LIMITS, chance: [1, 100], fine: [1, 100] },
+	slots: { minBet: BET_LIMITS, maxBet: BET_LIMITS },
+	coinflip: { minBet: BET_LIMITS, maxBet: BET_LIMITS },
+};
+
 export interface GuildPlugins {
 	birthdays: string | null;
 	levels: LevelSettings;
@@ -127,6 +159,7 @@ export interface GuildPlugins {
 	tickets: TicketSettings;
 	music: MusicSettings;
 	honeypot: HoneypotSettings;
+	economy: EconomySettings;
 }
 
 export interface IGuildSchema {
@@ -247,6 +280,20 @@ const honeypotSchema = new Schema<HoneypotSettings>(
 	{ _id: false },
 );
 
+const economySchema = new Schema<EconomySettings>(
+	Object.fromEntries(
+		Object.entries(ECONOMY_DEFAULTS).map(([name, defaults]) => {
+			const fields = Object.entries(defaults).map(([key, value]) => [
+				key,
+				{ type: typeof value === "boolean" ? Boolean : Number, default: value },
+			]);
+
+			return [name, { type: new Schema(Object.fromEntries(fields), { _id: false }), default: () => ({}) }];
+		}),
+	),
+	{ _id: false },
+);
+
 const pluginsSchema = new Schema(
 	{
 		birthdays: { type: String, default: null },
@@ -257,6 +304,7 @@ const pluginsSchema = new Schema(
 		tickets: { type: ticketsSchema, default: () => ({}) },
 		music: { type: musicSchema, default: () => ({}) },
 		honeypot: { type: honeypotSchema, default: () => ({}) },
+		economy: { type: economySchema, default: () => ({}) },
 	},
 	{ _id: false },
 );

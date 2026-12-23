@@ -1,4 +1,5 @@
 import { formatCredits, giveCredits, takeCredits } from "@/helpers/economy.js";
+import { checkBet } from "@/helpers/economy-settings.js";
 import {
 	editReplyError,
 	getLocalizations,
@@ -7,6 +8,7 @@ import {
 	randomNum,
 	translateContext,
 } from "@/helpers/functions.js";
+import { BET_LIMITS } from "@/models/GuildModel.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { createContainer, createText } from "@/utils/create-container.js";
@@ -25,8 +27,7 @@ import {
 const client = useClient();
 
 const COINFLIP_ID = "ECO_COINFLIP";
-const MIN_BET = 10;
-const MAX_BET = 100_000;
+const [MIN_BET, MAX_BET] = BET_LIMITS;
 const CHALLENGE_TIMEOUT = 2 * 60 * 1000;
 const FLIP_DELAY = 1200;
 
@@ -90,6 +91,9 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const bet = interaction.options.getInteger("bet", true);
 	const side = interaction.options.getString("side", true) as Side;
 	const opponent = interaction.options.getUser("user");
+	const refusal = await checkBet(interaction, "coinflip", bet);
+	if (refusal) return editReplyError(interaction, refusal.key, refusal.args);
+
 	const memberData = await client.getMemberData(interaction.guildId!, interaction.user.id);
 
 	if (memberData.money < bet)
@@ -178,6 +182,13 @@ componentRouter.register(COINFLIP_ID, async interaction => {
 
 	if (interaction.user.id !== opponentId) {
 		await interaction.reply({ content: await t("economy/coinflip:NOT_YOURS"), flags: MessageFlags.Ephemeral });
+		return;
+	}
+
+	// The settings could have changed since the challenge was sent
+	const refusal = await checkBet(interaction, "coinflip", bet);
+	if (refusal) {
+		await interaction.update(message(await t(refusal.key, refusal.args)));
 		return;
 	}
 

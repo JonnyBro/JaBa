@@ -39,9 +39,13 @@ export const currentJob = (member: Pick<JobData, "job">): JobId => (isJob(member
 
 export const knowsJob = (member: Pick<JobData, "jobs">, id: JobId) => id === "none" || member.jobs.includes(id);
 
-export const rollShift = (id: JobId, multiplier: number) => {
-	const { pay, shifts } = JOBS[id];
-	const earned = randomNum(...pay) * multiplier;
+/** `percent` is the server's setting for /work */
+export const shiftPay = (id: JobId, percent: number) =>
+	JOBS[id].pay.map(credits => Math.round((credits * percent) / 100)) as [min: number, max: number];
+
+export const rollShift = (id: JobId, percent: number, multiplier: number) => {
+	const { shifts } = JOBS[id];
+	const earned = randomNum(...shiftPay(id, percent)) * multiplier;
 
 	return {
 		earned,

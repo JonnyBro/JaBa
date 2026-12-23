@@ -13,6 +13,7 @@ import {
 	Gamepad2,
 	Gift,
 	Hand,
+	HandCoins,
 	History,
 	MessageSquare,
 	Music,
@@ -57,6 +58,7 @@ const MANAGE_GROUPS: TabGroup[] = [
 		tabs: [
 			{ name: "server-greetings", label: "server.tabs.greetings", icon: Hand },
 			{ name: "server-levels", label: "server.tabs.levels", icon: TrendingUp },
+			{ name: "server-economy-settings", label: "server.tabs.economySettings", icon: HandCoins },
 			{ name: "server-shop", label: "server.tabs.shop", icon: ShoppingBag },
 			{ name: "server-polls", label: "server.tabs.polls", icon: ChartColumn },
 			{ name: "server-messages", label: "server.tabs.messages", icon: MessageSquare },

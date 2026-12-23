@@ -4,6 +4,7 @@ import { FastifyInstance } from "fastify";
 import { fail, isOwner } from "../../utils.js";
 import auditRoutes from "./audit.js";
 import economyRoutes from "./economy.js";
+import economySettingsRoutes from "./economy-settings.js";
 import emojisRoutes from "./emojis.js";
 import gameServersRoutes from "./gameservers.js";
 import giveawaysRoutes, { manageGiveawaysRoutes } from "./giveaways.js";
@@ -60,6 +61,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 		await manage.register(greetingsRoutes);
 		await manage.register(levelsRoutes);
 		await manage.register(shopRoutes);
+		await manage.register(economySettingsRoutes);
 		await manage.register(ticketsRoutes);
 		await manage.register(warnsRoutes);
 		await manage.register(modlogRoutes);

@@ -1,4 +1,5 @@
 import { claimCooldown, cooldownTime, formatCredits, giveCredits, takeCredits } from "@/helpers/economy.js";
+import { getEconomySettings } from "@/helpers/economy-settings.js";
 import {
 	editReplyError,
 	editReplySuccess,
@@ -15,12 +16,10 @@ import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionCo
 
 const client = useClient();
 
-const COOLDOWN = 2 * 60 * 60 * 1000;
-const SUCCESS_CHANCE = 40;
+const MINUTE = 60 * 1000;
 const MIN_TARGET_MONEY = 200;
 const MIN_OWN_MONEY = 100;
 const STEAL_PERCENT = [10, 25] as const;
-const FINE_PERCENT = 15;
 const MIN_FINE = 50;
 
 export const data: CommandData = {
@@ -42,6 +41,10 @@ export const data: CommandData = {
 export const run = async ({ interaction }: SlashCommandProps) => {
 	await interaction.deferReply();
 
+	const { rob } = await getEconomySettings(interaction.guildId!);
+	if (!rob.enabled) return editReplyError(interaction, "misc:COMMAND_DISABLED");
+
+	const cooldown = rob.cooldown * MINUTE;
 	const target = interaction.options.getUser("user", true);
 	if (target.bot) return editReplyError(interaction, "misc:BOT_USER");
 	if (target.id === interaction.user.id) return editReplyError(interaction, "misc:CANT_YOURSELF");
@@ -65,8 +68,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	if (victim.money < MIN_TARGET_MONEY)
 		return editReplyError(interaction, "economy/rob:TARGET_POOR", { user: target.toString() });
 
-	if (!(await claimCooldown(robber, "rob", Date.now() + COOLDOWN)))
-		return editReplyError(interaction, "economy/rob:COOLDOWN", { time: cooldownTime(Date.now() + COOLDOWN) });
+	if (!(await claimCooldown(robber, "rob", Date.now() + cooldown)))
+		return editReplyError(interaction, "economy/rob:COOLDOWN", { time: cooldownTime(Date.now() + cooldown) });
 
 	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
 
@@ -77,7 +80,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 			user: target.toString(),
 		});
 
-	if (randomNum(1, 100) <= SUCCESS_CHANCE) {
+	if (randomNum(1, 100) <= rob.chance) {
 		const amount = Math.max(1, Math.floor((victim.money * randomNum(...STEAL_PERCENT)) / 100));
 
 		// The victim could have spent the money between the check and now
@@ -98,7 +101,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		});
 	}
 
-	const fine = Math.min(robber.money, Math.max(MIN_FINE, Math.floor((robber.money * FINE_PERCENT) / 100)));
+	const fine = Math.min(robber.money, Math.max(MIN_FINE, Math.floor((robber.money * rob.fine) / 100)));
 
 	if (await takeCredits(robber, fine, await t("economy/rob:FINE"))) {
 		await giveCredits(victim, fine, await t("economy/rob:COMPENSATION", { user: getUsername(interaction.user) }));

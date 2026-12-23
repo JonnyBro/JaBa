@@ -1,6 +1,7 @@
 import { getRanks } from "@/helpers/economy.js";
 import { getXpForNextLevel } from "@/helpers/functions.js";
-import { currentJob, JOBS } from "@/helpers/jobs.js";
+import { getEconomySettings } from "@/helpers/economy-settings.js";
+import { currentJob, JOBS, shiftPay } from "@/helpers/jobs.js";
 import { currentPet, PETS, satiety } from "@/helpers/pets.js";
 import { activeEffects, getShopItems } from "@/helpers/shop.js";
 import { getWarnSettings, isActive, shortId } from "@/helpers/warns.js";
@@ -43,6 +44,7 @@ export default async function meRoutes(fastify: FastifyInstance) {
 			}));
 
 		const job = currentJob(memberData);
+		const { work } = await getEconomySettings(req.guild.id);
 		const activePet = currentPet(memberData);
 		const pet = activePet && {
 			id: activePet.kind,
@@ -70,7 +72,7 @@ export default async function meRoutes(fastify: FastifyInstance) {
 			},
 			inventory,
 			effects: activeEffects(memberData),
-			job: { id: job, emoji: JOBS[job].emoji, pay: JOBS[job].pay },
+			job: { id: job, emoji: JOBS[job].emoji, pay: shiftPay(job, work.pay) },
 			pet: pet ?? null,
 			transactions: [...memberData.transactions]
 				.sort((a, b) => b.date - a.date)

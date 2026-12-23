@@ -1,6 +1,7 @@
 import { formatCredits } from "@/helpers/economy.js";
+import { getEconomySettings } from "@/helpers/economy-settings.js";
 import { getLocalizedDesc, translateContext } from "@/helpers/functions.js";
-import { currentJob, isJob, JOB_IDS, JobId, JOBS, knowsJob, learnJob, switchJob } from "@/helpers/jobs.js";
+import { currentJob, isJob, JOB_IDS, JobId, JOBS, knowsJob, learnJob, shiftPay, switchJob } from "@/helpers/jobs.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { containerMessage, createContainer, createSeparator, createText } from "@/utils/create-container.js";
@@ -35,8 +36,9 @@ const t = (interaction: Interaction, key: string, args?: Record<string, unknown>
 
 const getMember = (interaction: Interaction) => client.getMemberData(interaction.guildId!, interaction.user.id);
 
-const payRange = (interaction: Interaction, id: JobId) => {
-	const [min, max] = JOBS[id].pay;
+const payRange = async (interaction: Interaction, id: JobId) => {
+	const { work } = await getEconomySettings(interaction.guildId!);
+	const [min, max] = shiftPay(id, work.pay);
 
 	return t(interaction, "PAY", { min, max });
 };

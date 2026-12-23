@@ -1,4 +1,5 @@
 import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy.js";
+import { getEconomySettings } from "@/helpers/economy-settings.js";
 import { PROJECT_ROOT } from "@/constants/index.js";
 import { editReplyError, formatReply, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
 import { currentJob, rollShift } from "@/helpers/jobs.js";
@@ -11,7 +12,7 @@ import { join } from "path";
 
 const client = useClient();
 
-const COOLDOWN = 60 * 60 * 1000;
+const MINUTE = 60 * 1000;
 const FORM_COOLDOWN = 30 * 1000;
 const BOOST_MULTIPLIER = 2;
 const APPLICATION_FORM = join(PROJECT_ROOT, "assets", "job-application.webp");
@@ -28,6 +29,9 @@ export const data: CommandData = {
 export const run = async ({ interaction }: SlashCommandProps) => {
 	await interaction.deferReply();
 
+	const { work } = await getEconomySettings(interaction.guildId!);
+	if (!work.enabled) return editReplyError(interaction, "misc:COMMAND_DISABLED");
+
 	const memberData = await client.getMemberData(interaction.guildId!, interaction.user.id);
 
 	if (!memberData.cooldowns.work) {
@@ -41,12 +45,12 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	const boosted = hasEffect(memberData, "workBoost");
 	const job = currentJob(memberData);
-	const { earned, fee, message } = rollShift(job, boosted ? BOOST_MULTIPLIER : 1);
+	const { earned, fee, message } = rollShift(job, work.pay, boosted ? BOOST_MULTIPLIER : 1);
 	const pet = await getPetBonus(interaction, memberData, "work", earned);
 	const pay = earned - fee + pet.bonus;
 	const label = await translateContext(interaction, "economy/work:TRANSACTION");
 
-	const claimed = await claimCooldown(memberData, "work", Date.now() + COOLDOWN, {
+	const claimed = await claimCooldown(memberData, "work", Date.now() + work.cooldown * MINUTE, {
 		$inc: { money: pay },
 		$push: { transactions: { user: label, amount: pay, date: Date.now(), type: "got" } },
 	});

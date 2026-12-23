@@ -100,7 +100,8 @@
 			"music": "Music",
 			"leaderboard": "Leaders",
 			"polls": "Polls",
-			"emojis": "Emojis"
+			"emojis": "Emojis",
+			"economySettings": "Economy settings"
 		},
 		"groups": {
 			"server": "Server",
@@ -707,7 +708,8 @@
 			"tickets.reopen": "reopened a ticket",
 			"emoji.create": "added an emoji",
 			"emoji.rename": "renamed an emoji",
-			"emoji.delete": "deleted an emoji"
+			"emoji.delete": "deleted an emoji",
+			"economy.settings": "changed the economy settings"
 		}
 	},
 	"music": {
@@ -986,6 +988,30 @@
 		"giftTitle": "Gift {item}",
 		"giftHint": "Pick who gets it. You can't take a gift back",
 		"gifted": "You gave {item} to {name}"
+	},
+	"economySettings": {
+		"title": "Economy settings",
+		"hint": "Rewards, cooldowns and bets on this server. Turned off commands stay in the list, but the bot refuses to run them.",
+		"enabled": "Turned on",
+		"defaults": "Default values",
+		"saved": "Economy settings saved",
+		"fields": {
+			"cooldown": "Cooldown, minutes",
+			"pay": "Pay, % of the usual",
+			"reward": "Reward on the first day",
+			"streakBonus": "Bonus for each day in a row",
+			"chance": "Chance of success, %",
+			"fine": "Fine if caught, % of cash",
+			"minBet": "Lowest bet",
+			"maxBet": "Highest bet"
+		},
+		"hints": {
+			"work": "Pay changes for all jobs at once. A new cooldown applies from the next shift.",
+			"daily": "The bonus grows for the first 10 days in a row, then the reward stays the same.",
+			"rob": "The fine is at least 50 credits and goes to the victim. A new cooldown applies from the next robbery.",
+			"slots": "The buttons under the slots also stay within these bets.",
+			"coinflip": "Applies to games against the bot and against other members."
+		}
 	},
 	"owner": {
 		"title": "Owner",

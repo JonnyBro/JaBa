@@ -1,4 +1,5 @@
-import { currentJob, JOB_IDS, JOBS, knowsJob } from "@/helpers/jobs.js";
+import { getEconomySettings } from "@/helpers/economy-settings.js";
+import { currentJob, JOB_IDS, JOBS, knowsJob, shiftPay } from "@/helpers/jobs.js";
 import { currentPet, feedPrice, findPet, isFull, PET_IDS, petBonuses, PETS, satiety } from "@/helpers/pets.js";
 import { activeEffects, getShopItems, heldQuantity, isInventoryItem, sellPrice, ShopItem } from "@/helpers/shop.js";
 import useClient from "@/utils/use-client.js";
@@ -32,9 +33,10 @@ const serializeItem = (item: ShopItem, member: GuildMember) => {
 /** Everything the economy tab shows. Every action there answers with it, so the page updates at once */
 export const getEconomy = async (req: FastifyRequest) => {
 	const member = (await getActor(req))!;
-	const [memberData, items] = await Promise.all([
+	const [memberData, items, { work }] = await Promise.all([
 		useClient().getMemberData(req.guild.id, member.id),
 		getShopItems(req.guild.id),
+		getEconomySettings(req.guild.id),
 	]);
 	const job = currentJob(memberData);
 	const activePet = currentPet(memberData)?.kind;
@@ -44,7 +46,8 @@ export const getEconomy = async (req: FastifyRequest) => {
 		bank: memberData.bank,
 		level: memberData.level,
 		jobs: JOB_IDS.map(id => {
-			const { emoji, price, level, pay } = JOBS[id];
+			const { emoji, price, level } = JOBS[id];
+			const pay = shiftPay(id, work.pay);
 
 			return { id, emoji, price, level, pay, known: knowsJob(memberData, id), active: id === job };
 		}),

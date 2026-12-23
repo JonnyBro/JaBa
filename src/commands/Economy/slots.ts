@@ -1,4 +1,5 @@
 import { formatCredits, giveCredits, takeCredits } from "@/helpers/economy.js";
+import { checkBet, getEconomySettings } from "@/helpers/economy-settings.js";
 import { editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
 import {
 	evaluate,
@@ -18,6 +19,7 @@ import {
 	SYMBOLS,
 	toCredits,
 } from "@/helpers/slots.js";
+import { BET_LIMITS } from "@/models/GuildModel.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { createContainer, createFooter, createSeparator, createText } from "@/utils/create-container.js";
@@ -39,8 +41,7 @@ const client = useClient();
 const SLOTS_ID = "ECO_SLOTS";
 // Not "ECO_SLOTS..." on purpose, the router matches ids by substring and would send it to the spin handler
 const PAYTABLE_ID = "SLOTS_PAYTABLE";
-const MIN_BET = 10;
-const MAX_BET = 100_000;
+const [MIN_BET, MAX_BET] = BET_LIMITS;
 const FRAME_DELAY = 650;
 const BONUS_DELAY = 1800;
 // Multipliers of the bet for the win banners
@@ -57,7 +58,7 @@ type Context = {
 };
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const clampBet = (bet: number) => Math.min(MAX_BET, Math.max(MIN_BET, Math.round(bet)));
+const clampBet = (bet: number, min = MIN_BET, max = MAX_BET) => Math.min(max, Math.max(min, Math.round(bet)));
 
 export const data: CommandData = {
 	name: "slots",
@@ -114,10 +115,11 @@ type Frame = {
 	body?: string;
 	result?: string;
 	footer?: string;
-	buttons?: boolean;
+	/** Range of the bets on the buttons, no buttons without it */
+	bets?: [min: number, max: number];
 };
 
-const buildMessage = async ({ grid, bet, userId, body, result, footer, buttons }: Frame, { t, num }: Context) => {
+const buildMessage = async ({ grid, bet, userId, body, result, footer, bets: range }: Frame, { t, num }: Context) => {
 	const container = createContainer()
 		.addTextDisplayComponents(
 			createText(`## 🎰 ${await t("economy/slots:TITLE")}`),
@@ -129,9 +131,9 @@ const buildMessage = async ({ grid, bet, userId, body, result, footer, buttons }
 	if (body) container.addSeparatorComponents(createSeparator()).addTextDisplayComponents(createText(body));
 	if (result) container.addTextDisplayComponents(createText(result));
 
-	if (buttons) {
+	if (range) {
 		// Each button spins right away with the bet written on it
-		const bets = [...new Set([clampBet(bet / 2), bet, clampBet(bet * 2)])];
+		const bets = [...new Set([clampBet(bet / 2, ...range), bet, clampBet(bet * 2, ...range)])];
 
 		container.addActionRowComponents(
 			new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -192,6 +194,17 @@ const play = async (interaction: ButtonInteraction | ChatInputCommandInteraction
 	};
 	const { t, num } = ctx;
 	const userId = interaction.user.id;
+
+	const refusal = await checkBet(interaction, "slots", bet);
+	if (refusal) {
+		if (interaction.isButton())
+			await interaction.reply({ content: await t(refusal.key, refusal.args), flags: MessageFlags.Ephemeral });
+		else await editReplyError(interaction, refusal.key, refusal.args);
+
+		return;
+	}
+
+	const { minBet, maxBet } = (await getEconomySettings(interaction.guildId!)).slots;
 	const memberData = await client.getMemberData(interaction.guildId!, userId);
 
 	if (!(await takeCredits(memberData, bet))) {
@@ -252,7 +265,7 @@ const play = async (interaction: ButtonInteraction | ChatInputCommandInteraction
 			body: [baseBody, bonus ? await bonusText(bonus, bet, ctx) : ""].filter(Boolean).join("\n\n") || undefined,
 			result: await resultText(credits, bet, ctx, interaction),
 			footer: await t("economy/slots:BALANCE", { credits: num(balance) }),
-			buttons: true,
+			bets: [minBet, maxBet],
 		}),
 	);
 };

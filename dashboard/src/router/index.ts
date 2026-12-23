@@ -90,6 +90,11 @@ const router = createRouter({
 					component: () => import("@/views/server/ShopTab.vue"),
 				},
 				{
+					path: "economy-settings",
+					name: "server-economy-settings",
+					component: () => import("@/views/server/EconomySettingsTab.vue"),
+				},
+				{
 					path: "warns",
 					name: "server-warns",
 					component: () => import("@/views/server/WarnsTab.vue"),

@@ -10,6 +10,8 @@
 	"LEVEL_UP_USER": "{{user}} reached level **{{level}}**!",
 	"LEVEL_REWARD": "Reward: {{rewards}}",
 	"LEVEL_REWARD_TRANSACTION": "Level {{level}} reward",
+	"COMMAND_DISABLED": "This command is turned off on this server",
+	"BET_RANGE": "Bets on this server are from {{min}} to {{max}}",
 	"MORE_THAN_ZERO": "Enter a whole number above 0",
 	"NO_ARGS": "No arguments required",
 	"NO_BOT_PERMS": "I don't have permission to do that",
