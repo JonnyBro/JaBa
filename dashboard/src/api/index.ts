@@ -41,6 +41,7 @@ import type {
 	GuildHoneypot,
 	GuildModLog,
 	GuildSettings,
+	GuildTempVoice,
 	GuildWarns,
 	GuildShop,
 	GuildTickets,
@@ -78,6 +79,7 @@ import type {
 	ShopItem,
 	ShopItemInput,
 	Ticket,
+	TempVoiceSettings,
 	TicketSettings,
 } from "./types";
 
@@ -170,6 +172,11 @@ export const removeWarn = async (id: string, warnId: string) =>
 	(await api.delete<Response<{ ok: true }>>(guildUrl(id, `/warns/${encodeURIComponent(warnId)}`))).data.data;
 
 // Messages
+export const getTempVoice = (id: string) => get<GuildTempVoice>(guildUrl(id, "/temp-voice"));
+export const updateTempVoice = async (id: string, body: TempVoiceSettings) =>
+	(await api.put<Response<TempVoiceSettings>>(guildUrl(id, "/temp-voice"), body)).data.data;
+
+// Tickets
 export const getTickets = (id: string) => get<GuildTickets>(guildUrl(id, "/tickets"));
 export const updateTicketSettings = async (id: string, body: TicketSettings) =>
 	(await api.put<Response<TicketSettings>>(guildUrl(id, "/tickets/settings"), body)).data.data;

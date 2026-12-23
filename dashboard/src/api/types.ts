@@ -533,6 +533,17 @@ export type TicketSettings = { supportRoles: string[]; logChannel: string | null
 
 export type GuildTickets = { settings: TicketSettings; roles: GuildRole[] };
 
+export type TempVoiceSettings = { channels: string[]; name: string | null; limit: number };
+
+export type GuildTempVoice = {
+	settings: TempVoiceSettings;
+	/** Voice channels without the temporary ones */
+	channels: GuildChannel[];
+	/** The bot's default name template, in the server's language */
+	defaultName: string;
+	hasPermissions: boolean;
+};
+
 export type Ticket = {
 	id: string;
 	subject: string;

@@ -137,6 +137,15 @@ export interface HoneypotSettings {
 	warningText: string | null;
 }
 
+export interface TempVoiceSettings {
+	/** Joining one of these voice channels makes a new one for the member */
+	channels: string[];
+	/** Template with {user}, null uses the default one in the server's language */
+	name: string | null;
+	/** 0 is no limit */
+	limit: number;
+}
+
 type BetSettings = { enabled: boolean; minBet: number; maxBet: number };
 
 export interface EconomySettings {
@@ -179,6 +188,7 @@ export interface GuildPlugins {
 	music: MusicSettings;
 	honeypot: HoneypotSettings;
 	economy: EconomySettings;
+	tempVoice: TempVoiceSettings;
 }
 
 export interface IGuildSchema {
@@ -320,6 +330,15 @@ const honeypotSchema = new Schema<HoneypotSettings>(
 	{ _id: false },
 );
 
+const tempVoiceSchema = new Schema<TempVoiceSettings>(
+	{
+		channels: { type: [String], default: [] },
+		name: { type: String, default: null },
+		limit: { type: Number, default: 0, min: 0, max: 99 },
+	},
+	{ _id: false },
+);
+
 const economySchema = new Schema<EconomySettings>(
 	Object.fromEntries(
 		Object.entries(ECONOMY_DEFAULTS).map(([name, defaults]) => {
@@ -345,6 +364,7 @@ const pluginsSchema = new Schema(
 		music: { type: musicSchema, default: () => ({}) },
 		honeypot: { type: honeypotSchema, default: () => ({}) },
 		economy: { type: economySchema, default: () => ({}) },
+		tempVoice: { type: tempVoiceSchema, default: () => ({}) },
 	},
 	{ _id: false },
 );

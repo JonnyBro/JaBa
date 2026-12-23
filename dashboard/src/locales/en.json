@@ -102,7 +102,8 @@
 			"polls": "Polls",
 			"emojis": "Emojis",
 			"economySettings": "Economy settings",
-			"stats": "Statistics"
+			"stats": "Statistics",
+			"tempVoice": "Temporary channels"
 		},
 		"groups": {
 			"server": "Server",
@@ -122,7 +123,7 @@
 	},
 	"settingsFile": {
 		"title": "Export and import",
-		"hint": "Save the settings to a file to keep a copy or move them to another server. Includes everything on this page, warns, mod log, honeypot, tickets, greetings, levels and economy settings. The shop, game servers and scheduled messages aren't included.",
+		"hint": "Save the settings to a file to keep a copy or move them to another server. Includes everything on this page, warns, mod log, honeypot, tickets, greetings, levels, temporary channels and economy settings. The shop, game servers and scheduled messages aren't included.",
 		"export": "Export",
 		"import": "Import",
 		"importFrom": "Settings from {name}",
@@ -637,6 +638,18 @@
 		"closedToast": "Ticket closed",
 		"reopenedToast": "Ticket reopened"
 	},
+	"tempVoice": {
+		"title": "Temporary voice channels",
+		"hint": "A member joins a creator channel, and the bot makes a separate channel and moves them there. When everyone leaves, the channel gets deleted.",
+		"noPermissions": "The bot needs these permissions: View Channels, Connect, Send Messages, Manage Channels, Manage Roles and Move Members.",
+		"channels": "Creator channels",
+		"channelsHint": "Create a regular voice channel in Discord and pick it here, up to {max}. New channels appear in the same category with the same permissions and bitrate.",
+		"name": "Name of new channels",
+		"nameHint": "{user} is replaced with the member's name. Leave it empty to use the default name.",
+		"limit": "Member limit",
+		"limitHint": "From 0 to 99, 0 is no limit. The owner can change the name, limit and bitrate, lock or hide the channel, invite and kick members with the buttons in its chat.",
+		"saved": "Temporary channels saved"
+	},
 	"messages": {
 		"channel": "Channel",
 		"color": "Color strip",
@@ -737,7 +750,8 @@
 			"emoji.create": "added an emoji",
 			"emoji.rename": "renamed an emoji",
 			"emoji.delete": "deleted an emoji",
-			"economy.settings": "changed the economy settings"
+			"economy.settings": "changed the economy settings",
+			"tempvoice.settings": "changed the temporary channels"
 		}
 	},
 	"music": {

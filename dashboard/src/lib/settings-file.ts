@@ -4,6 +4,7 @@ import {
 	getHoneypot,
 	getLevels,
 	getModLog,
+	getTempVoice,
 	getTickets,
 	getWarns,
 	updateEconomySettings,
@@ -12,6 +13,7 @@ import {
 	updateHoneypot,
 	updateLevels,
 	updateModLog,
+	updateTempVoice,
 	updateTicketSettings,
 	updateWarnSettings,
 } from "@/api";
@@ -24,6 +26,7 @@ import type {
 	HoneypotSettings,
 	LevelSettings,
 	ModLogSettings,
+	TempVoiceSettings,
 	TicketSettings,
 	WarnSettings,
 } from "@/api/types";
@@ -40,6 +43,7 @@ type Sections = {
 	greetings: GreetingSettings;
 	levels: LevelSettings;
 	economy: EconomySettings;
+	tempVoice: TempVoiceSettings;
 };
 
 export type SectionName = keyof Sections;
@@ -81,6 +85,7 @@ const SAVE: { [K in SectionName]: (guildId: string, body: Sections[K]) => Promis
 	greetings: updateGreetings,
 	levels: updateLevels,
 	economy: updateEconomySettings,
+	tempVoice: updateTempVoice,
 };
 
 const SECTION_NAMES = Object.keys(SAVE) as SectionName[];
@@ -125,13 +130,14 @@ const ADAPT: { [K in SectionName]: (settings: Sections[K], resolver: Resolver) =
 		};
 	},
 	economy: s => s,
+	tempVoice: (s, r) => ({ ...s, channels: r.channels(s.channels) }),
 };
 
 const toNames = (items: { id: string; name: string }[]): Names =>
 	Object.fromEntries(items.map(({ id, name }) => [id, name]));
 
 const readSettings = async (guild: GuildDetails) => {
-	const [warns, modlog, honeypot, tickets, greetings, levels, economy] = await Promise.all([
+	const [warns, modlog, honeypot, tickets, greetings, levels, economy, tempVoice] = await Promise.all([
 		getWarns(guild.id),
 		getModLog(guild.id),
 		getHoneypot(guild.id),
@@ -139,6 +145,7 @@ const readSettings = async (guild: GuildDetails) => {
 		getGreetings(guild.id),
 		getLevels(guild.id),
 		getEconomySettings(guild.id),
+		getTempVoice(guild.id),
 	]);
 
 	const sections: Sections = {
@@ -161,6 +168,7 @@ const readSettings = async (guild: GuildDetails) => {
 			xp: levels.xp,
 		},
 		economy: economy.settings,
+		tempVoice: tempVoice.settings,
 	};
 	const known: Known = {
 		channels: toNames([...guild.channels, ...guild.voiceChannels]),

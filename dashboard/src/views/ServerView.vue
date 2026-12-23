@@ -29,6 +29,7 @@ import {
 	UserRound,
 	TriangleAlert,
 	Users,
+	Volume2,
 } from "@lucide/vue";
 import { type Component, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -62,6 +63,7 @@ const MANAGE_GROUPS: TabGroup[] = [
 			{ name: "server-levels", label: "server.tabs.levels", icon: TrendingUp },
 			{ name: "server-economy-settings", label: "server.tabs.economySettings", icon: HandCoins },
 			{ name: "server-shop", label: "server.tabs.shop", icon: ShoppingBag },
+			{ name: "server-temp-voice", label: "server.tabs.tempVoice", icon: Volume2 },
 			{ name: "server-polls", label: "server.tabs.polls", icon: ChartColumn },
 			{ name: "server-messages", label: "server.tabs.messages", icon: MessageSquare },
 			{ name: "server-gameservers", label: "server.tabs.gameservers", icon: Gamepad2 },
