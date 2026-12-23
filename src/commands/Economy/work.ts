@@ -2,6 +2,7 @@ import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy.js
 import { PROJECT_ROOT } from "@/constants/index.js";
 import { editReplyError, formatReply, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
 import { currentJob, rollShift } from "@/helpers/jobs.js";
+import { getPetBonus } from "@/helpers/pets.js";
 import { hasEffect } from "@/helpers/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
@@ -41,7 +42,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const boosted = hasEffect(memberData, "workBoost");
 	const job = currentJob(memberData);
 	const { earned, fee, message } = rollShift(job, boosted ? BOOST_MULTIPLIER : 1);
-	const pay = earned - fee;
+	const pet = await getPetBonus(interaction, memberData, "work", earned);
+	const pay = earned - fee + pet.bonus;
 	const label = await translateContext(interaction, "economy/work:TRANSACTION");
 
 	const claimed = await claimCooldown(memberData, "work", Date.now() + COOLDOWN, {
@@ -60,6 +62,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	const lines = [formatReply(content, "success")];
 	if (boosted) lines.push(`-# ⚡ ${await translateContext(interaction, "economy/work:BOOSTED")}`);
+	if (pet.line) lines.push(`-# ${pet.line}`);
 	if (fee) {
 		const name = await translateContext(interaction, `economy/jobs:FEES:${job}`);
 		const credits = await formatCredits(interaction, pay);

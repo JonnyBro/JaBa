@@ -30,6 +30,22 @@ const inventorySchema = new Schema<InventoryEntry>(
 	{ _id: false },
 );
 
+export interface Pet {
+	kind: string;
+	/** Given by the owner, null shows the name of the kind */
+	name: string | null;
+	fedUntil: number;
+}
+
+const petSchema = new Schema<Pet>(
+	{
+		kind: { type: String, required: true },
+		name: { type: String, default: null },
+		fedUntil: { type: Number, required: true },
+	},
+	{ _id: false },
+);
+
 export interface IMemberSchema {
 	id: string;
 	guildID: string;
@@ -49,6 +65,9 @@ export interface IMemberSchema {
 	job: string | null;
 	/** Jobs the member has paid the training for */
 	jobs: string[];
+	/** Kind of the pet that helps now, the others wait */
+	pet: string | null;
+	pets: Pet[];
 	inventory: InventoryEntry[];
 	/** Until when a consumable's effect lasts */
 	effects: {
@@ -87,6 +106,8 @@ const memberSchema = new Schema<IMemberSchema>({
 	cooldowns: { type: cooldownSchema, default: () => ({ work: 0, rob: 0, daily: 0 }) },
 	job: { type: String, default: null },
 	jobs: { type: [String], default: [] },
+	pet: { type: String, default: null },
+	pets: { type: [petSchema], default: [] },
 	inventory: { type: [inventorySchema], default: [] },
 	effects: { type: effectsSchema, default: () => ({ robShield: 0, workBoost: 0 }) },
 });

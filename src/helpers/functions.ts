@@ -155,6 +155,12 @@ export const getLocalizedDesc = (key: string) => ({
 	description_localizations: getLocalizations(key),
 });
 
+export const progressBar = (share: number, size = 12) => {
+	const filled = Math.min(Math.round(share * size), size);
+
+	return `${"▰".repeat(filled)}${"▱".repeat(size - filled)}`;
+};
+
 export const getNoun = (number: number, wordForms: string[]) => {
 	if (!Array.isArray(wordForms) || wordForms.length !== 3)
 		throw new Error("wordForms should be an array with three elements: [one, two, five]");

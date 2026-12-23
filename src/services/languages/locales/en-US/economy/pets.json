@@ -1,0 +1,52 @@
+{
+	"DESCRIPTION": "Buy a pet, feed it and get its help in the economy",
+	"USAGE": "",
+	"EXAMPLES": "pets",
+
+	"TITLE": "Pets",
+	"HINT": "One pet helps at a time. A hungry one doesn't help, but it won't run away",
+	"CASH": "Cash on hand: {{credits}}",
+	"SELECT": "Pick a pet",
+	"ACTIVE": "helps now",
+	"OWNED": "yours",
+	"LEVEL": "requires level {{level}}",
+	"LEVEL_NOW": "Requires level {{level}}, you have {{current}}",
+	"PRICE": "Price: {{credits}}",
+	"FOOD": "Food: {{credits}} a day",
+	"BONUS": "Bonus: {{bonus}}",
+	"SATIETY": "{{percent}}% full",
+	"HUNGRY_AT": "Gets hungry {{time}}",
+	"HUNGRY_NOW": "Hungry and doesn't help until you feed it",
+
+	"BUY": "Buy",
+	"BACK": "Back",
+	"FEED": "Feed for {{price}}",
+	"FULL": "Full",
+	"RENAME": "Rename",
+	"OTHERS": "All pets",
+	"NAME": "Name",
+	"NAME_HINT": "Letters, numbers and spaces. Leave it empty to remove the name",
+	"BOUGHT": "The pet is yours and already fed for a day",
+	"FED": "The pet is full. The food cost {{credits}}",
+	"NOT_ENOUGH": "You don't have {{credits}} on hand",
+
+	"TRANSACTION_BUY": "New pet: {{pet}}",
+	"TRANSACTION_FEED": "Food: {{pet}}",
+	"HELPED": "{{pet}}: +{{bonus}}",
+	"HUNGRY": "{{pet}} is hungry and didn't help. You can feed it in /pets",
+	"GUARDED": "{{pet}} guards {{user}} and scared you off. You left with nothing",
+
+	"BONUSES": {
+		"work": "+{{percent}}% to /work",
+		"daily": "+{{percent}}% to /daily",
+		"guard": "{{percent}}% chance to scare off a robber"
+	},
+
+	"NAMES": {
+		"hamster": "Hamster",
+		"parrot": "Parrot",
+		"cat": "Cat",
+		"dog": "Dog",
+		"dragon": "Dragon"
+	}
+}

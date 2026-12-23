@@ -7,6 +7,7 @@ import {
 	randomNum,
 	translateContext,
 } from "@/helpers/functions.js";
+import { petLabel, rollGuard } from "@/helpers/pets.js";
 import { hasEffect } from "@/helpers/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
@@ -68,6 +69,13 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		return editReplyError(interaction, "economy/rob:COOLDOWN", { time: cooldownTime(Date.now() + COOLDOWN) });
 
 	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+
+	const guard = rollGuard(victim);
+	if (guard)
+		return editReplyError(interaction, "economy/pets:GUARDED", {
+			pet: await petLabel(interaction, guard),
+			user: target.toString(),
+		});
 
 	if (randomNum(1, 100) <= SUCCESS_CHANCE) {
 		const amount = Math.max(1, Math.floor((victim.money * randomNum(...STEAL_PERCENT)) / 100));

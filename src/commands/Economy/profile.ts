@@ -5,9 +5,11 @@ import {
 	getLocale,
 	getLocalizedDesc,
 	getXpForNextLevel,
+	progressBar,
 	translateContext,
 } from "@/helpers/functions.js";
 import { currentJob } from "@/helpers/jobs.js";
+import { currentPet, petLabel } from "@/helpers/pets.js";
 import { activeEffects, EFFECT_EMOJI, getShopItems, itemLabel } from "@/helpers/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -34,7 +36,6 @@ import {
 const client = useClient();
 
 const PROFILE_ID = "ECO_PROFILE";
-const BAR_SIZE = 12;
 
 export const data: CommandData = {
 	name: "profile",
@@ -49,11 +50,6 @@ export const data: CommandData = {
 			type: ApplicationCommandOptionType.User,
 		},
 	],
-};
-
-const bar = (share: number) => {
-	const filled = Math.min(Math.round(share * BAR_SIZE), BAR_SIZE);
-	return `${"▰".repeat(filled)}${"▱".repeat(BAR_SIZE - filled)}`;
 };
 
 const renderProfile = async (interaction: Interaction, user: User) => {
@@ -74,6 +70,7 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 	const header = [`## ${name}`, userData.bio && `*${userData.bio}*`, `-# ${user.toString()}`].filter(Boolean);
 
 	const job = currentJob(memberData);
+	const pet = currentPet(memberData);
 
 	const economy = [
 		await t("economy/profile:CREDITS", { credits: await formatCredits(interaction, memberData.money) }),
@@ -81,12 +78,14 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 		await t("economy/profile:GLOBAL", { credits: await formatCredits(interaction, globalCredits) }),
 		ranks && (await t("economy/profile:RANK", { credits: ranks.credits, level: ranks.level, total: ranks.total })),
 		job !== "none" && (await t("economy/profile:JOB", { job: await t(`economy/jobs:NAMES:${job}`) })),
+		pet && (await t("economy/profile:PET", { pet: await petLabel(interaction, pet) })),
 		memberData.dailyStreak > 1 && (await t("economy/profile:STREAK", { streak: memberData.dailyStreak })),
 	].filter(Boolean);
 
+	const xp = await t("economy/profile:XP", { xp: memberData.exp, totalXp: neededXp });
 	const progress = [
 		await t("economy/profile:LEVEL", { level: memberData.level }),
-		`${bar(memberData.exp / neededXp)} ${await t("economy/profile:XP", { xp: memberData.exp, totalXp: neededXp })}`,
+		`${progressBar(memberData.exp / neededXp)} ${xp}`,
 		await t("economy/profile:REPUTATION", { rep: userData.rep }),
 	];
 

@@ -8,6 +8,7 @@
 	"GLOBAL": "🌍 Credits across all servers: {{credits}}",
 	"RANK": "🏅 Server rank: #{{credits}} by credits and #{{level}} by level out of {{total}}",
 	"JOB": "💼 Job: {{job}}",
+	"PET": "🐾 Pet: {{pet}}",
 	"STREAK": "🔥 /daily streak: {{streak}} days in a row",
 	"REPUTATION": "🎩 Reputation: {{rep}}",
 	"LEVEL": "📊 Level: {{level}}",
