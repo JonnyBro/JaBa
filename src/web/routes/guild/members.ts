@@ -4,6 +4,7 @@ import { getShopItems, isInventoryItem } from "@/helpers/shop.js";
 import { canWarn } from "@/helpers/warns.js";
 import MemberModel from "@/models/MemberModel.js";
 import UserModel from "@/models/UserModel.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import useClient from "@/utils/use-client.js";
 import { GuildMember, PermissionsBitField } from "discord.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
@@ -170,13 +171,16 @@ export default async function membersRoutes(fastify: FastifyInstance) {
 		memberData.set(changes);
 		await memberData.save();
 
+		const after = pickEconomy(memberData);
+		recordCredits(req.guild.id, "admin", after.money + after.bank - before.money - before.bank);
+
 		await logAction(req, req.guild.id, {
 			action: "member.economy",
 			target: { id: target.id, name: getUsername(target) },
-			details: { before, after: pickEconomy(memberData) },
+			details: { before, after },
 		});
 
-		return send(reply, pickEconomy(memberData));
+		return send(reply, after);
 	});
 
 	fastify.put("/members/:userId/inventory", async (req, reply) => {

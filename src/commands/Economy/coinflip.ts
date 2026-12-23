@@ -9,6 +9,7 @@ import {
 	translateContext,
 } from "@/helpers/functions.js";
 import { BET_LIMITS } from "@/models/GuildModel.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { createContainer, createText } from "@/utils/create-container.js";
@@ -140,12 +141,17 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 			credits: await formatCredits(interaction, bet),
 		});
 
+	recordCredits(interaction.guildId!, "coinflip", -bet);
+
 	await interaction.editReply(message(await t("economy/coinflip:FLIPPING")));
 	await sleep(FLIP_DELAY);
 
 	const result = flip();
 	const won = result === side;
-	if (won) await giveCredits(memberData, bet * 2, await t("economy/coinflip:TRANSACTION"));
+	if (won) {
+		await giveCredits(memberData, bet * 2, await t("economy/coinflip:TRANSACTION"));
+		recordCredits(interaction.guildId!, "coinflip", bet * 2);
+	}
 
 	await interaction.editReply(
 		message(

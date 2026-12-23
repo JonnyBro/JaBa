@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import {
 	ArrowLeft,
 	ChartColumn,
+	ChartSpline,
 	Coins,
 	Gamepad2,
 	Gift,
@@ -41,6 +42,7 @@ const MANAGE_GROUPS: TabGroup[] = [
 		tabs: [
 			{ name: "server", label: "server.tabs.settings", icon: Settings },
 			{ name: "server-members", label: "server.tabs.members", icon: Users },
+			{ name: "server-stats", label: "server.tabs.stats", icon: ChartSpline },
 			{ name: "server-audit", label: "server.tabs.audit", icon: History },
 		],
 	},

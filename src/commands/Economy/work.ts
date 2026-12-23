@@ -5,6 +5,7 @@ import { editReplyError, formatReply, getLocalizedDesc, translateContext } from 
 import { currentJob, rollShift } from "@/helpers/jobs.js";
 import { getPetBonus } from "@/helpers/pets.js";
 import { hasEffect } from "@/helpers/shop.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
 import { ApplicationIntegrationType, AttachmentBuilder, InteractionContextType } from "discord.js";
@@ -59,6 +60,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		const { cooldowns } = await client.getMemberData(interaction.guildId!, interaction.user.id);
 		return editReplyError(interaction, "economy/work:COOLDOWN", { time: cooldownTime(cooldowns.work) });
 	}
+
+	recordCredits(interaction.guildId!, "work", pay);
 
 	const content = await translateContext(interaction, `economy/work:SHIFTS:${job}:${message}`, {
 		credits: await formatCredits(interaction, earned),

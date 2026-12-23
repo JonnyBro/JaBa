@@ -134,6 +134,7 @@ const router = createRouter({
 					name: "server-gameservers",
 					component: () => import("@/views/server/GameServersTab.vue"),
 				},
+				{ path: "stats", name: "server-stats", component: () => import("@/views/server/StatsTab.vue") },
 				{ path: "audit", name: "server-audit", component: () => import("@/views/server/AuditTab.vue") },
 				{ path: "music", name: "server-music", component: () => import("@/views/server/MusicTab.vue") },
 				{

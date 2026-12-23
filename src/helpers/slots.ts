@@ -147,6 +147,11 @@ export const evaluate = (grid: Grid): SpinResult => {
 	};
 };
 
+/** Whether the cell is a part of any win, line wins always start from the first reel */
+export const isWinningCell = ({ grid, lines, scatters }: SpinResult, reel: number, row: number) =>
+	(scatters >= 3 && grid[reel][row] === "scatter") ||
+	lines.some(({ line, count }) => reel < count && PAYLINES[line - 1][reel] === row);
+
 export type FreeSpinsResult = { spins: SpinResult[]; win: number };
 
 /** Free spins are played out at once, a retrigger adds more until the cap */

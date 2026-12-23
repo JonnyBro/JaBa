@@ -1,6 +1,7 @@
 import { transaction, updateMember } from "@/helpers/economy.js";
 import { randomNum } from "@/helpers/functions.js";
 import { IMemberSchema } from "@/models/MemberModel.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import { Types } from "mongoose";
 
 type Job = {
@@ -64,7 +65,11 @@ export const switchJob = async (member: { _id: Types.ObjectId }, id: JobId) => {
 };
 
 /** Pays for the training and switches to the job, one update so a double click can't charge twice */
-export const learnJob = async (member: { _id: Types.ObjectId }, id: JobId, label: string) => {
+export const learnJob = async (
+	member: { _id: Types.ObjectId } & Pick<IMemberSchema, "guildID">,
+	id: JobId,
+	label: string,
+) => {
 	const { price, level } = JOBS[id];
 	const result = await updateMember(
 		{ _id: member._id, money: { $gte: price }, level: { $gte: level }, jobs: { $ne: id } },
@@ -75,5 +80,9 @@ export const learnJob = async (member: { _id: Types.ObjectId }, id: JobId, label
 		},
 	);
 
-	return result.modifiedCount === 1;
+	if (!result.modifiedCount) return false;
+
+	recordCredits(member.guildID, "jobs", -price);
+
+	return true;
 };

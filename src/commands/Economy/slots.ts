@@ -7,6 +7,7 @@ import {
 	FREE_SPINS,
 	FreeSpinsResult,
 	Grid,
+	isWinningCell,
 	PAYLINES,
 	PAYTABLE,
 	playFreeSpins,
@@ -20,6 +21,7 @@ import {
 	toCredits,
 } from "@/helpers/slots.js";
 import { BET_LIMITS } from "@/models/GuildModel.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { createContainer, createFooter, createSeparator, createText } from "@/utils/create-container.js";
@@ -44,6 +46,9 @@ const PAYTABLE_ID = "SLOTS_PAYTABLE";
 const [MIN_BET, MAX_BET] = BET_LIMITS;
 const FRAME_DELAY = 650;
 const BONUS_DELAY = 1800;
+/** How long the whole grid stays before only the winning symbols are left */
+const WIN_DELAY = 1000;
+const DIMMED = "⬛";
 // Multipliers of the bet for the win banners
 const WIN_TIERS = [
 	[100, "EPIC"],
@@ -80,9 +85,12 @@ export const data: CommandData = {
 	],
 };
 
-const renderGrid = (grid: Grid) =>
+/** With `win` only the symbols that won stay visible */
+const renderGrid = (grid: Grid, win?: SpinResult) =>
 	Array.from({ length: ROWS }, (_, row) =>
-		Array.from({ length: REELS }, (_, reel) => SYMBOLS[grid[reel][row]]).join("  "),
+		Array.from({ length: REELS }, (_, reel) =>
+			win && !isWinningCell(win, reel, row) ? DIMMED : SYMBOLS[grid[reel][row]],
+		).join("  "),
 	).join("\n");
 
 /** Reels from `stopped` on are still spinning and show random symbols */
@@ -110,6 +118,8 @@ const lineSummary = async (spin: SpinResult, bet: number, { t, num }: Context) =
 
 type Frame = {
 	grid: Grid;
+	/** Dims everything that isn't a part of this win */
+	win?: SpinResult;
 	bet: number;
 	userId: string;
 	body?: string;
@@ -119,14 +129,17 @@ type Frame = {
 	bets?: [min: number, max: number];
 };
 
-const buildMessage = async ({ grid, bet, userId, body, result, footer, bets: range }: Frame, { t, num }: Context) => {
+const buildMessage = async (
+	{ grid, win, bet, userId, body, result, footer, bets: range }: Frame,
+	{ t, num }: Context,
+) => {
 	const container = createContainer()
 		.addTextDisplayComponents(
 			createText(`## 🎰 ${await t("economy/slots:TITLE")}`),
 			createText(`-# ${await t("economy/slots:BET_INFO", { bet: num(bet), lines: PAYLINES.length })}`),
 		)
 		.addSeparatorComponents(createSeparator())
-		.addTextDisplayComponents(createText(renderGrid(grid)));
+		.addTextDisplayComponents(createText(renderGrid(grid, win)));
 
 	if (body) container.addSeparatorComponents(createSeparator()).addTextDisplayComponents(createText(body));
 	if (result) container.addTextDisplayComponents(createText(result));
@@ -181,7 +194,7 @@ const bonusText = async (bonus: FreeSpinsResult, bet: number, { t, num }: Contex
 			multiplier: FREE_SPIN_MULTIPLIER,
 			win: num(toCredits(bonus.win, bet)),
 		})}**`,
-		best.win ? `${await t("economy/slots:BEST_SPIN")}\n${renderGrid(best.grid)}` : "",
+		best.win ? `${await t("economy/slots:BEST_SPIN")}\n${renderGrid(best.grid, best)}` : "",
 	]
 		.filter(Boolean)
 		.join("\n");
@@ -225,6 +238,9 @@ const play = async (interaction: ButtonInteraction | ChatInputCommandInteraction
 	const credits = toCredits(spin.win + (bonus?.win ?? 0), bet);
 	if (credits) await giveCredits(memberData, credits);
 
+	recordCredits(interaction.guildId!, "slots", -bet);
+	recordCredits(interaction.guildId!, "slots", credits);
+
 	const frame = (grid: Grid, extra: Partial<Frame> = {}) => buildMessage({ grid, bet, userId, ...extra }, ctx);
 	const show = async (message: Awaited<ReturnType<typeof frame>>, first = false) => {
 		if (first && interaction.isButton()) await interaction.update(message);
@@ -256,12 +272,16 @@ const play = async (interaction: ButtonInteraction | ChatInputCommandInteraction
 			}),
 		);
 		await sleep(BONUS_DELAY);
+	} else if (spin.win) {
+		await show(await frame(spin.grid, { body: baseBody }));
+		await sleep(WIN_DELAY);
 	}
 
 	const balance = (await client.getMemberData(interaction.guildId!, userId)).money;
 
 	await show(
 		await frame(spin.grid, {
+			win: spin.win ? spin : undefined,
 			body: [baseBody, bonus ? await bonusText(bonus, bet, ctx) : ""].filter(Boolean).join("\n\n") || undefined,
 			result: await resultText(credits, bet, ctx, interaction),
 			footer: await t("economy/slots:BALANCE", { credits: num(balance) }),

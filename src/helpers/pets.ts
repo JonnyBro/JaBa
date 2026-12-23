@@ -1,6 +1,7 @@
 import { transaction, updateMember } from "@/helpers/economy.js";
 import { translateContext } from "@/helpers/functions.js";
 import { IMemberSchema, Pet } from "@/models/MemberModel.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import { Interaction } from "discord.js";
 import { QueryFilter, Types } from "mongoose";
 
@@ -65,9 +66,10 @@ export const cleanPetName = (name: string) =>
 		.slice(0, MAX_PET_NAME) || null;
 
 type MemberRef = { _id: Types.ObjectId };
+type Buyer = MemberRef & Pick<IMemberSchema, "guildID">;
 
 /** One update, so a double click can't charge twice */
-export const buyPet = async (member: MemberRef, id: PetId, label: string) => {
+export const buyPet = async (member: Buyer, id: PetId, label: string) => {
 	const { price, level } = PETS[id];
 	const result = await updateMember(
 		{
@@ -86,13 +88,17 @@ export const buyPet = async (member: MemberRef, id: PetId, label: string) => {
 		},
 	);
 
-	return result.modifiedCount === 1;
+	if (!result.modifiedCount) return false;
+
+	recordCredits(member.guildID, "pets", -price);
+
+	return true;
 };
 
 export const switchPet = (member: MemberRef, id: PetId) =>
 	updateMember({ _id: member._id, "pets.kind": id } as QueryFilter<IMemberSchema>, { $set: { pet: id } });
 
-export const feedPet = async (member: MemberRef, pet: OwnedPet, price: number, label: string) => {
+export const feedPet = async (member: Buyer, pet: OwnedPet, price: number, label: string) => {
 	const result = await updateMember(
 		{
 			_id: member._id,
@@ -106,7 +112,11 @@ export const feedPet = async (member: MemberRef, pet: OwnedPet, price: number, l
 		},
 	);
 
-	return result.modifiedCount === 1;
+	if (!result.modifiedCount) return false;
+
+	recordCredits(member.guildID, "pets", -price);
+
+	return true;
 };
 
 export const renamePet = (member: MemberRef, id: PetId, name: string | null) =>

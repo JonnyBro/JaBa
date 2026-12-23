@@ -1,6 +1,7 @@
 import { formatCredits, giveCredits } from "@/helpers/economy.js";
 import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import useClient from "@/utils/use-client.js";
 import { Guild, Message } from "discord.js";
 import { Types } from "mongoose";
@@ -17,6 +18,7 @@ export const handleLevelUp = async (message: Message<true>, memberRef: { _id: Ty
 
 	if (reward?.credits) {
 		await giveCredits(memberRef, reward.credits, await t("misc:LEVEL_REWARD_TRANSACTION", { level }));
+		recordCredits(message.guildId, "levels", reward.credits);
 		gained.push(await formatCredits(message, reward.credits));
 	}
 

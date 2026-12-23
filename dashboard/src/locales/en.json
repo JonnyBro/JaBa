@@ -101,7 +101,8 @@
 			"leaderboard": "Leaders",
 			"polls": "Polls",
 			"emojis": "Emojis",
-			"economySettings": "Economy settings"
+			"economySettings": "Economy settings",
+			"stats": "Statistics"
 		},
 		"groups": {
 			"server": "Server",
@@ -1011,6 +1012,41 @@
 			"rob": "The fine is at least 50 credits and goes to the victim. A new cooldown applies from the next robbery.",
 			"slots": "The buttons under the slots also stay within these bets.",
 			"coinflip": "Applies to games against the bot and against other members."
+		}
+	},
+	"economyStats": {
+		"title": "Economy",
+		"hint": "How many credits members have, where they come from and what they are spent on.",
+		"total": "Credits on the server",
+		"split": "Cash: {cash}, bank: {bank}",
+		"average": "Average per member",
+		"holders": "Members with credits: {n}",
+		"richest": "Top 10 share",
+		"richestHint": "of all credits on the server",
+		"change": "Change in {n} days",
+		"flow": "Earned: {earned}, spent: {spent}",
+		"empty": "No data yet",
+		"emptyText": "Earnings and spending are counted since the last bot update.",
+		"perDay": "By day",
+		"earned": "Earned",
+		"spent": "Spent",
+		"day": "{day}. Earned: {earned}, spent: {spent}",
+		"peak": "Most in a day: {earned} earned, {spent} spent",
+		"bySource": "By source",
+		"source": "Source",
+		"net": "Net",
+		"sourceHint": "In games all bets are spent and all winnings are earned. Transfers, robberies and coinflips between members aren't counted, those credits only change hands.",
+		"sources": {
+			"work": "Work",
+			"daily": "Daily reward",
+			"slots": "Slots",
+			"coinflip": "Coinflip",
+			"shop": "Shop",
+			"jobs": "Job training",
+			"pets": "Pets",
+			"levels": "Level rewards",
+			"giveaways": "Giveaways",
+			"admin": "Changed by admins"
 		}
 	},
 	"owner": {

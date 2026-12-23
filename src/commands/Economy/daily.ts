@@ -2,6 +2,7 @@ import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy.js
 import { getEconomySettings } from "@/helpers/economy-settings.js";
 import { editReplyError, formatReply, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
 import { getPetBonus } from "@/helpers/pets.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
 import { ApplicationIntegrationType, InteractionContextType } from "discord.js";
@@ -41,6 +42,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	});
 
 	if (!claimed) return editReplyError(interaction, "economy/daily:COOLDOWN", { time: cooldownTime(nextClaim) });
+
+	recordCredits(interaction.guildId!, "daily", reward + pet.bonus);
 
 	const key = streak >= MAX_STREAK ? "economy/daily:SUCCESS_MAX" : "economy/daily:SUCCESS";
 	const content = await translateContext(interaction, key, {

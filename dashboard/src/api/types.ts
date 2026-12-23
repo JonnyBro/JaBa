@@ -611,6 +611,18 @@ export type GuildEconomySettings = {
 	limits: Record<keyof EconomySettings, Record<string, [min: number, max: number]>>;
 };
 
+type CreditFlow = { earned: number; spent: number };
+
+export type CreditSource =
+	"work" | "daily" | "slots" | "coinflip" | "shop" | "jobs" | "pets" | "levels" | "giveaways" | "admin";
+
+export type EconomyStats = CreditFlow & {
+	days: number;
+	totals: { cash: number; bank: number; holders: number; average: number; richestShare: number };
+	daily: (CreditFlow & { day: number })[];
+	sources: (CreditFlow & { source: CreditSource })[];
+};
+
 export type LevelUpMode = "reply" | "channel" | "off";
 
 export type LevelReward = { level: number; roleId: string | null; credits: number };

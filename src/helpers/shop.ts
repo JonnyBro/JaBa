@@ -3,6 +3,7 @@ import { getNoun, translateContext } from "@/helpers/functions.js";
 import { IMemberSchema } from "@/models/MemberModel.js";
 import ShopItemModel, { IShopItemSchema, ShopEffect } from "@/models/ShopItemModel.js";
 import TempRoleModel from "@/models/TempRoleModel.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import useClient from "@/utils/use-client.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, GuildMember, Interaction } from "discord.js";
 import { QueryFilter, Types } from "mongoose";
@@ -135,9 +136,10 @@ export const buyItem = async (member: GuildMember, itemId: string, label: string
 			return { ok: false, error: "NOT_ENOUGH" };
 		}
 
+		let expiresAt: Date | undefined;
 		try {
 			if (item.type === "role") await member.roles.add(item.roleId!, `Bought "${item.name}" in the shop`);
-			if (item.type === "temp_role") return { ok: true, expiresAt: await giveTempRole(member, item) };
+			if (item.type === "temp_role") expiresAt = await giveTempRole(member, item);
 			if (isInventoryItem(item)) await addToInventory(memberData, item._id, 1);
 		} catch {
 			await giveCredits(memberData, item.price);
@@ -145,7 +147,9 @@ export const buyItem = async (member: GuildMember, itemId: string, label: string
 			return { ok: false, error: "ROLE_UNAVAILABLE" };
 		}
 
-		return { ok: true };
+		recordCredits(member.guild.id, "shop", -item.price);
+
+		return { ok: true, expiresAt };
 	});
 
 	return result === "BUSY" ? { ok: false, error: "BUSY" } : result;
@@ -188,6 +192,7 @@ export const sellItem = async (member: GuildMember, itemId: string, label: strin
 
 		const price = sellPrice(item);
 		if (price > 0) await giveCredits(memberData, price, label);
+		recordCredits(member.guild.id, "shop", price);
 
 		return { item, price };
 	});

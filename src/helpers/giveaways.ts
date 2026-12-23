@@ -3,6 +3,7 @@ import { getNoun, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { getShopItem, grantItem, itemLabel } from "@/helpers/shop.js";
 import GiveawayModel, { IGiveawaySchema } from "@/models/GiveawayModel.js";
+import { recordCredits } from "@/services/economy-stats/index.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { createContainer, createFooter, createSeparator, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
@@ -193,6 +194,7 @@ const award = async (giveaway: Giveaway, winners: GuildMember[]) => {
 			if (giveaway.credits > 0) {
 				const memberData = await useClient().getMemberData(giveaway.guildId, member.id);
 				await giveCredits(memberData, giveaway.credits, label);
+				recordCredits(giveaway.guildId, "giveaways", giveaway.credits);
 			}
 
 			if (item) await grantItem(member, item);

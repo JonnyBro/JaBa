@@ -10,6 +10,7 @@ import type {
 	CronTaskInfo,
 	Economy,
 	EconomySettings,
+	EconomyStats,
 	GameServer,
 	GameServerHistory,
 	GameServerInput,
@@ -276,6 +277,9 @@ export const syncLevelRoles = (id: string) => post<{ members: number }>(guildUrl
 export const getEconomySettings = (id: string) => get<GuildEconomySettings>(guildUrl(id, "/economy/settings"));
 export const updateEconomySettings = async (id: string, body: EconomySettings) =>
 	(await api.put<Response<EconomySettings>>(guildUrl(id, "/economy/settings"), body)).data.data;
+
+export const getEconomyStats = (id: string, days: number) =>
+	get<EconomyStats>(guildUrl(id, "/economy/stats"), { days });
 
 // Shop
 export const getShop = (id: string) => get<GuildShop>(guildUrl(id, "/shop"));
