@@ -2,6 +2,7 @@ import { followLavalinkLog } from "@/helpers/lavalink-log.js";
 import { getLavalinkMetrics } from "@/helpers/lavalink-metrics.js";
 import logger, { getRecentLogs, logEvents } from "@/helpers/logger.js";
 import { notifyMusicChange } from "@/helpers/music-events.js";
+import { destroyPlayer } from "@/helpers/music.js";
 import { applyPresence } from "@/helpers/presence.js";
 import { getMigrationStatus } from "@/migrations/index.js";
 import BlacklistModel, { BlacklistType } from "@/models/BlacklistModel.js";
@@ -144,7 +145,7 @@ export default async function ownerRoutes(fastify: FastifyInstance) {
 		const player = useClient().lavalink.getPlayer(guildId);
 		if (!player) return fail(reply, 404, "No player on this server");
 
-		await player.destroy("stopped by the bot owner", true);
+		await destroyPlayer(player, "stopped by the bot owner");
 		notifyMusicChange(guildId);
 
 		return send(reply, { ok: true });

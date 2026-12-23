@@ -1,6 +1,7 @@
 import logger from "@/helpers/logger.js";
 import { clearEmptyChannelTimer, deleteNowPlaying } from "@/helpers/music.js";
 import { deletePlayerState } from "@/helpers/music-resume.js";
+import { clearVoiceStatus } from "@/helpers/voice-status.js";
 import { Player } from "lavalink-client";
 
 export const data = {
@@ -13,6 +14,7 @@ export async function run(player: Player, reason?: string) {
 	clearEmptyChannelTimer(player.guildId);
 	await deleteNowPlaying(player);
 	await deletePlayerState(player.guildId);
+	await clearVoiceStatus(player);
 
 	logger.debug(`[Lavalink] Player destroyed in ${player.guildId}:`, reason || "No reason given");
 }

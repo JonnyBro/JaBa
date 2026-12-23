@@ -25,7 +25,7 @@ import { subscribe } from "../../music-hub.js";
 import { getMusicState } from "../../music-state.js";
 import { fail, send } from "../../utils.js";
 
-const PLAYER_ACTIONS: PlayerAction[] = ["pause", "back", "skip", "stop", "loop", "shuffle", "autoplay"];
+const PLAYER_ACTIONS: PlayerAction[] = ["pause", "back", "skip", "stop", "loop", "shuffle", "autoplay", "status"];
 const MAX_QUERY = 500;
 const LYRICS_CACHE_SIZE = 200;
 const LYRICS_CACHE_TTL = 30 * 60 * 1000;

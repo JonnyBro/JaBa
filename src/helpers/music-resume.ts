@@ -1,5 +1,6 @@
 import logger from "@/helpers/logger.js";
 import { isAutoplayEnabled, isChannelEmpty, sendNowPlaying, setAutoplay } from "@/helpers/music.js";
+import { getVoiceStatusOverride, setVoiceStatusOverride, showTrackInStatus } from "@/helpers/voice-status.js";
 import LavalinkSessionModel from "@/models/LavalinkSessionModel.js";
 import PlayerStateModel, { SavedTrack } from "@/models/PlayerStateModel.js";
 import useClient from "@/utils/use-client.js";
@@ -46,6 +47,7 @@ export const savePlayerState = async (player: Player, nowPlayingMessageId?: stri
 			nowPlayingMessageId: nowPlayingMessageId || null,
 			repeatMode: player.repeatMode,
 			autoplay: isAutoplayEnabled(player),
+			voiceStatus: getVoiceStatusOverride(player),
 			currentRequesterId: (player.queue.current?.requester as User | undefined)?.id || null,
 			queue: player.queue.tracks.map(serializeTrack).filter(track => track !== null),
 		},
@@ -129,6 +131,7 @@ const restorePlayer = async (node: LavalinkNode, data: LavalinkPlayer) => {
 
 	player.repeatMode = state.repeatMode;
 	setAutoplay(player, state.autoplay);
+	if (state.voiceStatus !== null) setVoiceStatusOverride(player, state.voiceStatus);
 
 	await player.connect();
 
@@ -157,6 +160,7 @@ const restorePlayer = async (node: LavalinkNode, data: LavalinkPlayer) => {
 
 	const message = await sendNowPlaying(player, player.queue.current);
 	await savePlayerState(player, message?.id);
+	await showTrackInStatus(player, player.queue.current as Track);
 
 	logger.info(`[Lavalink] Restored player in ${data.guildId}`);
 };

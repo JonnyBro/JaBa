@@ -11,6 +11,7 @@ export const getSettings = async (guildId: string) => {
 		birthdays: guildData.plugins.birthdays,
 		djRole: guildData.plugins.music.djRole,
 		musicStay: guildData.plugins.music.stay,
+		musicStatus: guildData.plugins.music.status,
 	};
 };
 
@@ -22,6 +23,7 @@ export default async function settingsRoutes(fastify: FastifyInstance) {
 			birthdays?: unknown;
 			djRole?: unknown;
 			musicStay?: unknown;
+			musicStatus?: unknown;
 		};
 		const guildData = await useClient().getGuildData(guild.id);
 		const before = await getSettings(guild.id);
@@ -49,6 +51,7 @@ export default async function settingsRoutes(fastify: FastifyInstance) {
 		}
 
 		if (body.musicStay !== undefined) guildData.set("plugins.music.stay", body.musicStay === true);
+		if (body.musicStatus !== undefined) guildData.set("plugins.music.status", body.musicStatus === true);
 
 		await guildData.save();
 

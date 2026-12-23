@@ -24,12 +24,14 @@ const language = ref("");
 const birthdays = ref<string | null>(null);
 const djRole = ref(NO_ROLE);
 const musicStay = ref(false);
+const musicStatus = ref(false);
 
 const reset = (settings: GuildSettings) => {
 	language.value = settings.language;
 	birthdays.value = settings.birthdays;
 	djRole.value = settings.djRole ?? NO_ROLE;
 	musicStay.value = settings.musicStay;
+	musicStatus.value = settings.musicStatus;
 };
 
 watch(() => props.guild.settings, reset, { immediate: true });
@@ -41,6 +43,7 @@ const changes = computed(() => ({
 		djRole: djRole.value === NO_ROLE ? null : djRole.value,
 	}),
 	...(musicStay.value !== props.guild.settings.musicStay && { musicStay: musicStay.value }),
+	...(musicStatus.value !== props.guild.settings.musicStatus && { musicStatus: musicStatus.value }),
 }));
 
 const isDirty = computed(() => Object.keys(changes.value).length > 0);
@@ -101,6 +104,14 @@ const save = useMutation({
 				{{ $t("server.musicStay") }}
 			</Label>
 			<p class="text-xs text-muted-foreground">{{ $t("server.musicStayHint") }}</p>
+		</div>
+
+		<div class="space-y-2">
+			<Label class="flex items-center gap-2 font-normal">
+				<input v-model="musicStatus" type="checkbox" class="accent-hl" />
+				{{ $t("server.musicStatus") }}
+			</Label>
+			<p class="text-xs text-muted-foreground">{{ $t("server.musicStatusHint") }}</p>
 		</div>
 
 		<div class="flex justify-end gap-2 sm:col-span-2">

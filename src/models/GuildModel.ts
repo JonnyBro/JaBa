@@ -93,6 +93,8 @@ export interface MusicSettings {
 	djRole: string | null;
 	/** 24/7: stay in the voice channel after the queue ends or everyone leaves */
 	stay: boolean;
+	/** Show the current track in the status of the voice channel */
+	status: boolean;
 }
 
 export const HONEYPOT_ACTIONS = ["softban", "ban", "timeout"] as const;
@@ -219,6 +221,7 @@ const musicSchema = new Schema<MusicSettings>(
 	{
 		djRole: { type: String, default: null },
 		stay: { type: Boolean, default: false },
+		status: { type: Boolean, default: true },
 	},
 	{ _id: false },
 );

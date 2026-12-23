@@ -11,6 +11,7 @@
 
 	"SETTINGS": "Налаштування",
 	"SETTINGS_VALUE": "Гучність: **{{volume}}** | Повтор: **{{loop}}** | Автоплей: **{{autoplay}}**",
+	"VOICE_STATUS": "Статус каналу: **{{status}}**",
 
 	"DURATION": "Тривалість",
 	"SOURCE": "Джерело",

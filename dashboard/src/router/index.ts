@@ -110,6 +110,16 @@ const router = createRouter({
 					component: () => import("@/views/server/TicketsTab.vue"),
 				},
 				{
+					path: "polls",
+					name: "server-polls",
+					component: () => import("@/views/server/PollsTab.vue"),
+				},
+				{
+					path: "emojis",
+					name: "server-emojis",
+					component: () => import("@/views/server/EmojisTab.vue"),
+				},
+				{
 					path: "messages",
 					name: "server-messages",
 					component: () => import("@/views/server/MessagesTab.vue"),

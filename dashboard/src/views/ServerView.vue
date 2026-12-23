@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
 	ArrowLeft,
+	ChartColumn,
 	Coins,
 	Gamepad2,
 	Gift,
@@ -19,6 +20,7 @@ import {
 	ShieldAlert,
 	Settings,
 	ShoppingBag,
+	Smile,
 	Ticket,
 	TrendingUp,
 	Trophy,
@@ -56,8 +58,10 @@ const MANAGE_GROUPS: TabGroup[] = [
 			{ name: "server-greetings", label: "server.tabs.greetings", icon: Hand },
 			{ name: "server-levels", label: "server.tabs.levels", icon: TrendingUp },
 			{ name: "server-shop", label: "server.tabs.shop", icon: ShoppingBag },
+			{ name: "server-polls", label: "server.tabs.polls", icon: ChartColumn },
 			{ name: "server-messages", label: "server.tabs.messages", icon: MessageSquare },
 			{ name: "server-gameservers", label: "server.tabs.gameservers", icon: Gamepad2 },
+			{ name: "server-emojis", label: "server.tabs.emojis", icon: Smile },
 		],
 	},
 ];

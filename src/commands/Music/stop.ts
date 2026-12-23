@@ -1,5 +1,5 @@
 import { editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
-import { getControllablePlayer } from "@/helpers/music.js";
+import { destroyPlayer, getControllablePlayer } from "@/helpers/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { ApplicationIntegrationType, InteractionContextType } from "discord.js";
 
@@ -18,7 +18,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const { player, error } = await getControllablePlayer(interaction);
 	if (!player) return editReplyError(interaction, error!);
 
-	await player.destroy("stopped by user", true);
+	await destroyPlayer(player, "stopped by user");
 
 	await editReplySuccess(interaction, "music/stop:SUCCESS");
 };

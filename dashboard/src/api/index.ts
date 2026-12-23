@@ -32,6 +32,7 @@ import type {
 	GuildMember,
 	GuildMemberDetails,
 	GuildEconomy,
+	GuildEmojis,
 	GuildGameServers,
 	GuildHoneypot,
 	GuildModLog,
@@ -59,6 +60,9 @@ import type {
 	PlayerAction,
 	Playlist,
 	PlaylistList,
+	Poll,
+	PollInput,
+	PollVoters,
 	Profile,
 	Remind,
 	Recipient,
@@ -69,6 +73,7 @@ import type {
 	WarnSettings,
 	ShopItem,
 	ShopItemInput,
+	Ticket,
 	TicketSettings,
 } from "./types";
 
@@ -166,6 +171,36 @@ export const updateTicketSettings = async (id: string, body: TicketSettings) =>
 	(await api.put<Response<TicketSettings>>(guildUrl(id, "/tickets/settings"), body)).data.data;
 export const sendTicketPanel = (id: string, body: { channelId: string; text: string; label: string; emoji?: string }) =>
 	post<{ url: string }>(guildUrl(id, "/tickets/panel"), body);
+
+const ticketUrl = (id: string, threadId: string, action: string) =>
+	guildUrl(id, `/tickets/${encodeURIComponent(threadId)}/${action}`);
+export const getTicketList = (id: string, closed: boolean) => get<Ticket[]>(guildUrl(id, "/tickets/list"), { closed });
+export const closeTicket = (id: string, threadId: string, reason: string) =>
+	post<{ ok: true }>(ticketUrl(id, threadId, "close"), { reason });
+export const reopenTicket = (id: string, threadId: string) => post<{ ok: true }>(ticketUrl(id, threadId, "reopen"));
+
+// Polls
+const pollUrl = (id: string, pollId: string, path = "") => guildUrl(id, `/polls/${encodeURIComponent(pollId)}${path}`);
+export const getPolls = (id: string) => get<Poll[]>(guildUrl(id, "/polls"));
+export const getPollVoters = (id: string, pollId: string) => get<PollVoters>(pollUrl(id, pollId, "/voters"));
+export const createPoll = (id: string, body: PollInput) => post<{ url: string }>(guildUrl(id, "/polls"), body);
+export const endPoll = (id: string, pollId: string) => post<{ ok: true }>(pollUrl(id, pollId, "/end"));
+export const deletePoll = async (id: string, pollId: string) =>
+	(await api.delete<Response<{ ok: true }>>(pollUrl(id, pollId))).data.data;
+
+// Emojis
+const emojiUrl = (id: string, emojiId: string) => guildUrl(id, `/emojis/${encodeURIComponent(emojiId)}`);
+export const getEmojis = (id: string) => get<GuildEmojis>(guildUrl(id, "/emojis"));
+export const addEmoji = async (id: string, name: string, file: File) => {
+	const form = new FormData();
+	form.append("file", file);
+
+	return (await api.post<Response<{ ok: true }>>(guildUrl(id, "/emojis"), form, { params: { name } })).data.data;
+};
+export const renameEmoji = async (id: string, emojiId: string, name: string) =>
+	(await api.patch<Response<{ ok: true }>>(emojiUrl(id, emojiId), { name })).data.data;
+export const deleteEmoji = async (id: string, emojiId: string) =>
+	(await api.delete<Response<{ ok: true }>>(emojiUrl(id, emojiId))).data.data;
 
 // Messages
 type Upload = { key: string; file: File };

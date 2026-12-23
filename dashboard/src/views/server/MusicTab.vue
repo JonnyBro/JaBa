@@ -41,6 +41,7 @@ import {
 	ListMusic,
 	ListPlus,
 	LoaderCircle,
+	MessageSquareText,
 	MicVocal,
 	Pause,
 	Play,
@@ -336,6 +337,18 @@ const repeatLabel = computed(() => t(`music.repeat.${active.value?.repeatMode ??
 								@click="act('autoplay')"
 							>
 								<InfinityIcon />
+							</Button>
+						</Hint>
+						<Hint v-if="active.voiceStatus !== null" :text="$t('music.voiceStatus')">
+							<Button
+								variant="ghost"
+								size="icon"
+								:class="active.voiceStatus && 'text-hl'"
+								:disabled="!canControl"
+								:aria-pressed="active.voiceStatus"
+								@click="act('status')"
+							>
+								<MessageSquareText />
 							</Button>
 						</Hint>
 

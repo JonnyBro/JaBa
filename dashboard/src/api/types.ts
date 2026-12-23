@@ -36,6 +36,7 @@ export type GuildSettings = {
 	birthdays: string | null;
 	djRole: string | null;
 	musicStay: boolean;
+	musicStatus: boolean;
 };
 
 export type GuildChannel = {
@@ -211,6 +212,8 @@ export type MusicState =
 			volume: number;
 			repeatMode: RepeatMode;
 			autoplay: boolean;
+			/** null when the bot can't change the channel status */
+			voiceStatus: boolean | null;
 			filters: MusicFilter[];
 			hasPrevious: boolean;
 			queue: MusicTrack[];
@@ -239,7 +242,7 @@ export const MUSIC_FILTERS = [
 
 export type MusicFilter = (typeof MUSIC_FILTERS)[number];
 
-export type PlayerAction = "pause" | "back" | "skip" | "stop" | "loop" | "shuffle" | "autoplay";
+export type PlayerAction = "pause" | "back" | "skip" | "stop" | "loop" | "shuffle" | "autoplay" | "status";
 
 export type SearchSource = "ytm" | "yt" | "ym" | "sp" | "sc";
 
@@ -529,6 +532,66 @@ export type GuildRole = { id: string; name: string; color: string };
 export type TicketSettings = { supportRoles: string[]; logChannel: string | null; transcriptDm: boolean };
 
 export type GuildTickets = { settings: TicketSettings; roles: GuildRole[] };
+
+export type Ticket = {
+	id: string;
+	subject: string;
+	author: { id: string; name: string; avatar: string | null };
+	createdAt: number;
+	closedAt: number | null;
+	closedBy: string | null;
+	url: string;
+};
+
+export type Poll = {
+	id: string;
+	question: string;
+	/** Votes are null while the results are hidden */
+	options: { text: string; votes: number | null }[];
+	channel: string | null;
+	url: string | null;
+	author: string;
+	voters: number;
+	votersVisible: boolean;
+	anonymous: boolean;
+	multiple: boolean;
+	hidden: boolean;
+	endsAt: number;
+	ended: boolean;
+};
+
+export type PollInput = {
+	channelId: string;
+	question: string;
+	options: string[];
+	minutes: number;
+	anonymous: boolean;
+	multiple: boolean;
+	hidden: boolean;
+};
+
+export type PollVoters = {
+	text: string;
+	/** Can be more than the list has */
+	total: number;
+	voters: { id: string; name: string; avatar: string | null }[];
+}[];
+
+export type Emoji = {
+	id: string;
+	name: string;
+	animated: boolean;
+	url: string;
+	author: string | null;
+	editable: boolean;
+};
+
+export type GuildEmojis = {
+	emojis: Emoji[];
+	/** For static and animated emojis separately */
+	slots: number;
+	canAdd: boolean;
+};
 
 export type GuildShop = { items: ShopItem[]; roles: GuildRole[]; effects: ShopEffect[]; max: number };
 

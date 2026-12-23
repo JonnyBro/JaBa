@@ -11,6 +11,7 @@ import {
 	updateNowPlaying,
 } from "@/helpers/music.js";
 import { savePlayerState } from "@/helpers/music-resume.js";
+import { showTrackInStatus } from "@/helpers/voice-status.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { MessageFlags } from "discord.js";
 import { Player, Track } from "lavalink-client";
@@ -31,6 +32,7 @@ export async function run(player: Player, track: Track | null) {
 
 	const message = await sendNowPlaying(player, track);
 	await savePlayerState(player, message?.id);
+	await showTrackInStatus(player, track);
 }
 
 componentRouter.register(MUSIC_CONTROL_ID, async interaction => {

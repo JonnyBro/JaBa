@@ -5,6 +5,7 @@ import ErrorState from "@/components/common/ErrorState.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
 import MentionTextarea from "@/components/server/MentionTextarea.vue";
 import MessagePreview from "@/components/server/MessagePreview.vue";
+import TicketList from "@/components/server/TicketList.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -82,6 +83,8 @@ const send = useMutation({
 
 <template>
 	<div class="space-y-6">
+		<TicketList :guild-id="guild.id" />
+
 		<ErrorState v-if="tickets.isError.value" :error="tickets.error.value" @retry="tickets.refetch()" />
 		<Skeleton v-else-if="tickets.isPending.value" class="h-48" />
 		<form v-else-if="tickets.data.value" class="hud-panel space-y-4 p-4" @submit.prevent="save.mutate()">

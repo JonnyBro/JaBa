@@ -1,6 +1,15 @@
 import { parseDuration } from "@/helpers/duration.js";
 import { getLocalizedDesc, translateContext } from "@/helpers/functions.js";
-import { renderPoll } from "@/helpers/polls.js";
+import {
+	areOptionsValid,
+	cleanOptions,
+	MAX_POLL_DURATION,
+	MAX_POLL_OPTION,
+	MAX_POLL_OPTIONS,
+	MAX_POLL_QUESTION,
+	MIN_POLL_DURATION,
+	renderPoll,
+} from "@/helpers/polls.js";
 import PollModel from "@/models/PollModel.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import {
@@ -15,11 +24,6 @@ import {
 } from "discord.js";
 
 const MODAL_ID = "POLL_CREATE";
-const MAX_QUESTION = 300;
-const MAX_OPTION = 100;
-const MAX_OPTIONS = 10;
-const MIN_DURATION = 60 * 1000;
-const MAX_DURATION = 30 * 24 * 60 * 60 * 1000;
 const DEFAULT_DURATION = "1d";
 const MODAL_TIMEOUT = 10 * 60 * 1000;
 
@@ -60,7 +64,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	const durationText = interaction.options.getString("duration") ?? DEFAULT_DURATION;
 	const duration = parseDuration(durationText);
-	if (!duration || duration < MIN_DURATION || duration > MAX_DURATION) return fail("general/poll:BAD_DURATION");
+	if (!duration || duration < MIN_POLL_DURATION || duration > MAX_POLL_DURATION)
+		return fail("general/poll:BAD_DURATION");
 
 	// Each run gets its own modal id, so a second /poll can't pick up this one's submit
 	const modalId = `${MODAL_ID}:${interaction.id}`;
@@ -75,7 +80,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 						.setCustomId("question")
 						.setLabel(await t("general/poll:QUESTION"))
 						.setStyle(TextInputStyle.Short)
-						.setMaxLength(MAX_QUESTION)
+						.setMaxLength(MAX_POLL_QUESTION)
 						.setRequired(true),
 				),
 				new ActionRowBuilder<TextInputBuilder>().addComponents(
@@ -84,7 +89,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 						.setLabel(await t("general/poll:OPTIONS"))
 						.setPlaceholder(await t("general/poll:OPTIONS_PLACEHOLDER"))
 						.setStyle(TextInputStyle.Paragraph)
-						.setMaxLength(MAX_OPTIONS * (MAX_OPTION + 1))
+						.setMaxLength(MAX_POLL_OPTIONS * (MAX_POLL_OPTION + 1))
 						.setRequired(true),
 				),
 			),
@@ -96,19 +101,11 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	if (!submitted) return;
 
 	const question = submitted.fields.getTextInputValue("question").trim();
-	const options = [
-		...new Set(
-			submitted.fields
-				.getTextInputValue("options")
-				.split("\n")
-				.map(line => line.trim())
-				.filter(Boolean),
-		),
-	];
+	const options = cleanOptions(submitted.fields.getTextInputValue("options").split("\n"));
 
-	if (options.length < 2 || options.length > MAX_OPTIONS || options.some(option => option.length > MAX_OPTION)) {
+	if (!areOptionsValid(options)) {
 		await submitted.reply({
-			content: await t("general/poll:BAD_OPTIONS", { max: MAX_OPTIONS, length: MAX_OPTION }),
+			content: await t("general/poll:BAD_OPTIONS", { max: MAX_POLL_OPTIONS, length: MAX_POLL_OPTION }),
 			flags: MessageFlags.Ephemeral,
 		});
 		return;

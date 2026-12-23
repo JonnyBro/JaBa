@@ -11,6 +11,7 @@
 
 	"SETTINGS": "Settings",
 	"SETTINGS_VALUE": "Volume: **{{volume}}** | Repeat: **{{loop}}** | Autoplay: **{{autoplay}}**",
+	"VOICE_STATUS": "Channel status: **{{status}}**",
 
 	"DURATION": "Duration",
 	"SOURCE": "Source",

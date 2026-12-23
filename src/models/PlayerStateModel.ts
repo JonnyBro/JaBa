@@ -17,6 +17,8 @@ export interface IPlayerStateSchema {
 	nowPlayingMessageId: string | null;
 	repeatMode: RepeatMode;
 	autoplay: boolean;
+	/** null follows the server setting */
+	voiceStatus: boolean | null;
 	currentRequesterId: string | null;
 	queue: SavedTrack[];
 }
@@ -30,6 +32,7 @@ const playerStateSchema = new Schema<IPlayerStateSchema>(
 		nowPlayingMessageId: { type: String, default: null },
 		repeatMode: { type: String, default: "off" },
 		autoplay: { type: Boolean, default: false },
+		voiceStatus: { type: Boolean, default: null },
 		currentRequesterId: { type: String, default: null },
 		queue: { type: Schema.Types.Mixed, default: () => [] },
 	},

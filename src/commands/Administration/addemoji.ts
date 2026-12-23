@@ -5,6 +5,7 @@ import {
 	ApplicationIntegrationType,
 	InteractionContextType,
 	MessageFlags,
+	PermissionsBitField,
 } from "discord.js";
 
 export const data: CommandData = {
@@ -12,6 +13,8 @@ export const data: CommandData = {
 	...getLocalizedDesc("administration/addemoji:DESCRIPTION"),
 	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
+	// eslint-disable-next-line camelcase
+	default_member_permissions: String(PermissionsBitField.Flags.ManageGuildExpressions),
 	contexts: [InteractionContextType.Guild],
 	options: [
 		{

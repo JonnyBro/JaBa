@@ -1,4 +1,5 @@
 import { formatSource, getActiveFilters, isAutoplayEnabled, isDj, MAX_VOLUME } from "@/helpers/music.js";
+import { getVoiceStatusState } from "@/helpers/voice-status.js";
 import useClient from "@/utils/use-client.js";
 import { Guild, User } from "discord.js";
 import { Track, UnresolvedTrack } from "lavalink-client";
@@ -57,6 +58,7 @@ export const getMusicState = async (guild: Guild, userId: string) => {
 		volume: player.volume,
 		repeatMode: player.repeatMode,
 		autoplay: isAutoplayEnabled(player),
+		voiceStatus: await getVoiceStatusState(player),
 		filters: getActiveFilters(player),
 		hasPrevious: player.queue.previous.length > 0,
 		queue: tracks.slice(0, MAX_QUEUE_ITEMS).map(serializeTrack),

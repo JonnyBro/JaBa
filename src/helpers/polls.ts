@@ -12,9 +12,16 @@ import {
 	GuildMember,
 	MessageFlags,
 	PermissionsBitField,
+	SendableChannels,
 } from "discord.js";
 
 export const POLL_ID = "POLL";
+
+export const MAX_POLL_QUESTION = 300;
+export const MAX_POLL_OPTION = 100;
+export const MAX_POLL_OPTIONS = 10;
+export const MIN_POLL_DURATION = 60 * 1000;
+export const MAX_POLL_DURATION = 30 * 24 * 60 * 60 * 1000;
 
 const BAR_SIZE = 12;
 const BUTTONS_PER_ROW = 5;
@@ -42,7 +49,7 @@ const votesWord = async (poll: Poll, count: number) =>
 	getNoun(count, await Promise.all(["1", "2", "5"].map(form => t(poll, `general/poll:VOTES:${form}`))));
 
 /** How many voters picked each option */
-const tally = (poll: Poll) => {
+export const tally = (poll: Pick<Poll, "options" | "votes">) => {
 	const counts = poll.options.map(() => 0);
 	for (const choices of Object.values(poll.votes)) for (const i of choices) counts[i]++;
 
@@ -130,6 +137,40 @@ export const renderPoll = async (poll: Poll) => {
 	);
 
 	return { flags: MessageFlags.IsComponentsV2 as const, components: [container], allowedMentions: { parse: [] } };
+};
+
+export const cleanOptions = (lines: string[]) => [...new Set(lines.map(line => line.trim()).filter(Boolean))];
+
+export const areOptionsValid = (options: string[]) =>
+	options.length >= 2 &&
+	options.length <= MAX_POLL_OPTIONS &&
+	options.every(option => option.length <= MAX_POLL_OPTION);
+
+type PollInput = Pick<IPollSchema, "question" | "options" | "anonymous" | "multiple" | "hidden"> & { duration: number };
+
+export const createPoll = async (
+	channel: SendableChannels,
+	guildId: string,
+	authorId: string,
+	{ duration, ...input }: PollInput,
+) => {
+	const poll = await PollModel.create({
+		...input,
+		guildId,
+		channelId: channel.id,
+		authorId,
+		endsAt: new Date(Date.now() + duration),
+	});
+
+	try {
+		const message = await channel.send(await renderPoll(poll));
+		await PollModel.updateOne({ _id: poll._id }, { messageId: message.id });
+
+		return { id: poll._id.toString(), url: message.url };
+	} catch (error) {
+		await PollModel.deleteOne({ _id: poll._id });
+		throw error;
+	}
 };
 
 const summary = async (poll: Poll) => {

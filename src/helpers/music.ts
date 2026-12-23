@@ -1,6 +1,7 @@
 import { capitalizeString, convertTime, shortenString, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { notifyMusicChange } from "@/helpers/music-events.js";
+import { clearVoiceStatus, getVoiceStatusState, toggleVoiceStatus } from "@/helpers/voice-status.js";
 import {
 	addTextWithThumbnail,
 	createContainer,
@@ -31,6 +32,7 @@ import {
 	UnresolvedSearchResult,
 	UnresolvedTrack,
 } from "lavalink-client";
+import { setTimeout as sleep } from "node:timers/promises";
 
 export const MUSIC_CONTROL_ID = "MUSIC_CTRL";
 export const MAX_VOLUME = 150;
@@ -103,6 +105,15 @@ const getOrCreatePlayer = ({ guildId, textChannelId, voiceChannelId }: PlayerTar
 	);
 };
 
+const STATUS_CLEAR_TIMEOUT = 2000;
+
+// Outside of the channel clearing takes one more permission, so do it before leaving.
+// The limit is there because a rate limited request can hang for a long time.
+export const destroyPlayer = async (player: Player, reason: string) => {
+	await Promise.race([clearVoiceStatus(player), sleep(STATUS_CLEAR_TIMEOUT)]);
+	await player.destroy(reason, true);
+};
+
 const enqueue = async (player: Player, tracks: (Track | UnresolvedTrack)[], next?: boolean) => {
 	if (next) await player.queue.splice(0, 0, ...tracks);
 	else await player.queue.add(tracks);
@@ -143,7 +154,7 @@ export const addToQueue = async ({ requester, query, source, next, ...target }: 
 			);
 		else logger.debug(`[Lavalink] Nothing found for "${query}" in ${guildId} (loadType: ${res.loadType})`);
 
-		if (!player.queue.current && !player.queue.tracks.length) await player.destroy("nothing found", true);
+		if (!player.queue.current && !player.queue.tracks.length) await destroyPlayer(player, "nothing found");
 
 		return {
 			res: null,
@@ -197,7 +208,8 @@ export const formatTrack = (track: Track, maxTitle = 50) => {
 export const formatDuration = (track: Track) => (track.info.isStream ? "🔴 LIVE" : convertTime(track.info.duration));
 
 // Player controls
-export type PlayerAction = "pause" | "back" | "skip" | "stop" | "voldown" | "volup" | "loop" | "shuffle" | "autoplay";
+export type PlayerAction =
+	"pause" | "back" | "skip" | "stop" | "voldown" | "volup" | "loop" | "shuffle" | "autoplay" | "status";
 
 /** These start another track or destroy the player, which sends or deletes the now playing message on its own */
 export const TRACK_CHANGING_ACTIONS: PlayerAction[] = ["back", "skip", "stop"];
@@ -232,7 +244,7 @@ export const runPlayerAction = async (player: Player, action: PlayerAction): Pro
 			return null;
 
 		case "stop":
-			await player.destroy("stopped by user", true);
+			await destroyPlayer(player, "stopped by user");
 			return null;
 
 		case "voldown":
@@ -255,6 +267,10 @@ export const runPlayerAction = async (player: Player, action: PlayerAction): Pro
 
 		case "autoplay":
 			setAutoplay(player, !isAutoplayEnabled(player));
+			return null;
+
+		case "status":
+			await toggleVoiceStatus(player);
 			return null;
 	}
 };
@@ -412,7 +428,7 @@ export const checkEmptyChannel = async (player: Player) => {
 			if (!current?.voiceChannelId || !isChannelEmpty(guild, current.voiceChannelId)) return;
 
 			await sendToPlayerChannel(current, await translateContext(guild, "music/play:STOP_EMPTY"));
-			await current.destroy("voice channel is empty", true);
+			await destroyPlayer(current, "voice channel is empty");
 		}, EMPTY_CHANNEL_TIMEOUT),
 	);
 };
@@ -451,11 +467,17 @@ export const formatFilters = async (player: Player, t: Translate) => {
 };
 
 export const formatPlayerSettings = async (player: Player, t: Translate) => {
-	const settings = await t("music/queue:SETTINGS_VALUE", {
+	const voiceStatus = await getVoiceStatusState(player);
+	let settings = await t("music/queue:SETTINGS_VALUE", {
 		volume: player.volume,
 		loop: await t(`music/loop:MODE_${player.repeatMode.toUpperCase()}`),
 		autoplay: await t(isAutoplayEnabled(player) ? "common:ENABLED" : "common:DISABLED"),
 	});
+	if (voiceStatus !== null) {
+		const status = await t(voiceStatus ? "common:ENABLED" : "common:DISABLED");
+		settings += ` | ${await t("music/queue:VOICE_STATUS", { status })}`;
+	}
+
 	const filters = await formatFilters(player, t);
 
 	return filters ? `${settings}\n${await t("music/filter:ACTIVE", { filters })}` : settings;
@@ -501,6 +523,10 @@ const buildNowPlaying = async (player: Player, track: Track) => {
 	const button = (action: string, emoji: string, style = ButtonStyle.Secondary) =>
 		new ButtonBuilder().setCustomId(`${MUSIC_CONTROL_ID}:${action}`).setEmoji(emoji).setStyle(style);
 
+	const voiceStatus = await getVoiceStatusState(player);
+	const statusButtons =
+		voiceStatus === null ? [] : [button("status", "📝", voiceStatus ? ButtonStyle.Primary : ButtonStyle.Secondary)];
+
 	const loopEmoji = { off: "🔁", queue: "🔁", track: "🔂" }[player.repeatMode];
 
 	container
@@ -511,6 +537,7 @@ const buildNowPlaying = async (player: Player, track: Track) => {
 				player.paused ? button("pause", "▶️", ButtonStyle.Primary) : button("pause", "⏸️"),
 				button("skip", "⏭️"),
 				button("stop", "⏹️", ButtonStyle.Danger),
+				...statusButtons,
 			),
 			new ActionRowBuilder<ButtonBuilder>().addComponents(
 				button("voldown", "🔉"),
