@@ -79,6 +79,7 @@ export const getGlobalCredits = async (userId: string) => {
 export const LEADERBOARD_SCORES = {
 	credits: { $add: [{ $ifNull: ["$money", 0] }, { $ifNull: ["$bank", 0] }] },
 	level: { $add: [{ $multiply: [{ $ifNull: ["$level", 0] }, 1e9] }, { $ifNull: ["$exp", 0] }] },
+	voice: { $ifNull: ["$voiceMinutes", 0] },
 };
 
 /** Places in the server leaderboards, counted the same way: bots and members who left don't take places */

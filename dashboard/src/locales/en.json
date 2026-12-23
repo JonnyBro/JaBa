@@ -402,7 +402,7 @@
 		"messageTitle": "Level up message",
 		"mode": "Where to congratulate",
 		"modes": {
-			"reply": "Reply in the same channel",
+			"reply": "Reply in the same channel, or in the voice channel's chat",
 			"channel": "In a separate channel",
 			"off": "Don't congratulate"
 		},
@@ -426,16 +426,24 @@
 		"syncStarted": "Started for {n} member | Started for {n} members",
 		"xp": {
 			"title": "Experience",
-			"hint": "Members get it for messages longer than 3 characters.",
+			"hint": "Members get it for messages longer than 3 characters and, if you turn it on, for time in voice channels.",
 			"enabled": "Turned on",
 			"min": "Least per message",
 			"max": "Most per message",
 			"cooldown": "Cooldown, seconds",
 			"channels": "Channels without experience",
-			"channelsHint": "Messages in these channels and their threads don't give experience.",
+			"channelsHint": "Messages in these channels and their threads don't give experience, and neither does time in these voice channels.",
 			"roles": "Role multipliers",
 			"rolesHint": "100% is the usual amount. If a member has several of these roles, the highest one counts, but 0% always turns experience off.",
-			"addRole": "Add a role"
+			"addRole": "Add a role",
+			"voice": {
+				"title": "Voice channels",
+				"hint": "Time counts when there are at least two people in the channel. Bots, members with their sound off and the AFK channel don't count. If someone disconnects for less than 10 minutes, they keep the minutes they already have.",
+				"enabled": "Give experience for time in voice channels",
+				"amount": "Experience",
+				"minutes": "Every, minutes",
+				"muted": "Count members with their microphone off too"
+			}
 		}
 	},
 	"shop": {
@@ -859,6 +867,7 @@
 		"empty": "Nobody here yet",
 		"credits": "Credits",
 		"level": "Level",
+		"voice": "Time in voice channels",
 		"levelShort": "Lv. {n}",
 		"giveRep": "Give reputation",
 		"repGiven": "You raised {name}'s reputation",
@@ -1057,14 +1066,14 @@
 	},
 	"activityStats": {
 		"title": "Activity",
-		"hint": "Messages, new members and those who left. Bots aren't counted.",
+		"hint": "Messages, time in voice channels, new members and those who left. Bots aren't counted. Voice time is the total of all members and only counts when there are at least two people in the channel.",
 		"members": "Members now",
 		"change": "Change in {n} days",
 		"flow": "Joined: {joins}, left: {leaves}",
 		"messages": "Messages",
-		"average": "Messages per day",
+		"average": "Average per day: {n}",
 		"empty": "No data yet",
-		"emptyText": "Messages and members are counted since the last bot update.",
+		"emptyText": "Everything is counted since the last bot update.",
 		"messagesPerDay": "Messages by day",
 		"messagesDay": "{day}. Messages: {n}",
 		"messagesPeak": "Most in a day: {n}",
@@ -1074,7 +1083,11 @@
 		"membersDay": "{day}. Joined: {joins}, left: {leaves}",
 		"membersPeak": "Most in a day: {joins} joined, {leaves} left",
 		"channels": "Most active channels",
-		"deletedChannel": "Deleted channel"
+		"deletedChannel": "Deleted channel",
+		"voice": "Time in voice channels",
+		"voicePerDay": "Time in voice channels by day",
+		"voiceDay": "{day}. In voice channels: {time}",
+		"voicePeak": "Most in a day: {time}"
 	},
 	"economyStats": {
 		"title": "Economy",

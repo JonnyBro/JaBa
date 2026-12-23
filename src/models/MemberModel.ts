@@ -53,6 +53,8 @@ export interface IMemberSchema {
 	bank: number;
 	exp: number;
 	level: number;
+	/** Time in voice channels with other people */
+	voiceMinutes: number;
 	transactions: Transaction[];
 	registeredAt: number;
 	dailyStreak: number;
@@ -100,6 +102,7 @@ const memberSchema = new Schema<IMemberSchema>({
 	bank: { type: Number, default: 0, min: 0 },
 	exp: { type: Number, default: 0, min: 0 },
 	level: { type: Number, default: 0, min: 0 },
+	voiceMinutes: { type: Number, default: 0, min: 0 },
 	transactions: { type: [transactionSchema], default: [] },
 	registeredAt: { type: Number, default: () => Date.now() },
 	dailyStreak: { type: Number, default: 0, min: 0 },

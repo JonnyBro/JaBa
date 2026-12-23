@@ -16,6 +16,10 @@ const NUMBERS = [
 	{ field: "max", min: 1, max: 100 },
 	{ field: "cooldown", min: 0, max: 3600 },
 ] as const;
+const VOICE_NUMBERS = [
+	{ field: "amount", max: 100 },
+	{ field: "minutes", max: 60 },
+] as const;
 
 const props = defineProps<{ channels: GuildChannel[]; roles: GuildRole[] }>();
 const xp = defineModel<XpSettings>({ required: true });
@@ -76,6 +80,37 @@ const removeRole = (id: string) => (xp.value.multipliers = xp.value.multipliers.
 						required
 					/>
 				</div>
+			</div>
+
+			<div class="space-y-3">
+				<div>
+					<h3 class="font-medium">{{ $t("levels.xp.voice.title") }}</h3>
+					<p class="text-sm text-muted-foreground">{{ $t("levels.xp.voice.hint") }}</p>
+				</div>
+				<Label class="flex items-center gap-2 font-normal">
+					<input v-model="xp.voice.enabled" type="checkbox" class="accent-hl" />
+					{{ $t("levels.xp.voice.enabled") }}
+				</Label>
+				<template v-if="xp.voice.enabled">
+					<div class="grid gap-4 sm:grid-cols-3">
+						<div v-for="{ field, max } in VOICE_NUMBERS" :key="field" class="space-y-2">
+							<Label :for="`xp-voice-${field}`">{{ $t(`levels.xp.voice.${field}`) }}</Label>
+							<Input
+								:id="`xp-voice-${field}`"
+								v-model="xp.voice[field]"
+								type="number"
+								step="1"
+								min="1"
+								:max="max"
+								required
+							/>
+						</div>
+					</div>
+					<Label class="flex items-center gap-2 font-normal">
+						<input v-model="xp.voice.muted" type="checkbox" class="accent-hl" />
+						{{ $t("levels.xp.voice.muted") }}
+					</Label>
+				</template>
 			</div>
 
 			<div class="space-y-3">

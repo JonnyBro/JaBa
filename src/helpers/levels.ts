@@ -1,10 +1,10 @@
-import { formatCredits, giveCredits } from "@/helpers/economy.js";
-import { randomNum, translateContext } from "@/helpers/functions.js";
+import { formatCredits, giveCredits, updateMember } from "@/helpers/economy.js";
+import { getXpForNextLevel, randomNum, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { XpSettings } from "@/models/GuildModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import useClient from "@/utils/use-client.js";
-import { Guild, Message } from "discord.js";
+import { Guild, GuildMember, Message } from "discord.js";
 import { Types } from "mongoose";
 
 /** How much experience the message gives, 0 when its channel or author doesn't get any */
@@ -13,33 +13,73 @@ export const rollXp = (message: Message<true>, xp: XpSettings) => {
 	const channelId = channel.isThread() ? channel.parentId : channel.id;
 	if (!xp.enabled || (channelId && xp.ignoredChannels.includes(channelId))) return 0;
 
+	return applyMultipliers(member, randomNum(xp.min, xp.max), xp);
+};
+
+/** 0 when one of the member's roles turns the experience off */
+export const applyMultipliers = (member: GuildMember | null, base: number, xp: XpSettings) => {
 	const percents = xp.multipliers.filter(m => member?.roles.cache.has(m.roleId)).map(m => m.percent);
 	if (percents.includes(0)) return 0;
 
 	const percent = percents.length ? Math.max(...percents) : 100;
-	const amount = (randomNum(xp.min, xp.max) * percent) / 100;
+	const amount = (base * percent) / 100;
 
 	// The fraction becomes a chance of one more point, otherwise +10% to 1-3 experience would round to nothing
 	return Math.floor(amount) + (Math.random() < amount % 1 ? 1 : 0);
 };
 
-/** Hands out the reward of the reached level and congratulates the member where the server wants it */
-export const handleLevelUp = async (message: Message<true>, memberRef: { _id: Types.ObjectId }, level: number) => {
-	const client = useClient();
-	const { levels } = (await client.getGuildData(message.guildId)).plugins;
-	const member = message.member ?? (await message.guild.members.fetch(message.author.id));
+type MemberRef = { _id: Types.ObjectId };
+
+/** Returns the levels the member has just reached */
+export const addXp = async (guildId: string, memberId: string, won: number) => {
+	const memberData = await useClient().getMemberData(guildId, memberId);
+	const ref: MemberRef = { _id: memberData._id };
+	const reached: number[] = [];
+
+	let { level } = memberData;
+	let exp = memberData.exp + won;
+	while (exp >= getXpForNextLevel(level)) {
+		exp -= getXpForNextLevel(level++);
+		reached.push(level);
+	}
+
+	if (!reached.length) {
+		await updateMember(ref, { $inc: { exp: won } });
+		return { ref, reached };
+	}
+
+	const result = await updateMember(
+		{ ...ref, level: memberData.level, exp: memberData.exp },
+		{ $set: { level, exp } },
+	);
+
+	return { ref, reached: result.modifiedCount ? reached : [] };
+};
+
+/**
+ * Hands out the reward of the reached level and congratulates the member where the server wants it.
+ * Without a message the level was reached in a voice channel, and its chat is used instead of a reply
+ */
+export const handleLevelUp = async (
+	member: GuildMember,
+	memberRef: MemberRef,
+	level: number,
+	message?: Message<true>,
+) => {
+	const { guild } = member;
+	const { levels } = (await useClient().getGuildData(guild.id)).plugins;
 	const reward = levels.rewards.find(r => r.level === level);
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(message, key, args);
+	const t = (key: string, args?: Record<string, unknown>) => translateContext(guild, key, args);
 
 	const gained: string[] = [];
 
 	if (reward?.credits) {
 		await giveCredits(memberRef, reward.credits, await t("misc:LEVEL_REWARD_TRANSACTION", { level }));
-		recordCredits(message.guildId, "levels", reward.credits);
-		gained.push(await formatCredits(message, reward.credits));
+		recordCredits(guild.id, "levels", reward.credits);
+		gained.push(await formatCredits(guild, reward.credits));
 	}
 
-	const role = reward?.roleId ? message.guild.roles.cache.get(reward.roleId) : null;
+	const role = reward?.roleId ? guild.roles.cache.get(reward.roleId) : null;
 	if (role?.editable)
 		try {
 			await member.roles.add(role, `Reached level ${level}`);
@@ -53,13 +93,13 @@ export const handleLevelUp = async (message: Message<true>, memberRef: { _id: Ty
 				if (lower.length) await member.roles.remove(lower, `Reached level ${level}`);
 			}
 		} catch (error) {
-			logger.warn(`[Levels] Can't give the level ${level} role in ${message.guildId}:`, error);
+			logger.warn(`[Levels] Can't give the level ${level} role in ${guild.id}:`, error);
 		}
 
 	if (levels.mode === "off") return;
 
 	const lines = [
-		await t(levels.mode === "reply" ? "misc:LEVEL_UP" : "misc:LEVEL_UP_USER", {
+		await t(levels.mode === "reply" && message ? "misc:LEVEL_UP" : "misc:LEVEL_UP_USER", {
 			level,
 			user: member.toString(),
 		}),
@@ -68,12 +108,13 @@ export const handleLevelUp = async (message: Message<true>, memberRef: { _id: Ty
 
 	const content = lines.join("\n");
 
-	if (levels.mode === "reply") {
+	if (levels.mode === "reply" && message) {
 		await message.reply({ content, allowedMentions: { parse: [], repliedUser: false } });
 		return;
 	}
 
-	const channel = levels.channel ? await message.guild.channels.fetch(levels.channel).catch(() => null) : null;
+	const channelId = levels.mode === "reply" ? member.voice.channelId : levels.channel;
+	const channel = channelId ? await guild.channels.fetch(channelId).catch(() => null) : null;
 	if (!channel?.isSendable()) return;
 
 	await channel.send({ content, allowedMentions: { users: [member.id] } });

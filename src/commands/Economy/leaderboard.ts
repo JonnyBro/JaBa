@@ -23,12 +23,14 @@ const MEDALS = ["🥇", "🥈", "🥉"];
 enum LeaderboardType {
 	Credits = "credits",
 	Level = "level",
+	Voice = "voice",
 	Reputation = "rep",
 }
 
 const TYPES = [
 	{ value: LeaderboardType.Credits, emoji: "💰", label: "common:CREDITS" },
 	{ value: LeaderboardType.Level, emoji: "🆙", label: "common:LEVEL" },
+	{ value: LeaderboardType.Voice, emoji: "🎙️", label: "economy/leaderboard:VOICE" },
 	{ value: LeaderboardType.Reputation, emoji: "😎", label: "common:REP" },
 ];
 
@@ -70,6 +72,20 @@ const fetchEntries = async (guild: Guild, type: LeaderboardType) => {
 		);
 	}
 
+	if (type === LeaderboardType.Voice) {
+		const speakers = await MemberModel.find(
+			{ guildID: guild.id, voiceMinutes: { $gt: 0 } },
+			{ id: 1, voiceMinutes: 1 },
+		)
+			.sort({ voiceMinutes: -1 })
+			.lean();
+
+		return topMembers(
+			guild,
+			speakers.map(m => ({ id: m.id, value: m.voiceMinutes })),
+		);
+	}
+
 	const members = await MemberModel.find(
 		{ guildID: guild.id },
 		{ id: 1, money: 1, bank: 1, level: 1, exp: 1 },
@@ -89,10 +105,12 @@ const nouns = (interaction: Interaction, key: string) =>
 	Promise.all(["1", "2", "5"].map(form => translateContext(interaction, `misc:NOUNS:${key}:${form}`)));
 
 const formatEntries = async (interaction: Interaction, type: LeaderboardType, entries: Entry[]) => {
-	const [levelNouns, xpNouns, pointNouns] = await Promise.all([
+	const [levelNouns, xpNouns, pointNouns, hourNouns, minuteNouns] = await Promise.all([
 		nouns(interaction, "LEVEL"),
 		nouns(interaction, "XP"),
 		nouns(interaction, "POINTS"),
+		nouns(interaction, "HOURS"),
+		nouns(interaction, "MINUTES"),
 	]);
 
 	const lines = await Promise.all(
@@ -104,6 +122,14 @@ const formatEntries = async (interaction: Interaction, type: LeaderboardType, en
 			else if (type === LeaderboardType.Level) {
 				const xp = `${entry.exp}/${getXpForNextLevel(entry.value)} ${getNoun(entry.exp!, xpNouns)}`;
 				value = `**${entry.value}** ${getNoun(entry.value, levelNouns)} | ${xp}`;
+			} else if (type === LeaderboardType.Voice) {
+				const hours = Math.floor(entry.value / 60);
+				const minutes = entry.value % 60;
+				const parts = [
+					hours && `**${hours}** ${getNoun(hours, hourNouns)}`,
+					minutes && `**${minutes}** ${getNoun(minutes, minuteNouns)}`,
+				];
+				value = parts.filter(Boolean).join(" ");
 			} else value = `**${entry.value}** ${getNoun(entry.value, pointNouns)}`;
 
 			return `${rank} <@${entry.id}> | ${value}`;

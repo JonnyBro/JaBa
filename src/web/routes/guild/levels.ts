@@ -26,6 +26,7 @@ const MAX_XP_COOLDOWN = 3600;
 const MAX_IGNORED = 50;
 const MAX_MULTIPLIERS = 25;
 const MAX_PERCENT = 1000;
+const MAX_VOICE_MINUTES = 60;
 
 const serialize = (levels: LevelSettings) => ({
 	mode: levels.mode,
@@ -41,6 +42,12 @@ const serialize = (levels: LevelSettings) => ({
 		cooldown: levels.xp.cooldown,
 		ignoredChannels: [...levels.xp.ignoredChannels],
 		multipliers: levels.xp.multipliers.map(m => ({ roleId: m.roleId, percent: m.percent })),
+		voice: {
+			enabled: levels.xp.voice.enabled,
+			amount: levels.xp.voice.amount,
+			minutes: levels.xp.voice.minutes,
+			muted: levels.xp.voice.muted,
+		},
 	},
 });
 
@@ -62,6 +69,11 @@ const parseXp = (guild: Guild, raw: unknown): XpSettings | string => {
 	if (body.min > body.max) return "The lowest experience is above the highest one";
 	if (!isInt(body.cooldown, 0, MAX_XP_COOLDOWN))
 		return `The experience cooldown must be from 0 to ${MAX_XP_COOLDOWN} seconds`;
+
+	const voice = (body.voice ?? {}) as Record<string, unknown>;
+	if (!isInt(voice.amount, 1, MAX_XP)) return `Experience for voice channels must be from 1 to ${MAX_XP}`;
+	if (!isInt(voice.minutes, 1, MAX_VOICE_MINUTES))
+		return `Experience for voice channels can be given every 1-${MAX_VOICE_MINUTES} minutes`;
 
 	// Channels and roles deleted in Discord just drop out
 	const channels = Array.isArray(body.ignoredChannels) ? body.ignoredChannels : [];
@@ -87,6 +99,12 @@ const parseXp = (guild: Guild, raw: unknown): XpSettings | string => {
 		cooldown: body.cooldown,
 		ignoredChannels,
 		multipliers,
+		voice: {
+			enabled: voice.enabled === true,
+			amount: voice.amount,
+			minutes: voice.minutes,
+			muted: voice.muted === true,
+		},
 	};
 };
 

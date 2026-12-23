@@ -1,6 +1,5 @@
-import { updateMember } from "@/helpers/economy.js";
-import { getUsername, getXpForNextLevel, shortenString, translateContext } from "@/helpers/functions.js";
-import { handleLevelUp, rollXp } from "@/helpers/levels.js";
+import { getUsername, shortenString, translateContext } from "@/helpers/functions.js";
+import { addXp, handleLevelUp, rollXp } from "@/helpers/levels.js";
 import logger from "@/helpers/logger.js";
 import { recordActivity } from "@/services/activity-stats/index.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -130,26 +129,11 @@ const updateXp = async (message: Message<true>) => {
 		if (xpCooldown.size > XP_COOLDOWN_PRUNE_SIZE)
 			for (const [id, until] of xpCooldown) if (until <= now) xpCooldown.delete(id);
 
-		const memberData = await client.getMemberData(message.guildId, message.author.id);
+		const { ref, reached } = await addXp(message.guildId, message.author.id, won);
+		if (!reached.length) return;
 
-		let { level } = memberData;
-		let exp = memberData.exp + won;
-		while (exp >= getXpForNextLevel(level)) exp -= getXpForNextLevel(level++);
-
-		if (level === memberData.level) {
-			await updateMember({ _id: memberData._id }, { $inc: { exp: won } });
-			return;
-		}
-
-		const result = await updateMember(
-			{ _id: memberData._id, level: memberData.level, exp: memberData.exp },
-			{ $set: { level, exp } },
-		);
-
-		if (!result.modifiedCount) return;
-
-		for (let reached = memberData.level + 1; reached <= level; reached++)
-			await handleLevelUp(message, memberData, reached);
+		const member = message.member ?? (await message.guild.members.fetch(message.author.id));
+		for (const level of reached) await handleLevelUp(member, ref, level, message);
 	} catch (error) {
 		logger.error(`Failed to update XP for ${message.author.id}: ${error}`);
 		xpCooldown.delete(key);

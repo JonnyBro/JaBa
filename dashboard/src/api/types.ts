@@ -315,7 +315,7 @@ export type RepStanding = {
 	rep: number;
 };
 
-export type GuildLeaderboardType = "credits" | "level";
+export type GuildLeaderboardType = "credits" | "level" | "voice";
 
 /** The signed-in member's own data on one server */
 export type GuildProfile = {
@@ -419,6 +419,7 @@ export type GuildStanding = {
 	level: number;
 	exp: number;
 	nextLevelExp: number;
+	voiceMinutes: number;
 };
 
 export type BotSettings = {
@@ -633,7 +634,9 @@ export type ActivityStats = {
 	messages: number;
 	joins: number;
 	leaves: number;
-	daily: { day: number; messages: number; joins: number; leaves: number }[];
+	/** Of all members together */
+	voiceMinutes: number;
+	daily: { day: number; messages: number; joins: number; leaves: number; voiceMinutes: number }[];
 	/** `name` is null when the channel was deleted */
 	channels: { id: string; name: string | null; count: number }[];
 };
@@ -656,6 +659,7 @@ export type XpSettings = {
 	cooldown: number;
 	ignoredChannels: string[];
 	multipliers: { roleId: string; percent: number }[];
+	voice: { enabled: boolean; amount: number; minutes: number; muted: boolean };
 };
 
 export type LevelSettings = {

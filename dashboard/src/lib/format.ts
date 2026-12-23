@@ -43,6 +43,18 @@ export const formatSigned = (n: number) => (n > 0 ? `+${formatNumber(n)}` : form
 export const formatCompact = (n: number | null | undefined) =>
 	n === null || n === undefined ? "-" : n < 10000 ? numberFormat().format(n) : compactFormat().format(n);
 
+const formatUnit = (n: number, unit: "hour" | "minute") =>
+	cached(unit, l => new Intl.NumberFormat(l, { style: "unit", unit, unitDisplay: "short" })).format(n);
+
+export const formatMinutes = (minutes: number) => {
+	const hours = Math.floor(minutes / 60);
+	const rest = minutes % 60;
+
+	return [hours && formatUnit(hours, "hour"), (rest || !hours) && formatUnit(rest, "minute")]
+		.filter(Boolean)
+		.join(" ");
+};
+
 export const formatFileSize = (bytes: number) => {
 	const megabyte = 1024 * 1024;
 	const [size, unit] = bytes >= megabyte ? [bytes / megabyte, "megabyte"] : [bytes / 1024, "kilobyte"];

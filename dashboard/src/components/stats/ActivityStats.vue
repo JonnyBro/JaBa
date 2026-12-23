@@ -5,7 +5,7 @@ import ErrorState from "@/components/common/ErrorState.vue";
 import StatTile from "@/components/common/StatTile.vue";
 import DailyChart from "@/components/stats/DailyChart.vue";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCompact, formatNumber, formatSigned } from "@/lib/format";
+import { formatCompact, formatMinutes, formatNumber, formatSigned } from "@/lib/format";
 import { keepPreviousData, useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 
@@ -19,6 +19,7 @@ const stats = useQuery({
 const data = computed(() => stats.data.value);
 
 const messages = computed(() => data.value?.daily.map(d => ({ day: d.day, up: d.messages })) ?? []);
+const voice = computed(() => data.value?.daily.map(d => ({ day: d.day, up: d.voiceMinutes })) ?? []);
 const members = computed(() => data.value?.daily.map(d => ({ day: d.day, up: d.joins, down: d.leaves })) ?? []);
 const topCount = computed(() => data.value?.channels[0]?.count || 1);
 </script>
@@ -35,15 +36,20 @@ const topCount = computed(() => data.value?.channels[0]?.count || 1);
 				:value="formatSigned(data.joins - data.leaves)"
 				:hint="$t('activityStats.flow', { joins: formatNumber(data.joins), leaves: formatNumber(data.leaves) })"
 			/>
-			<StatTile :label="$t('activityStats.messages')" :value="formatCompact(data.messages)" />
 			<StatTile
-				:label="$t('activityStats.average')"
-				:value="formatCompact(Math.round(data.messages / data.days))"
+				:label="$t('activityStats.messages')"
+				:value="formatCompact(data.messages)"
+				:hint="$t('activityStats.average', { n: formatCompact(Math.round(data.messages / data.days)) })"
+			/>
+			<StatTile
+				:label="$t('activityStats.voice')"
+				:value="formatMinutes(data.voiceMinutes)"
+				:hint="$t('activityStats.average', { n: formatMinutes(Math.round(data.voiceMinutes / data.days)) })"
 			/>
 		</div>
 
 		<EmptyState
-			v-if="!data.messages && !data.joins && !data.leaves"
+			v-if="!data.messages && !data.joins && !data.leaves && !data.voiceMinutes"
 			:title="$t('activityStats.empty')"
 			:description="$t('activityStats.emptyText')"
 		/>
@@ -55,6 +61,14 @@ const topCount = computed(() => data.value?.channels[0]?.count || 1);
 				:up="$t('activityStats.messages')"
 				:describe="(p, day) => $t('activityStats.messagesDay', { day, n: formatNumber(p.up) })"
 				:peak="n => $t('activityStats.messagesPeak', { n: formatNumber(n) })"
+			/>
+
+			<DailyChart
+				:title="$t('activityStats.voicePerDay')"
+				:points="voice"
+				:up="$t('activityStats.voice')"
+				:describe="(p, day) => $t('activityStats.voiceDay', { day, time: formatMinutes(p.up) })"
+				:peak="n => $t('activityStats.voicePeak', { time: formatMinutes(n) })"
 			/>
 
 			<DailyChart

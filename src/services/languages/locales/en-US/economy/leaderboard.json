@@ -1,8 +1,9 @@
 {
-	"DESCRIPTION": "Show the leaderboard for credits, level, or reputation points",
+	"DESCRIPTION": "Show the leaderboard for credits, level, time in voice channels, or reputation points",
 	"USAGE": "[type]",
 	"EXAMPLES": "leaderboard type:Level",
 	"TITLE": "{{name}} Leaderboard",
 	"SELECT": "What to show",
-	"EMPTY": "Nobody here yet"
+	"EMPTY": "Nobody here yet",
+	"VOICE": "Time in voice channels"
 }

@@ -7,10 +7,14 @@ import { send } from "../../utils.js";
 
 const LIMIT = 50;
 
+type LeaderboardType = keyof typeof LEADERBOARD_SCORES;
+const TYPES = Object.keys(LEADERBOARD_SCORES) as LeaderboardType[];
+
 export default async function leaderboardRoutes(fastify: FastifyInstance) {
 	fastify.get("/leaderboard", async (req, reply) => {
 		const guild = req.guild;
-		const type = (req.query as { type?: string }).type === "level" ? "level" : "credits";
+		const { type: requested } = req.query as { type?: string };
+		const type = TYPES.find(name => name === requested) ?? "credits";
 
 		await ensureMembers(guild);
 
@@ -21,9 +25,11 @@ export default async function leaderboardRoutes(fastify: FastifyInstance) {
 			bank: number;
 			level: number;
 			exp: number;
+			voiceMinutes?: number;
 		}>([
 			{ $match: { guildID: guild.id } },
 			{ $addFields: { score: LEADERBOARD_SCORES[type] } },
+			...(type === "voice" ? [{ $match: { score: { $gt: 0 } } }] : []),
 			{ $sort: { score: -1 } },
 			{ $limit: LIMIT * 2 },
 		]);
@@ -41,6 +47,7 @@ export default async function leaderboardRoutes(fastify: FastifyInstance) {
 				bank: doc.bank ?? 0,
 				level: doc.level ?? 0,
 				exp: doc.exp ?? 0,
+				voiceMinutes: doc.voiceMinutes ?? 0,
 				nextLevelExp: getXpForNextLevel(doc.level ?? 0),
 			}));
 

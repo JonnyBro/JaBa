@@ -9,12 +9,12 @@ import UserAvatar from "@/components/common/UserAvatar.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/composables/useAuth";
-import { formatNumber } from "@/lib/format";
+import { formatMinutes, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/vue-query";
 import { ref } from "vue";
 
-const TYPES: GuildLeaderboardType[] = ["credits", "level"];
+const TYPES: GuildLeaderboardType[] = ["credits", "level", "voice"];
 
 const props = defineProps<{ guild: GuildInfo }>();
 
@@ -58,6 +58,9 @@ const leaderboard = useQuery({
 
 				<span v-if="type === 'credits'" class="font-hud text-lg">{{
 					formatNumber(entry.money + entry.bank)
+				}}</span>
+				<span v-else-if="type === 'voice'" class="font-hud text-lg">{{
+					formatMinutes(entry.voiceMinutes)
 				}}</span>
 				<div v-else class="w-40 space-y-1">
 					<p class="flex justify-between font-hud text-sm">

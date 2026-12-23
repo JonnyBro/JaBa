@@ -1,7 +1,7 @@
 import { STATS_TTL_SECONDS } from "@/helpers/stats-days.js";
 import { model, Schema } from "mongoose";
 
-export const ACTIVITY_KINDS = ["message", "join", "leave"] as const;
+export const ACTIVITY_KINDS = ["message", "join", "leave", "voice"] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
 export interface IActivitySchema {
@@ -11,6 +11,7 @@ export interface IActivitySchema {
 	kind: ActivityKind;
 	/** Only for messages, threads count towards their channel */
 	channelId: string | null;
+	/** Minutes of all members together for "voice" */
 	count: number;
 }
 

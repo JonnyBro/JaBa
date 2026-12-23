@@ -19,6 +19,15 @@ export interface XpMultiplier {
 	percent: number;
 }
 
+export interface VoiceXpSettings {
+	enabled: boolean;
+	/** Experience for every `minutes` in a voice channel */
+	amount: number;
+	minutes: number;
+	/** Count members with their microphone off too */
+	muted: boolean;
+}
+
 export interface XpSettings {
 	enabled: boolean;
 	/** Experience for one message */
@@ -26,9 +35,10 @@ export interface XpSettings {
 	max: number;
 	/** Seconds between messages that count */
 	cooldown: number;
-	/** Threads inside these channels are skipped too */
+	/** Text and voice channels, threads inside them are skipped too */
 	ignoredChannels: string[];
 	multipliers: XpMultiplier[];
+	voice: VoiceXpSettings;
 }
 
 export interface LevelSettings {
@@ -214,6 +224,16 @@ const xpMultiplierSchema = new Schema<XpMultiplier>(
 	{ _id: false },
 );
 
+const voiceXpSchema = new Schema<VoiceXpSettings>(
+	{
+		enabled: { type: Boolean, default: false },
+		amount: { type: Number, default: 5, min: 1 },
+		minutes: { type: Number, default: 5, min: 1 },
+		muted: { type: Boolean, default: false },
+	},
+	{ _id: false },
+);
+
 const xpSchema = new Schema<XpSettings>(
 	{
 		enabled: { type: Boolean, default: true },
@@ -222,6 +242,7 @@ const xpSchema = new Schema<XpSettings>(
 		cooldown: { type: Number, default: 15, min: 0 },
 		ignoredChannels: { type: [String], default: [] },
 		multipliers: { type: [xpMultiplierSchema], default: [] },
+		voice: { type: voiceXpSchema, default: () => ({}) },
 	},
 	{ _id: false },
 );

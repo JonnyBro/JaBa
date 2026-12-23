@@ -6,12 +6,12 @@ const FLUSH_INTERVAL = 60_000;
 
 const pending = new Map<string, IActivitySchema>();
 
-export const recordActivity = (guildId: string, kind: ActivityKind, channelId: string | null = null) => {
+export const recordActivity = (guildId: string, kind: ActivityKind, channelId: string | null = null, amount = 1) => {
 	const day = today();
 	const key = `${guildId}:${day}:${kind}:${channelId}`;
 	const entry = pending.get(key) ?? { guildId, day: new Date(day), kind, channelId, count: 0 };
 
-	entry.count++;
+	entry.count += amount;
 	pending.set(key, entry);
 };
 

@@ -15,8 +15,8 @@ export default async function activityRoutes(fastify: FastifyInstance) {
 
 		const entries = await ActivityModel.find({ guildId: guild.id, day: { $gte: new Date(days[0]) } }).lean();
 
-		const byDay = new Map(days.map(day => [day, { day, message: 0, join: 0, leave: 0 }]));
-		const total: Record<ActivityKind, number> = { message: 0, join: 0, leave: 0 };
+		const byDay = new Map(days.map(day => [day, { day, message: 0, join: 0, leave: 0, voice: 0 }]));
+		const total: Record<ActivityKind, number> = { message: 0, join: 0, leave: 0, voice: 0 };
 		const channels = new Map<string, number>();
 
 		for (const { day, kind, channelId, count } of entries) {
@@ -33,11 +33,13 @@ export default async function activityRoutes(fastify: FastifyInstance) {
 			messages: total.message,
 			joins: total.join,
 			leaves: total.leave,
-			daily: [...byDay.values()].map(({ day, message, join, leave }) => ({
+			voiceMinutes: total.voice,
+			daily: [...byDay.values()].map(({ day, message, join, leave, voice }) => ({
 				day,
 				messages: message,
 				joins: join,
 				leaves: leave,
+				voiceMinutes: voice,
 			})),
 			channels: [...channels]
 				.map(([id, count]) => ({ id, name: guild.channels.cache.get(id)?.name ?? null, count }))

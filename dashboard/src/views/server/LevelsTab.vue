@@ -141,7 +141,11 @@ const sync = useMutation({
 			</div>
 		</section>
 
-		<XpSettings v-model="xp" :channels="guild.channels" :roles="levels.data.value.xpRoles" />
+		<XpSettings
+			v-model="xp"
+			:channels="[...guild.channels, ...guild.voiceChannels]"
+			:roles="levels.data.value.xpRoles"
+		/>
 
 		<section class="hud-panel space-y-4 p-4">
 			<div class="flex flex-wrap items-center justify-between gap-2">
