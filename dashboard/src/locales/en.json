@@ -497,7 +497,13 @@
 		"requiredRole": "Who can join",
 		"anyone": "Anyone",
 		"start": "Start",
-		"created": "Giveaway started"
+		"created": "Giveaway started",
+		"memberIntro": "Giveaways in the channels you can see. You can join here or with the button in Discord.",
+		"join": "Join",
+		"leave": "Leave",
+		"joined": "You're in",
+		"left": "You left the giveaway",
+		"won": "You won"
 	},
 	"tickets": {
 		"intro": "Sends a message with a button that opens a private ticket thread in that channel. The bot needs permission to create private threads there.",
@@ -715,7 +721,10 @@
 		"empty": "Nobody here yet",
 		"credits": "Credits",
 		"level": "Level",
-		"levelShort": "Lv. {n}"
+		"levelShort": "Lv. {n}",
+		"giveRep": "Give reputation",
+		"repGiven": "You raised {name}'s reputation",
+		"repCooldown": "You can give reputation again {time}"
 	},
 	"commands": {
 		"title": "Commands",
@@ -786,7 +795,6 @@
 	},
 	"economy": {
 		"cash": "Wallet",
-		"cashHint": "Only credits from your wallet can be spent, not the bank",
 		"level": "Level",
 		"jobs": "Jobs",
 		"jobsHint": "Training is paid once. Learned jobs take 10% of every shift for expenses",
@@ -840,7 +848,50 @@
 		"rename": "Rename",
 		"name": "Name",
 		"nameHint": "Letters, numbers and spaces. Leave it empty to remove the name",
-		"renamed": "Name saved"
+		"renamed": "Name saved",
+		"bank": "Bank",
+		"bankHint": "Credits in the bank can't be stolen, but you can only spend the ones in your wallet",
+		"bankActions": {
+			"deposit": "Deposit",
+			"withdraw": "Withdraw",
+			"transfer": "Transfer"
+		},
+		"bankDone": {
+			"deposit": "Deposited: {n}",
+			"withdraw": "Withdrawn: {n}",
+			"transfer": "Sent {n} credits to {name}"
+		},
+		"recipient": "Recipient",
+		"changeRecipient": "Pick someone else",
+		"findMember": "Name or ID",
+		"noMembers": "Nobody found",
+		"amount": "Amount",
+		"all": "All",
+		"available": "Available: {n}",
+		"shop": "Shop",
+		"shopHint": "Roles, items and boosts of this server",
+		"shopEmpty": "The shop is empty",
+		"hasRole": "You already have this role",
+		"soldOut": "Sold out",
+		"limitReached": "You already have the maximum of these",
+		"stock": "Left: {n}",
+		"held": "You have: {n}",
+		"itemConfirm": "It costs {n} credits from your wallet.",
+		"itemBought": "You bought {item}",
+		"inventory": "Inventory",
+		"inventoryEmpty": "Your inventory is empty",
+		"inventoryEmptyHint": "Items you buy in the shop show up here",
+		"effectUntil": "ends {time}",
+		"useItem": "Use",
+		"itemUsed": "{item} is now active",
+		"sell": "Sell",
+		"sellFor": "Sell for {n}",
+		"sellConfirm": "You'll get {n} credits for it.",
+		"sold": "{item} sold for {n}",
+		"gift": "Gift",
+		"giftTitle": "Gift {item}",
+		"giftHint": "Pick who gets it. You can't take a gift back",
+		"gifted": "You gave {item} to {name}"
 	},
 	"owner": {
 		"title": "Owner",

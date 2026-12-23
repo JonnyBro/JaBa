@@ -293,48 +293,64 @@ const ephemeral = async (interaction: ButtonInteraction, content: string) => {
 	else await interaction.reply({ ...payload, flags: MessageFlags.Ephemeral });
 };
 
+/** Why this member can't join, null when nothing is in the way */
+export const giveawayBarrier = async (giveaway: Giveaway, member: GuildMember) => {
+	if (giveaway.requiredRoleId && !member.roles.cache.has(giveaway.requiredRoleId)) return "NEED_ROLE" as const;
+	if (giveaway.requiredLevel <= 0) return null;
+
+	const memberData = await useClient().getMemberData(giveaway.guildId, member.id);
+	return memberData.level < giveaway.requiredLevel ? ("NEED_LEVEL" as const) : null;
+};
+
+/** False when the giveaway is already over */
+export const joinGiveaway = async (giveaway: Giveaway, userId: string) => {
+	const result = await GiveawayModel.updateOne(
+		{ _id: giveaway._id, ended: false },
+		{ $addToSet: { participants: userId } },
+	);
+
+	return result.matchedCount === 1;
+};
+
+export const leaveGiveaway = async (giveaway: Giveaway, userId: string) => {
+	const result = await GiveawayModel.updateOne(
+		{ _id: giveaway._id, ended: false },
+		{ $pull: { participants: userId } },
+	);
+
+	return result.matchedCount === 1;
+};
+
+/** Shows the new number of participants in the message */
+export const updateParticipants = async (giveaway: Giveaway, guild: Guild, interaction?: ButtonInteraction) =>
+	refreshMessage((await GiveawayModel.findById(giveaway._id).lean()) ?? giveaway, guild, interaction);
+
 const join = async (interaction: ButtonInteraction, giveaway: Giveaway) => {
 	const g = giveaway.guildId;
 	const member = interaction.member as GuildMember;
 
 	if (giveaway.participants.includes(member.id)) {
-		await GiveawayModel.updateOne({ _id: giveaway._id, ended: false }, { $pull: { participants: member.id } });
+		await leaveGiveaway(giveaway, member.id);
 		await interaction.deferUpdate();
-		await refreshMessage(
-			(await GiveawayModel.findById(giveaway._id).lean()) ?? giveaway,
-			interaction.guild!,
-			interaction,
-		);
+		await updateParticipants(giveaway, interaction.guild!, interaction);
 		return ephemeral(interaction, await t(g, "general/giveaway:LEFT"));
 	}
 
-	if (giveaway.requiredRoleId && !member.roles.cache.has(giveaway.requiredRoleId))
+	const barrier = await giveawayBarrier(giveaway, member);
+	if (barrier)
 		return ephemeral(
 			interaction,
-			await t(g, "general/giveaway:NEED_ROLE_ERROR", { role: `<@&${giveaway.requiredRoleId}>` }),
+			await t(g, `general/giveaway:${barrier}_ERROR`, {
+				role: `<@&${giveaway.requiredRoleId}>`,
+				level: giveaway.requiredLevel,
+			}),
 		);
 
-	if (giveaway.requiredLevel > 0) {
-		const memberData = await useClient().getMemberData(g, member.id);
-		if (memberData.level < giveaway.requiredLevel)
-			return ephemeral(
-				interaction,
-				await t(g, "general/giveaway:NEED_LEVEL_ERROR", { level: giveaway.requiredLevel }),
-			);
-	}
-
-	const result = await GiveawayModel.updateOne(
-		{ _id: giveaway._id, ended: false },
-		{ $addToSet: { participants: member.id } },
-	);
-	if (!result.matchedCount) return ephemeral(interaction, await t(g, "general/giveaway:ALREADY_ENDED"));
+	if (!(await joinGiveaway(giveaway, member.id)))
+		return ephemeral(interaction, await t(g, "general/giveaway:ALREADY_ENDED"));
 
 	await interaction.deferUpdate();
-	await refreshMessage(
-		(await GiveawayModel.findById(giveaway._id).lean()) ?? giveaway,
-		interaction.guild!,
-		interaction,
-	);
+	await updateParticipants(giveaway, interaction.guild!, interaction);
 	await ephemeral(interaction, await t(g, "general/giveaway:JOINED"));
 };
 

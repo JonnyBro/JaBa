@@ -1,4 +1,5 @@
-import { formatCredits, getGlobalCredits, transaction, updateMember } from "@/helpers/economy.js";
+import { moveCredits, transferCredits } from "@/helpers/bank.js";
+import { formatCredits, getGlobalCredits } from "@/helpers/economy.js";
 import { editReplyError, getLocalizedDesc, getUsername, replyError, translateContext } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -195,16 +196,7 @@ const move = async (interaction: ButtonInteraction, action: "deposit" | "withdra
 	);
 	if (!(credits > 0)) return fail(submitted, "misc:MORE_THAN_ZERO");
 
-	const result = await updateMember(
-		deposit ? { _id: memberData._id, money: { $gte: credits } } : { _id: memberData._id, bank: { $gte: credits } },
-		{
-			$inc: deposit ? { money: -credits, bank: credits } : { money: credits, bank: -credits },
-			$push: {
-				transactions: transaction(await t(interaction, "economy/bank:BANK"), credits, deposit ? "send" : "got"),
-			},
-		},
-	);
-	if (!result.modifiedCount)
+	if (!(await moveCredits(interaction.guild!, interaction.user.id, action, credits)))
 		return fail(submitted, deposit ? "economy/bank:NOT_ENOUGH_CREDITS" : "economy/bank:NOT_ENOUGH_BANK");
 
 	const status = await t(interaction, deposit ? "economy/bank:SUCCESS_DEP" : "economy/bank:SUCCESS_WD", {
@@ -229,36 +221,8 @@ const transfer = async (interaction: ButtonInteraction) => {
 	const credits = parseCredits(submitted.fields.getTextInputValue("amount"), memberData.bank);
 	if (!(credits > 0)) return fail(submitted, "misc:MORE_THAN_ZERO");
 
-	const recieverData = await client.getMemberData(interaction.guildId!, target.id);
-
-	const result = await updateMember(
-		{ _id: memberData._id, bank: { $gte: credits } },
-		{
-			$inc: { bank: -credits },
-			$push: {
-				transactions: transaction(
-					await t(interaction, "economy/bank:TRANSFER_TO", { user: getUsername(target) }),
-					credits,
-					"send",
-				),
-			},
-		},
-	);
-	if (!result.modifiedCount) return fail(submitted, "economy/bank:NOT_ENOUGH_BANK");
-
-	await updateMember(
-		{ _id: recieverData._id },
-		{
-			$inc: { bank: credits },
-			$push: {
-				transactions: transaction(
-					await t(interaction, "economy/bank:TRANSFER_FROM", { user: getUsername(interaction.user) }),
-					credits,
-					"got",
-				),
-			},
-		},
-	);
+	if (!(await transferCredits(interaction.guild!, interaction.user, target, credits)))
+		return fail(submitted, "economy/bank:NOT_ENOUGH_BANK");
 
 	const status = await t(interaction, "economy/bank:SUCCESS_TRANSFER", {
 		reciever: target.toString(),

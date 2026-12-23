@@ -5,11 +5,13 @@ import {
 	getLocaleNamespace,
 	isContextCommand,
 } from "@/helpers/commands.js";
+import { giveRep } from "@/helpers/economy.js";
 import UserModel from "@/models/UserModel.js";
 import useClient from "@/utils/use-client.js";
 import { ApplicationCommandType, InteractionContextType } from "discord.js";
 import { FastifyInstance } from "fastify";
-import { fail, send } from "../utils.js";
+import { checkRestrictions } from "../member.js";
+import { fail, requireUser, send } from "../utils.js";
 
 const LEADERBOARD_LIMIT = 50;
 const LEADERBOARD_CACHE_MS = 60_000;
@@ -92,5 +94,24 @@ export default async function publicRoutes(fastify: FastifyInstance) {
 		repCache = { at: Date.now(), items };
 
 		return send(reply, items);
+	});
+
+	fastify.post("/api/users/:userId/rep", { preHandler: [requireUser, checkRestrictions] }, async (req, reply) => {
+		const giverId = req.session.user!.id;
+		const { userId } = req.params as { userId: string };
+
+		const valid = /^\d{17,20}$/.test(userId);
+		const user =
+			valid &&
+			(await useClient()
+				.users.fetch(userId)
+				.catch(() => null));
+		if (!user) return fail(reply, 404, "User not found");
+		if (user.bot || user.id === giverId) return fail(reply, 400, "You can't give reputation to this user");
+
+		const result = await giveRep(giverId, user.id);
+		if (result.given) repCache = null;
+
+		return send(reply, result);
 	});
 }

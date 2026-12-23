@@ -4,6 +4,7 @@ import type { GuildInfo, GuildLeaderboardType } from "@/api/types";
 import EmptyState from "@/components/common/EmptyState.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
 import PositionBadge from "@/components/common/PositionBadge.vue";
+import RepButton from "@/components/common/RepButton.vue";
 import UserAvatar from "@/components/common/UserAvatar.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,6 +68,7 @@ const leaderboard = useQuery({
 						<span :style="{ width: `${Math.min(100, (entry.exp / entry.nextLevelExp) * 100)}%` }" />
 					</div>
 				</div>
+				<RepButton :user-id="entry.id" :name="entry.displayName" />
 			</li>
 		</ol>
 	</div>

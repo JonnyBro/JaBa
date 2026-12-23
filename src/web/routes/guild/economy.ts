@@ -1,93 +1,61 @@
+import { moveCredits, transferCredits } from "@/helpers/bank.js";
+import { formatCredits } from "@/helpers/economy.js";
 import { translateContext } from "@/helpers/functions.js";
-import { currentJob, isJob, JOB_IDS, JOBS, knowsJob, learnJob, switchJob } from "@/helpers/jobs.js";
+import { isJob, knowsJob, learnJob, switchJob } from "@/helpers/jobs.js";
+import { ensureMembers } from "@/helpers/members-cache.js";
 import {
 	buyPet,
 	cleanPetName,
-	currentPet,
 	feedPet,
 	feedPrice,
 	findPet,
 	isFull,
 	isPet,
-	PET_IDS,
-	petBonuses,
-	PETS,
 	renamePet,
-	satiety,
 	switchPet,
 } from "@/helpers/pets.js";
-import { getBotSettings, isBlacklisted } from "@/services/bot-settings/index.js";
+import { buyItem, getShopItem, giftItem, sellItem, useItem } from "@/helpers/shop.js";
 import useClient from "@/utils/use-client.js";
-import { FastifyInstance, FastifyRequest } from "fastify";
-import { fail, isOwner, send } from "../../utils.js";
+import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { getEconomy } from "../../economy.js";
+import { checkRestrictions, getActor, requireMember } from "../../member.js";
+import { fail, send } from "../../utils.js";
+
+const MAX_RECIPIENTS = 8;
 
 const getMember = (req: FastifyRequest) => useClient().getMemberData(req.guild.id, req.session.user!.id);
 
-const serialize = async (req: FastifyRequest) => {
-	const memberData = await getMember(req);
-	const job = currentJob(memberData);
-	const activePet = currentPet(memberData)?.kind;
+const failWith = async (req: FastifyRequest, reply: FastifyReply, key: string, args?: Record<string, unknown>) =>
+	fail(reply, 400, await translateContext(req.guild, key, args));
 
-	return {
-		money: memberData.money,
-		level: memberData.level,
-		jobs: JOB_IDS.map(id => {
-			const { emoji, price, level, pay } = JOBS[id];
+const getRecipient = async (req: FastifyRequest, reply: FastifyReply) => {
+	const userId = (req.body as { userId?: unknown } | undefined)?.userId;
+	const member =
+		typeof userId === "string" && userId ? await req.guild.members.fetch(userId).catch(() => null) : null;
 
-			return { id, emoji, price, level, pay, known: knowsJob(memberData, id), active: id === job };
-		}),
-		pets: PET_IDS.map(id => {
-			const { emoji, price, level, food } = PETS[id];
-			const pet = findPet(memberData, id);
-			const owned = pet && {
-				name: pet.name,
-				satiety: satiety(pet),
-				fedUntil: pet.fedUntil,
-				full: isFull(pet),
-				feedPrice: feedPrice(pet),
-			};
+	let error: string | null = null;
+	if (!member) error = "misc:USER_NOT_FOUND";
+	else if (member.user.bot) error = "misc:BOT_USER";
+	else if (member.id === req.session.user!.id) error = "misc:CANT_YOURSELF";
 
-			return {
-				id,
-				emoji,
-				price,
-				level,
-				food,
-				bonuses: petBonuses(id).map(([type, percent]) => ({ type, percent })),
-				active: id === activePet,
-				owned: owned ?? null,
-			};
-		}),
-	};
+	if (error) await failWith(req, reply, error);
+
+	return error ? null : member;
+};
+
+const parseCredits = (req: FastifyRequest) => {
+	const amount = (req.body as { amount?: unknown } | undefined)?.amount;
+
+	return Number.isSafeInteger(amount) && (amount as number) > 0 ? (amount as number) : null;
 };
 
 export default async function economyRoutes(fastify: FastifyInstance) {
+	fastify.addHook("preHandler", requireMember);
 	fastify.addHook("preHandler", async (req, reply) => {
-		const userId = req.session.user!.id;
-		const member = await req.guild.members.fetch(userId).catch(() => null);
-		if (!member) return fail(reply, 404, "You're not on this server");
-		if (req.method === "GET") return;
-
-		// The same limits commands have
-		if (isBlacklisted("user", userId) || isBlacklisted("guild", req.guild.id))
-			return fail(reply, 403, await translateContext(req.guild, "misc:BLACKLISTED"));
-
-		const { maintenance } = getBotSettings();
-		if (maintenance.enabled && !isOwner(userId))
-			return fail(
-				reply,
-				503,
-				await translateContext(
-					req.guild,
-					maintenance.message ? "misc:MAINTENANCE_MESSAGE" : "misc:MAINTENANCE",
-					{
-						message: maintenance.message,
-					},
-				),
-			);
+		if (req.method !== "GET") return checkRestrictions(req, reply);
 	});
 
-	fastify.get("/economy", async (req, reply) => send(reply, await serialize(req)));
+	fastify.get("/economy", async (req, reply) => send(reply, await getEconomy(req)));
 
 	fastify.post("/economy/jobs/:jobId/learn", async (req, reply) => {
 		const { jobId } = req.params as { jobId: string };
@@ -100,7 +68,7 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 		const label = await translateContext(req.guild, "economy/jobs:TRANSACTION", { job });
 		if (!(await learnJob(memberData, jobId, label))) return fail(reply, 400, "Not enough credits or level");
 
-		return send(reply, await serialize(req));
+		return send(reply, await getEconomy(req));
 	});
 
 	fastify.post("/economy/jobs/:jobId/select", async (req, reply) => {
@@ -109,7 +77,7 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 
 		if (!(await switchJob(await getMember(req), jobId))) return fail(reply, 400, "You haven't learned this job");
 
-		return send(reply, await serialize(req));
+		return send(reply, await getEconomy(req));
 	});
 
 	fastify.post("/economy/pets/:petId/buy", async (req, reply) => {
@@ -123,7 +91,7 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 		const label = await translateContext(req.guild, "economy/pets:TRANSACTION_BUY", { pet });
 		if (!(await buyPet(memberData, petId, label))) return fail(reply, 400, "Not enough credits or level");
 
-		return send(reply, await serialize(req));
+		return send(reply, await getEconomy(req));
 	});
 
 	fastify.post("/economy/pets/:petId/select", async (req, reply) => {
@@ -133,7 +101,7 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 
 		await switchPet(memberData, petId);
 
-		return send(reply, await serialize(req));
+		return send(reply, await getEconomy(req));
 	});
 
 	fastify.post("/economy/pets/:petId/feed", async (req, reply) => {
@@ -147,7 +115,7 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 		const label = await translateContext(req.guild, "economy/pets:TRANSACTION_FEED", { pet: name });
 		if (!(await feedPet(memberData, pet, feedPrice(pet), label))) return fail(reply, 400, "Not enough credits");
 
-		return send(reply, await serialize(req));
+		return send(reply, await getEconomy(req));
 	});
 
 	fastify.put("/economy/pets/:petId/name", async (req, reply) => {
@@ -160,6 +128,117 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 
 		await renamePet(memberData, petId, cleanPetName(name));
 
-		return send(reply, await serialize(req));
+		return send(reply, await getEconomy(req));
+	});
+
+	for (const action of ["deposit", "withdraw"] as const)
+		fastify.post(`/economy/bank/${action}`, async (req, reply) => {
+			const credits = parseCredits(req);
+			if (!credits) return failWith(req, reply, "misc:MORE_THAN_ZERO");
+
+			if (!(await moveCredits(req.guild, req.session.user!.id, action, credits)))
+				return failWith(
+					req,
+					reply,
+					action === "deposit" ? "economy/bank:NOT_ENOUGH_CREDITS" : "economy/bank:NOT_ENOUGH_BANK",
+				);
+
+			return send(reply, await getEconomy(req));
+		});
+
+	fastify.post("/economy/bank/transfer", async (req, reply) => {
+		const credits = parseCredits(req);
+		if (!credits) return failWith(req, reply, "misc:MORE_THAN_ZERO");
+
+		const recipient = await getRecipient(req, reply);
+		if (!recipient) return;
+
+		const actor = (await getActor(req))!;
+		if (!(await transferCredits(req.guild, actor.user, recipient.user, credits)))
+			return failWith(req, reply, "economy/bank:NOT_ENOUGH_BANK");
+
+		return send(reply, await getEconomy(req));
+	});
+
+	fastify.post("/economy/shop/:itemId/buy", async (req, reply) => {
+		const { itemId } = req.params as { itemId: string };
+		const item = await getShopItem(req.guild.id, itemId);
+		if (!item) return failWith(req, reply, "economy/shop:ERRORS:NOT_FOUND");
+
+		const label = await translateContext(req.guild, "economy/shop:TRANSACTION", { item: item.name });
+		const result = await buyItem((await getActor(req))!, itemId, label);
+		if (!result.ok)
+			return failWith(req, reply, `economy/shop:ERRORS:${result.error}`, {
+				level: item.requiredLevel,
+				credits: (await formatCredits(req.guild, item.price)).replaceAll("*", ""),
+			});
+
+		return send(reply, await getEconomy(req));
+	});
+
+	fastify.post("/economy/inventory/:itemId/use", async (req, reply) => {
+		const { itemId } = req.params as { itemId: string };
+		const result = await useItem((await getActor(req))!, itemId);
+		if (result === "BUSY") return failWith(req, reply, "economy/shop:ERRORS:BUSY");
+		if (typeof result === "string") return failWith(req, reply, `economy/inventory:${result}`);
+
+		return send(reply, await getEconomy(req));
+	});
+
+	fastify.post("/economy/inventory/:itemId/sell", async (req, reply) => {
+		const { itemId } = req.params as { itemId: string };
+		const item = await getShopItem(req.guild.id, itemId);
+		const label = await translateContext(req.guild, "economy/inventory:TRANSACTION_SELL", {
+			item: item?.name ?? "?",
+		});
+
+		const result = await sellItem((await getActor(req))!, itemId, label);
+		if (result === "BUSY") return failWith(req, reply, "economy/shop:ERRORS:BUSY");
+		if (typeof result === "string") return failWith(req, reply, `economy/inventory:${result}`);
+
+		return send(reply, await getEconomy(req));
+	});
+
+	fastify.post("/economy/inventory/:itemId/gift", async (req, reply) => {
+		const { itemId } = req.params as { itemId: string };
+		const recipient = await getRecipient(req, reply);
+		if (!recipient) return;
+
+		const result = await giftItem((await getActor(req))!, recipient, itemId);
+		if (result === "BUSY") return failWith(req, reply, "economy/shop:ERRORS:BUSY");
+		if (result === "LIMIT")
+			return failWith(req, reply, "economy/inventory:RECEIVER_LIMIT", { user: recipient.displayName });
+		if (typeof result === "string") return failWith(req, reply, "economy/inventory:NOT_HELD");
+
+		return send(reply, await getEconomy(req));
+	});
+
+	/** People to send credits and gifts to */
+	fastify.get("/economy/recipients", async (req, reply) => {
+		const q = String((req.query as { q?: unknown }).q ?? "")
+			.trim()
+			.toLowerCase();
+
+		await ensureMembers(req.guild);
+
+		const found = req.guild.members.cache
+			.filter(
+				m =>
+					!m.user.bot &&
+					m.id !== req.session.user!.id &&
+					(!q ||
+						m.id === q ||
+						m.user.username.toLowerCase().includes(q) ||
+						m.displayName.toLowerCase().includes(q)),
+			)
+			.map(m => ({
+				id: m.id,
+				username: m.user.username,
+				displayName: m.displayName,
+				avatar: m.displayAvatarURL({ size: 64 }),
+			}))
+			.sort((a, b) => a.displayName.localeCompare(b.displayName));
+
+		return send(reply, found.slice(0, MAX_RECIPIENTS));
 	});
 }

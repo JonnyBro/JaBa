@@ -106,7 +106,7 @@ const isReady = (until: number) => until <= Date.now();
 
 		<section class="grid gap-4 lg:grid-cols-2">
 			<RouterLink
-				:to="{ name: 'server-economy', params: { id: guild.id } }"
+				:to="{ name: 'server-economy', params: { id: guild.id }, query: { section: 'jobs' } }"
 				class="hud-panel space-y-2 p-4 transition-colors hover:border-hl"
 			>
 				<h3 class="hud-title text-lg">{{ $t("myProfile.job") }}</h3>
@@ -122,7 +122,7 @@ const isReady = (until: number) => until <= Date.now();
 			</RouterLink>
 
 			<RouterLink
-				:to="{ name: 'server-economy', params: { id: guild.id } }"
+				:to="{ name: 'server-economy', params: { id: guild.id }, query: { section: 'pets' } }"
 				class="hud-panel space-y-2 p-4 transition-colors hover:border-hl"
 			>
 				<h3 class="hud-title text-lg">{{ $t("myProfile.pet") }}</h3>

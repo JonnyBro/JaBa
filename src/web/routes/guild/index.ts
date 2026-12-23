@@ -5,7 +5,7 @@ import { fail, isOwner } from "../../utils.js";
 import auditRoutes from "./audit.js";
 import economyRoutes from "./economy.js";
 import gameServersRoutes from "./gameservers.js";
-import giveawaysRoutes from "./giveaways.js";
+import giveawaysRoutes, { manageGiveawaysRoutes } from "./giveaways.js";
 import greetingsRoutes from "./greetings.js";
 import honeypotRoutes from "./honeypot.js";
 import infoRoutes from "./info.js";
@@ -43,6 +43,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 	await fastify.register(leaderboardRoutes);
 	await fastify.register(meRoutes);
 	await fastify.register(economyRoutes);
+	await fastify.register(giveawaysRoutes);
 
 	await fastify.register(async manage => {
 		manage.addHook("preHandler", async (req, reply) => {
@@ -51,7 +52,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 
 		await manage.register(settingsRoutes);
 		await manage.register(membersRoutes);
-		await manage.register(giveawaysRoutes);
+		await manage.register(manageGiveawaysRoutes);
 		await manage.register(greetingsRoutes);
 		await manage.register(levelsRoutes);
 		await manage.register(shopRoutes);

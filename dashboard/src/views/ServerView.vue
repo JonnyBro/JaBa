@@ -56,7 +56,6 @@ const MANAGE_GROUPS: TabGroup[] = [
 			{ name: "server-greetings", label: "server.tabs.greetings", icon: Hand },
 			{ name: "server-levels", label: "server.tabs.levels", icon: TrendingUp },
 			{ name: "server-shop", label: "server.tabs.shop", icon: ShoppingBag },
-			{ name: "server-giveaways", label: "server.tabs.giveaways", icon: Gift },
 			{ name: "server-messages", label: "server.tabs.messages", icon: MessageSquare },
 			{ name: "server-gameservers", label: "server.tabs.gameservers", icon: Gamepad2 },
 		],
@@ -68,6 +67,7 @@ const MEMBER_GROUP: TabGroup = {
 	tabs: [
 		{ name: "server-profile", label: "server.tabs.profile", icon: UserRound },
 		{ name: "server-economy", label: "server.tabs.economy", icon: Coins },
+		{ name: "server-giveaways", label: "server.tabs.giveaways", icon: Gift },
 		MUSIC_TAB,
 		{ name: "server-leaderboard", label: "server.tabs.leaderboard", icon: Trophy },
 	],

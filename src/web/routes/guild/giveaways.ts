@@ -1,19 +1,26 @@
 import {
 	createGiveaway,
 	endGiveaway,
+	giveawayBarrier,
 	GiveawayError,
+	joinGiveaway,
+	leaveGiveaway,
 	MAX_PRIZE,
 	MAX_WINNERS,
 	rerollGiveaway,
+	updateParticipants,
 	validateGiveaway,
 } from "@/helpers/giveaways.js";
+import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { getShopItems, itemLabel } from "@/helpers/shop.js";
 import GiveawayModel, { IGiveawaySchema } from "@/models/GiveawayModel.js";
+import { Guild, GuildMember, PermissionFlagsBits } from "discord.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { Types } from "mongoose";
 import { logAction } from "../../audit.js";
 import { getSendableChannel } from "../../channels.js";
+import { checkRestrictions, getActor, requireMember } from "../../member.js";
 import { fail, send } from "../../utils.js";
 
 const LIST_LIMIT = 50;
@@ -28,24 +35,29 @@ const ERRORS: Record<GiveawayError, string> = {
 	NO_ROLE: "That role doesn't exist",
 };
 
-const serialize = (giveaway: IGiveawaySchema, guildId: string) => ({
+const serialize = (giveaway: IGiveawaySchema, guild: Guild) => ({
 	id: giveaway._id.toString(),
 	prize: giveaway.prize,
-	channelId: giveaway.channelId,
+	channel: guild.channels.cache.get(giveaway.channelId)?.name ?? null,
 	url: giveaway.messageId
-		? `https://discord.com/channels/${guildId}/${giveaway.channelId}/${giveaway.messageId}`
+		? `https://discord.com/channels/${guild.id}/${giveaway.channelId}/${giveaway.messageId}`
 		: null,
-	hostId: giveaway.hostId,
 	winners: giveaway.winners,
 	credits: giveaway.credits,
 	itemId: giveaway.itemId?.toString() ?? null,
 	requiredLevel: giveaway.requiredLevel,
-	requiredRoleId: giveaway.requiredRoleId,
+	requiredRole: giveaway.requiredRoleId
+		? (guild.roles.cache.get(giveaway.requiredRoleId)?.name ?? giveaway.requiredRoleId)
+		: null,
 	participants: giveaway.participants.length,
-	winnerIds: giveaway.winnerIds,
+	winnersPicked: giveaway.winnerIds.length,
 	endsAt: giveaway.endsAt.getTime(),
 	ended: giveaway.ended,
 });
+
+const canSee = (giveaway: IGiveawaySchema, member: GuildMember | null) =>
+	!!member &&
+	!!member.guild.channels.cache.get(giveaway.channelId)?.permissionsFor(member).has(PermissionFlagsBits.ViewChannel);
 
 const getGiveaway = async (req: FastifyRequest, reply: FastifyReply) => {
 	const { giveawayId } = req.params as { giveawayId: string };
@@ -59,10 +71,12 @@ const getGiveaway = async (req: FastifyRequest, reply: FastifyReply) => {
 
 export default async function giveawaysRoutes(fastify: FastifyInstance) {
 	fastify.get("/giveaways", async (req, reply) => {
+		const member = await getActor(req);
 		const [giveaways, items] = await Promise.all([
 			GiveawayModel.find({ guildId: req.guild.id }).sort({ createdAt: -1 }).limit(LIST_LIMIT).lean(),
 			getShopItems(req.guild.id),
 		]);
+		const visible = giveaways.filter(giveaway => req.canManage || canSee(giveaway, member));
 
 		const roles = req.guild.roles.cache
 			.filter(role => role.id !== req.guild.id && !role.managed)
@@ -70,12 +84,55 @@ export default async function giveawaysRoutes(fastify: FastifyInstance) {
 			.map(role => ({ id: role.id, name: role.name, color: role.hexColor }));
 
 		return send(reply, {
-			giveaways: giveaways.map(g => serialize(g, req.guild.id)),
-			items: items.map(item => ({ id: item._id.toString(), name: itemLabel(item) })),
-			roles,
+			giveaways: await Promise.all(
+				visible.map(async giveaway => ({
+					...serialize(giveaway, req.guild),
+					joined: !!member && giveaway.participants.includes(member.id),
+					won: !!member && giveaway.winnerIds.includes(member.id),
+					canJoin: !!member && !giveaway.ended && !(await giveawayBarrier(giveaway, member)),
+				})),
+			),
+			// Items hidden from the shop shouldn't show up for everyone
+			items: items
+				.filter(item => req.canManage || visible.some(giveaway => giveaway.itemId?.equals(item._id)))
+				.map(item => ({ id: item._id.toString(), name: itemLabel(item) })),
+			roles: req.canManage ? roles : [],
 		});
 	});
 
+	for (const action of ["join", "leave"] as const)
+		fastify.post(
+			`/giveaways/:giveawayId/${action}`,
+			{ preHandler: [requireMember, checkRestrictions] },
+			async (req, reply) => {
+				const giveaway = await getGiveaway(req, reply);
+				if (!giveaway) return;
+
+				const member = (await getActor(req))!;
+				if (!canSee(giveaway, member)) return fail(reply, 404, "Giveaway not found");
+
+				const barrier = action === "join" && (await giveawayBarrier(giveaway, member));
+				if (barrier)
+					return fail(
+						reply,
+						403,
+						await translateContext(req.guild, `general/giveaway:${barrier}_ERROR`, {
+							role: req.guild.roles.cache.get(giveaway.requiredRoleId ?? "")?.name,
+							level: giveaway.requiredLevel,
+						}),
+					);
+
+				const done = await (action === "join" ? joinGiveaway : leaveGiveaway)(giveaway, member.id);
+				if (!done) return fail(reply, 400, await translateContext(req.guild, "general/giveaway:ALREADY_ENDED"));
+
+				await updateParticipants(giveaway, req.guild);
+
+				return send(reply, { ok: true });
+			},
+		);
+}
+
+export async function manageGiveawaysRoutes(fastify: FastifyInstance) {
 	fastify.post("/giveaways", async (req, reply) => {
 		const guild = req.guild;
 		const body = (req.body ?? {}) as Record<string, unknown>;
@@ -110,7 +167,7 @@ export default async function giveawaysRoutes(fastify: FastifyInstance) {
 			details: { messageUrl: created.url },
 		});
 
-		return send(reply, serialize(created.giveaway, guild.id), 201);
+		return send(reply, { ok: true }, 201);
 	});
 
 	fastify.post("/giveaways/:giveawayId/end", async (req, reply) => {

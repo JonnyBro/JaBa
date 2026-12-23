@@ -4,6 +4,7 @@ import EmptyState from "@/components/common/EmptyState.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
 import PositionBadge from "@/components/common/PositionBadge.vue";
 import SectionTitle from "@/components/common/SectionTitle.vue";
+import RepButton from "@/components/common/RepButton.vue";
 import UserAvatar from "@/components/common/UserAvatar.vue";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/composables/useAuth";
@@ -35,6 +36,7 @@ const leaderboard = useQuery({ queryKey: ["leaderboard", "rep"], queryFn: getRep
 				<UserAvatar :name="entry.displayName" :src="entry.avatar" class="size-8" />
 				<span class="min-w-0 flex-1 truncate">{{ entry.displayName }}</span>
 				<span class="font-hud text-lg">{{ formatNumber(entry.rep) }}</span>
+				<RepButton :user-id="entry.id" :name="entry.displayName" />
 			</li>
 		</ol>
 	</section>

@@ -1,6 +1,7 @@
 import { api, type Response } from "@/plugins/axios";
 import type {
 	AuditEntry,
+	BankAction,
 	BlacklistEntry,
 	BotCommand,
 	BotSettings,
@@ -14,7 +15,6 @@ import type {
 	GameServerPreview,
 	GameServerRange,
 	GameServerTest,
-	Giveaway,
 	GiveawayInput,
 	GreetingKind,
 	GreetingMessage,
@@ -61,6 +61,7 @@ import type {
 	PlaylistList,
 	Profile,
 	Remind,
+	Recipient,
 	RepStanding,
 	SearchSource,
 	SentMessage,
@@ -212,10 +213,12 @@ export const deleteScheduledMessage = async (id: string, messageId: string) =>
 const giveawayUrl = (id: string, giveawayId: string, path = "") =>
 	guildUrl(id, `/giveaways/${encodeURIComponent(giveawayId)}${path}`);
 export const getGiveaways = (id: string) => get<GuildGiveaways>(guildUrl(id, "/giveaways"));
-export const createGiveaway = (id: string, body: GiveawayInput) => post<Giveaway>(guildUrl(id, "/giveaways"), body);
+export const createGiveaway = (id: string, body: GiveawayInput) => post<{ ok: true }>(guildUrl(id, "/giveaways"), body);
 export const endGiveaway = (id: string, giveawayId: string) => post<{ ok: true }>(giveawayUrl(id, giveawayId, "/end"));
 export const rerollGiveaway = (id: string, giveawayId: string) =>
 	post<{ winner: string }>(giveawayUrl(id, giveawayId, "/reroll"));
+export const toggleGiveaway = (id: string, giveawayId: string, join: boolean) =>
+	post<{ ok: true }>(giveawayUrl(id, giveawayId, join ? "/join" : "/leave"));
 export const deleteGiveaway = async (id: string, giveawayId: string) =>
 	(await api.delete<Response<{ ok: true }>>(giveawayUrl(id, giveawayId))).data.data;
 
@@ -327,6 +330,8 @@ export const deleteRemind = async (remind: Remind) =>
 
 // Public
 export const getCommands = (lang: string) => get<BotCommand[]>("/api/commands", { lang });
+export const giveRep = (userId: string) =>
+	post<{ given: boolean; until: number }>(`/api/users/${encodeURIComponent(userId)}/rep`);
 export const getRepLeaderboard = () => get<RepStanding[]>("/api/leaderboard/rep");
 export const getGuildProfile = (id: string) => get<GuildProfile>(guildUrl(id, "/me"));
 
@@ -340,6 +345,16 @@ export const selectPet = (id: string, petId: string) => post<GuildEconomy>(`${pe
 export const feedPet = (id: string, petId: string) => post<GuildEconomy>(`${petUrl(id, petId)}/feed`);
 export const renamePet = async (id: string, petId: string, name: string) =>
 	(await api.put<Response<GuildEconomy>>(`${petUrl(id, petId)}/name`, { name })).data.data;
+export const moveCredits = (id: string, action: BankAction, body: { amount: number; userId?: string }) =>
+	post<GuildEconomy>(guildUrl(id, `/economy/bank/${action}`), body);
+export const buyItem = (id: string, itemId: string) =>
+	post<GuildEconomy>(guildUrl(id, `/economy/shop/${encodeURIComponent(itemId)}/buy`));
+const inventoryUrl = (id: string, itemId: string) => guildUrl(id, `/economy/inventory/${encodeURIComponent(itemId)}`);
+export const useItem = (id: string, itemId: string) => post<GuildEconomy>(`${inventoryUrl(id, itemId)}/use`);
+export const sellItem = (id: string, itemId: string) => post<GuildEconomy>(`${inventoryUrl(id, itemId)}/sell`);
+export const giftItem = (id: string, itemId: string, userId: string) =>
+	post<GuildEconomy>(`${inventoryUrl(id, itemId)}/gift`, { userId });
+export const getRecipients = (id: string, q: string) => get<Recipient[]>(guildUrl(id, "/economy/recipients"), { q });
 
 export const getGuildLeaderboard = (id: string, type: GuildLeaderboardType) =>
 	get<{ type: GuildLeaderboardType; items: GuildStanding[] }>(guildUrl(id, "/leaderboard"), { type });

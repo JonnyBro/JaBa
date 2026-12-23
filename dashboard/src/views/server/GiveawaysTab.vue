@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { createGiveaway, deleteGiveaway, endGiveaway, getGiveaways, rerollGiveaway } from "@/api";
-import type { Giveaway, GuildDetails } from "@/api/types";
+import { createGiveaway, deleteGiveaway, endGiveaway, getGiveaways, rerollGiveaway, toggleGiveaway } from "@/api";
+import type { Giveaway, GuildDetails, GuildInfo } from "@/api/types";
 import ConfirmDialog from "@/components/common/ConfirmDialog.vue";
 import EmptyState from "@/components/common/EmptyState.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
@@ -23,7 +23,7 @@ import { formatNumber, formatRelative } from "@/lib/format";
 import { getErrorMessage } from "@/plugins/axios";
 import { ExternalLink, Flag, LoaderCircle, Plus, RefreshCw, Trash2 } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -32,7 +32,8 @@ type Unit = keyof typeof UNITS;
 // reka-ui selects can't hold an empty value
 const NONE = "none";
 
-const props = defineProps<{ guild: GuildDetails }>();
+const props = defineProps<{ guild: GuildInfo | GuildDetails }>();
+const channels = computed(() => ("channels" in props.guild ? props.guild.channels : []));
 
 const { t } = useI18n();
 const queryClient = useQueryClient();
@@ -86,6 +87,13 @@ const create = useMutation({
 	onError: error => toast.error(getErrorMessage(error)),
 });
 
+const toggle = useMutation({
+	mutationFn: (giveaway: Giveaway) => toggleGiveaway(props.guild.id, giveaway.id, !giveaway.joined),
+	onSuccess: (_data, { joined }) => toast.success(t(joined ? "giveaways.left" : "giveaways.joined")),
+	onError: error => toast.error(getErrorMessage(error)),
+	onSettled: refresh,
+});
+
 const end = useMutation({
 	mutationFn: (giveaway: Giveaway) => endGiveaway(props.guild.id, giveaway.id),
 	onSuccess: () => {
@@ -123,15 +131,15 @@ const remove = useMutation({
 });
 
 const itemName = (id: string | null) => giveaways.data.value?.items.find(item => item.id === id)?.name;
-const roleName = (id: string | null) => giveaways.data.value?.roles.find(role => role.id === id)?.name;
-const channelName = (id: string) => props.guild.channels.find(channel => channel.id === id)?.name ?? "?";
 </script>
 
 <template>
 	<div class="space-y-4">
 		<div class="flex flex-wrap items-center justify-between gap-2">
-			<p class="text-muted-foreground">{{ $t("giveaways.intro") }}</p>
-			<Button :disabled="!giveaways.data.value" @click="openCreate">
+			<p class="text-muted-foreground">
+				{{ guild.canManage ? $t("giveaways.intro") : $t("giveaways.memberIntro") }}
+			</p>
+			<Button v-if="guild.canManage" :disabled="!giveaways.data.value" @click="openCreate">
 				<Plus />
 				{{ $t("giveaways.add") }}
 			</Button>
@@ -142,7 +150,7 @@ const channelName = (id: string) => props.guild.channels.find(channel => channel
 		<EmptyState
 			v-else-if="!giveaways.data.value?.giveaways.length"
 			:title="$t('giveaways.empty')"
-			:description="$t('giveaways.emptyText')"
+			:description="guild.canManage ? $t('giveaways.emptyText') : undefined"
 		/>
 
 		<ul v-else class="hud-panel divide-y">
@@ -157,9 +165,10 @@ const channelName = (id: string) => props.guild.channels.find(channel => channel
 						<Badge :variant="giveaway.ended ? 'outline' : 'secondary'">
 							{{ giveaway.ended ? $t("giveaways.ended") : $t("giveaways.active") }}
 						</Badge>
+						<Badge v-if="giveaway.won">{{ $t("giveaways.won") }}</Badge>
 					</p>
 					<p class="text-xs text-muted-foreground">
-						#{{ channelName(giveaway.channelId) }} |
+						#{{ giveaway.channel ?? "?" }} |
 						{{
 							giveaway.ended
 								? $t("giveaways.endedAt", { time: formatRelative(giveaway.endsAt) })
@@ -167,7 +176,7 @@ const channelName = (id: string) => props.guild.channels.find(channel => channel
 						}}
 						| {{ $t("giveaways.participants", giveaway.participants) }}
 						<template v-if="giveaway.ended">
-							| {{ $t("giveaways.winnersCount", giveaway.winnerIds.length) }}
+							| {{ $t("giveaways.winnersCount", giveaway.winnersPicked) }}
 						</template>
 					</p>
 					<p class="flex flex-wrap gap-1 text-xs">
@@ -178,9 +187,7 @@ const channelName = (id: string) => props.guild.channels.find(channel => channel
 						<Badge v-if="giveaway.requiredLevel" variant="outline">
 							{{ $t("giveaways.levelBadge", { n: giveaway.requiredLevel }) }}
 						</Badge>
-						<Badge v-if="giveaway.requiredRoleId" variant="outline">
-							@{{ roleName(giveaway.requiredRoleId) ?? "?" }}
-						</Badge>
+						<Badge v-if="giveaway.requiredRole" variant="outline"> @{{ giveaway.requiredRole }} </Badge>
 					</p>
 				</div>
 
@@ -189,28 +196,44 @@ const channelName = (id: string) => props.guild.channels.find(channel => channel
 						<a :href="giveaway.url" target="_blank" rel="noopener"><ExternalLink /></a>
 					</Button>
 					<Button
-						v-if="!giveaway.ended"
-						variant="outline"
+						v-if="giveaway.joined ? !giveaway.ended : giveaway.canJoin"
+						:variant="giveaway.joined ? 'outline' : 'default'"
 						size="sm"
-						:disabled="end.isPending.value"
-						@click="end.mutate(giveaway)"
+						:disabled="toggle.isPending.value"
+						@click="toggle.mutate(giveaway)"
 					>
-						<Flag />
-						{{ $t("giveaways.end") }}
+						{{ giveaway.joined ? $t("giveaways.leave") : $t("giveaways.join") }}
 					</Button>
-					<Button
-						v-else
-						variant="outline"
-						size="sm"
-						:disabled="reroll.isPending.value || giveaway.participants <= giveaway.winnerIds.length"
-						@click="reroll.mutate(giveaway)"
-					>
-						<RefreshCw />
-						{{ $t("giveaways.reroll") }}
-					</Button>
-					<Button variant="ghost" size="icon" :aria-label="$t('common.delete')" @click="askDelete(giveaway)">
-						<Trash2 />
-					</Button>
+					<template v-if="guild.canManage">
+						<Button
+							v-if="!giveaway.ended"
+							variant="outline"
+							size="sm"
+							:disabled="end.isPending.value"
+							@click="end.mutate(giveaway)"
+						>
+							<Flag />
+							{{ $t("giveaways.end") }}
+						</Button>
+						<Button
+							v-else
+							variant="outline"
+							size="sm"
+							:disabled="reroll.isPending.value || giveaway.participants <= giveaway.winnersPicked"
+							@click="reroll.mutate(giveaway)"
+						>
+							<RefreshCw />
+							{{ $t("giveaways.reroll") }}
+						</Button>
+						<Button
+							variant="ghost"
+							size="icon"
+							:aria-label="$t('common.delete')"
+							@click="askDelete(giveaway)"
+						>
+							<Trash2 />
+						</Button>
+					</template>
 				</div>
 			</li>
 		</ul>
@@ -231,7 +254,7 @@ const channelName = (id: string) => props.guild.channels.find(channel => channel
 
 				<div class="space-y-2 sm:col-span-2">
 					<Label for="giveaway-channel">{{ $t("giveaways.channel") }}</Label>
-					<ChannelSelect id="giveaway-channel" v-model="form.channelId" :channels="guild.channels" />
+					<ChannelSelect id="giveaway-channel" v-model="form.channelId" :channels="channels" />
 				</div>
 
 				<div class="space-y-2">

@@ -371,7 +371,40 @@ export type EconomyPet = {
 	owned: { name: string | null; satiety: number; fedUntil: number; full: boolean; feedPrice: number } | null;
 };
 
-export type GuildEconomy = { money: number; level: number; jobs: EconomyJob[]; pets: EconomyPet[] };
+/** An item the way members see it */
+export type EconomyItem = {
+	id: string;
+	name: string;
+	description: string;
+	emoji: string | null;
+	type: ShopItemType;
+	price: number;
+	role: { name: string; color: string } | null;
+	durationHours: number | null;
+	effect: ShopEffect | null;
+	stock: number | null;
+	perUserLimit: number | null;
+	level: number;
+	/** Null when it can't be sold back */
+	sellPrice: number | null;
+	hasRole: boolean;
+	held: number;
+};
+
+export type GuildEconomy = {
+	money: number;
+	bank: number;
+	level: number;
+	jobs: EconomyJob[];
+	pets: EconomyPet[];
+	shop: EconomyItem[];
+	inventory: EconomyItem[];
+	effects: { effect: ShopEffect; until: number }[];
+};
+
+export type BankAction = "deposit" | "withdraw" | "transfer";
+
+export type Recipient = { id: string; username: string; displayName: string; avatar: string };
 
 export type GuildStanding = {
 	position: number;
@@ -524,18 +557,20 @@ export type GuildGreetings = GreetingSettings & { roles: GuildRole[] };
 export type Giveaway = {
 	id: string;
 	prize: string;
-	channelId: string;
+	channel: string | null;
 	url: string | null;
-	hostId: string;
 	winners: number;
 	credits: number;
 	itemId: string | null;
 	requiredLevel: number;
-	requiredRoleId: string | null;
+	requiredRole: string | null;
 	participants: number;
-	winnerIds: string[];
+	winnersPicked: number;
 	endsAt: number;
 	ended: boolean;
+	joined: boolean;
+	won: boolean;
+	canJoin: boolean;
 };
 
 export type GiveawayInput = {
