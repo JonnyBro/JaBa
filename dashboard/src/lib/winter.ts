@@ -7,5 +7,11 @@ const now = new Date();
 const isSeason = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 14);
 
 const enabled = useStorage("jaba-winter", true);
+const heavySnow = useStorage("jaba-heavy-snow", false);
 
-export const useWinter = () => ({ isSeason, enabled, active: computed(() => isSeason && enabled.value) });
+export const useWinter = () => ({
+	isSeason,
+	enabled,
+	heavySnow,
+	active: computed(() => isSeason && enabled.value),
+});

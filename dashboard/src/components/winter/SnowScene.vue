@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { createSnowfall, createSnowfield, SNOW_ABOVE, SNOW_BELOW, type Cursor, type Snowball } from "@/lib/snow";
 import { useTheme } from "@/lib/theme";
+import { useWinter } from "@/lib/winter";
 import { useEventListener, useIntervalFn, usePreferredReducedMotion, useRafFn, useResizeObserver } from "@vueuse/core";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
 
@@ -11,6 +12,7 @@ const MIN_PANEL_WIDTH = 120;
 const ROOF_GAP = 40;
 
 const { isDark } = useTheme();
+const { heavySnow } = useWinter();
 const reducedMotion = usePreferredReducedMotion();
 
 const fallCanvas = useTemplateRef("fallCanvas");
@@ -19,6 +21,15 @@ const world = useTemplateRef("world");
 const fall = createSnowfall();
 const field = createSnowfield();
 const { ledges, balls } = field;
+
+watch(
+	heavySnow,
+	isHeavy => {
+		fall.setHeavy(isHeavy);
+		field.setHeavy(isHeavy);
+	},
+	{ immediate: true },
+);
 
 // White snow can't be seen on the light theme
 const color = computed(() => (isDark.value ? "238 240 244" : "184 202 228"));
