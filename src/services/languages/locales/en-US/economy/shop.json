@@ -29,6 +29,41 @@
 		"workBoost": "double pay for /work"
 	},
 
+	"STARTER": {
+		"shield": {
+			"NAME": "Private security",
+			"DESCRIPTION": "The guard sits by your credits for a day and does crosswords."
+		},
+		"coffee": {
+			"NAME": "Energy drink",
+			"DESCRIPTION": "Double pay for /work for 4 hours."
+		},
+		"duck": {
+			"NAME": "Rubber duck",
+			"DESCRIPTION": "Listens to your problems and never interrupts."
+		},
+		"cactus": {
+			"NAME": "Cactus",
+			"DESCRIPTION": "Hard to kill, even if you forget to water it."
+		},
+		"guitar": {
+			"NAME": "Guitar",
+			"DESCRIPTION": "You know three chords, and that's enough."
+		},
+		"statue": {
+			"NAME": "Stone head",
+			"DESCRIPTION": "Stares at you in silence."
+		},
+		"crown": {
+			"NAME": "Crown",
+			"DESCRIPTION": "Doesn't give you any power, but everyone can see it."
+		},
+		"diamond": {
+			"NAME": "Diamond",
+			"DESCRIPTION": "There's only one on the whole server."
+		}
+	},
+
 	"ERRORS": {
 		"BUSY": "Wait a second, I'm still on your last action",
 		"NOT_FOUND": "This item isn't sold anymore",

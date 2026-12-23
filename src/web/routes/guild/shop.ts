@@ -1,3 +1,4 @@
+import { addStarterItems } from "@/helpers/shop-starter.js";
 import { getShopItems, isInventoryItem, MAX_SHOP_ITEMS } from "@/helpers/shop.js";
 import MemberModel from "@/models/MemberModel.js";
 import ShopItemModel, {
@@ -138,6 +139,15 @@ export default async function shopRoutes(fastify: FastifyInstance) {
 		});
 
 		return send(reply, serialize(item.toObject()), 201);
+	});
+
+	fastify.post("/shop/starter", async (req, reply) => {
+		const added = await addStarterItems(req.guild.id);
+		if (added === "FULL") return fail(reply, 400, `A shop can have up to ${MAX_SHOP_ITEMS} items`);
+
+		if (added) await logAction(req, req.guild.id, { action: "shop.starter", details: { added } });
+
+		return send(reply, { added }, 201);
 	});
 
 	fastify.put("/shop/:itemId", async (req, reply) => {

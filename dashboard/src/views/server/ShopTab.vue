@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { createShopItem, deleteShopItem, getShop, updateShopItem } from "@/api";
+import { addStarterItems, createShopItem, deleteShopItem, getShop, updateShopItem } from "@/api";
 import type { GuildDetails, ShopItem, ShopItemInput, ShopItemType } from "@/api/types";
 import ConfirmDialog from "@/components/common/ConfirmDialog.vue";
 import EmptyState from "@/components/common/EmptyState.vue";
@@ -21,7 +21,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatNumber } from "@/lib/format";
 import { getErrorMessage } from "@/plugins/axios";
-import { LoaderCircle, Pencil, Plus, Save, Search, Trash2 } from "@lucide/vue";
+import { LoaderCircle, PackagePlus, Pencil, Plus, Save, Search, Trash2 } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -147,6 +147,19 @@ const save = useMutation({
 	onError: error => toast.error(getErrorMessage(error)),
 });
 
+const starterOpen = ref(false);
+
+const addStarter = useMutation({
+	mutationFn: () => addStarterItems(props.guild.id),
+	onSuccess: ({ added }) => {
+		if (added) toast.success(t("shop.starterAdded", added));
+		else toast.info(t("shop.starterNothing"));
+		starterOpen.value = false;
+		void refresh();
+	},
+	onError: error => toast.error(getErrorMessage(error)),
+});
+
 const deleting = ref<ShopItem | null>(null);
 const deleteOpen = computed({
 	get: () => Boolean(deleting.value),
@@ -186,10 +199,16 @@ const typeDetails = (item: ShopItem) => {
 					{{ $t("shop.count", { n: shop.data.value.items.length, max: shop.data.value.max }) }}
 				</template>
 			</p>
-			<Button :disabled="!shop.data.value || isFull" @click="openCreate">
-				<Plus />
-				{{ $t("shop.add") }}
-			</Button>
+			<div class="flex flex-wrap gap-2">
+				<Button variant="outline" :disabled="!shop.data.value || isFull" @click="starterOpen = true">
+					<PackagePlus />
+					{{ $t("shop.starter") }}
+				</Button>
+				<Button :disabled="!shop.data.value || isFull" @click="openCreate">
+					<Plus />
+					{{ $t("shop.add") }}
+				</Button>
+			</div>
 		</div>
 
 		<ErrorState v-if="shop.isError.value" :error="shop.error.value" @retry="shop.refetch()" />
@@ -400,6 +419,16 @@ const typeDetails = (item: ShopItem) => {
 			</DialogFooter>
 		</DialogContent>
 	</Dialog>
+
+	<ConfirmDialog
+		v-model:open="starterOpen"
+		:title="$t('shop.starterTitle')"
+		:description="$t('shop.starterText')"
+		:confirm-text="$t('shop.starter')"
+		:destructive="false"
+		:loading="addStarter.isPending.value"
+		@confirm="addStarter.mutate()"
+	/>
 
 	<ConfirmDialog
 		v-model:open="deleteOpen"

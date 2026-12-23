@@ -1,7 +1,7 @@
 {
-	"DESCRIPTION": "Give a reputation point to a user",
+	"DESCRIPTION": "Give reputation to a user",
 	"USAGE": "[@user]",
 	"EXAMPLES": "rep user:@jonny_bro",
-	"COOLDOWN": "You can give your next reputation point {{time}}",
-	"SUCCESS": "You gave a reputation point to {{user}}"
+	"COOLDOWN": "You can raise someone's reputation again {{time}}",
+	"SUCCESS": "You raised {{user}}'s reputation"
 }

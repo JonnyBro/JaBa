@@ -216,6 +216,7 @@ export const syncLevelRoles = (id: string) => post<{ members: number }>(guildUrl
 // Shop
 export const getShop = (id: string) => get<GuildShop>(guildUrl(id, "/shop"));
 export const createShopItem = (id: string, body: ShopItemInput) => post<ShopItem>(guildUrl(id, "/shop"), body);
+export const addStarterItems = (id: string) => post<{ added: number }>(guildUrl(id, "/shop/starter"));
 export const updateShopItem = async (id: string, itemId: string, body: ShopItemInput) =>
 	(await api.put<Response<ShopItem>>(guildUrl(id, `/shop/${encodeURIComponent(itemId)}`), body)).data.data;
 export const deleteShopItem = async (id: string, itemId: string) =>
