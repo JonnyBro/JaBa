@@ -120,6 +120,20 @@
 		"musicStatus": "Current track in the channel status",
 		"musicStatusHint": "Replaces the status members set, and clears it when the music stops. The bot needs the Set Voice Channel Status permission. Members can switch it with a button in the player message, until the bot leaves the channel."
 	},
+	"settingsFile": {
+		"title": "Export and import",
+		"hint": "Save the settings to a file to keep a copy or move them to another server. Includes everything on this page, warns, mod log, honeypot, tickets, greetings, levels and economy settings. The shop, game servers and scheduled messages aren't included.",
+		"export": "Export",
+		"import": "Import",
+		"importFrom": "Settings from {name}",
+		"importText": "The selected sections will replace the current settings. Channels and roles from another server are matched by name.",
+		"general": "General and music",
+		"missing": "Not found here, will be skipped: {names}",
+		"apply": "Replace settings",
+		"imported": "Settings imported",
+		"failed": "Some sections weren't imported",
+		"wrongFile": "This isn't a settings file, or it was made in a newer version"
+	},
 	"members": {
 		"search": "Search by name or ID",
 		"sort": {

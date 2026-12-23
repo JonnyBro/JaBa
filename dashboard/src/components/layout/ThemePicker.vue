@@ -33,7 +33,7 @@ const selectAccent = (value: AccentName) => (accent.value = value);
 			<DropdownMenuLabel class="font-hud text-muted-foreground">{{ $t("header.theme") }}</DropdownMenuLabel>
 			<DropdownMenuSeparator />
 			<DropdownMenuRadioGroup :model-value="theme" @update:model-value="select">
-				<DropdownMenuRadioItem v-for="t in themes" :key="t.name" :value="t.name" class="gap-3">
+				<DropdownMenuRadioItem v-for="t in themes" :key="t.name" :value="t.name" class="gap-3" @select.prevent>
 					<span class="flex shrink-0 border border-foreground/20">
 						<span
 							v-for="color in t.colors"
