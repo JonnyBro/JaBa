@@ -35,15 +35,20 @@ const warns = useQuery({
 // Vue turns number inputs into numbers, but an emptied one gives back ""
 type RuleRow = { key: number; count: number | ""; action: WarnAction; minutes: number | "" };
 
-const form = reactive<{ expireDays: number | ""; dm: boolean }>({
+const form = reactive<{ expireDays: number | ""; dm: boolean; automodRules: string[] }>({
 	expireDays: 0,
 	dm: true,
+	automodRules: [],
 });
 const rules = ref<RuleRow[]>([]);
 let nextKey = 0;
 
 const reset = (settings: WarnSettings) => {
-	Object.assign(form, { expireDays: settings.expireDays, dm: settings.dm });
+	Object.assign(form, {
+		expireDays: settings.expireDays,
+		dm: settings.dm,
+		automodRules: [...settings.automodRules],
+	});
 	rules.value = settings.rules.map(r => ({ key: nextKey++, ...r, minutes: r.minutes ?? 60 }));
 };
 
@@ -63,6 +68,7 @@ const payload = computed<WarnSettings>(() => ({
 			minutes: r.action === "timeout" ? Number(r.minutes) : null,
 		}))
 		.sort((a, b) => a.count - b.count),
+	automodRules: form.automodRules,
 }));
 
 const isDirty = computed(
@@ -189,6 +195,30 @@ const selectedUser = ref<string | null>(null);
 						<Trash2 />
 					</Button>
 				</div>
+			</section>
+
+			<section class="hud-panel space-y-3 p-4">
+				<div>
+					<h2 class="hud-title text-lg">{{ $t("warns.automodTitle") }}</h2>
+					<p class="text-sm text-muted-foreground">{{ $t("warns.automodHint") }}</p>
+				</div>
+				<p v-if="!warns.data.value.automod" class="text-sm text-amber-600 dark:text-amber-400">
+					{{ $t("warns.automodNoAccess") }}
+				</p>
+				<p v-else-if="!warns.data.value.automod.length" class="text-sm text-muted-foreground">
+					{{ $t("warns.automodEmpty") }}
+				</p>
+				<Label
+					v-for="rule in warns.data.value.automod"
+					:key="rule.id"
+					class="flex items-center gap-2 font-normal"
+				>
+					<input v-model="form.automodRules" type="checkbox" :value="rule.id" class="accent-hl" />
+					<span class="truncate">{{ rule.name }}</span>
+					<span v-if="!rule.enabled" class="text-xs text-muted-foreground">
+						{{ $t("warns.automodDisabled") }}
+					</span>
+				</Label>
 			</section>
 
 			<div class="flex justify-end gap-2">

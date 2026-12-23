@@ -9,6 +9,7 @@
 	"WARN_OPTION": "Which warn",
 
 	"NO_REASON": "No reason given",
+	"AUTOMOD_REASON": "AutoMod: {{rule}}",
 	"CANT_WARN": "You can't warn this member: bots, yourself, the owner and people with the same or a higher role can't be warned",
 	"ADDED": "{{user}} got a warn. Active warns: **{{count}}**",
 	"REMOVED": "Removed warn #{{id}} from {{user}}",

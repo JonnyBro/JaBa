@@ -34,5 +34,14 @@
 	"HONEYPOT_DELETED": "Его сообщения за последние {{hours}} ч удалены",
 	"HONEYPOT_UNDO": "Отменить",
 	"HONEYPOT_UNDONE": "{{user}} отменил наказание",
-	"HONEYPOT_MISTAKE": "{{user}} отметил это как ошибку"
+	"HONEYPOT_MISTAKE": "{{user}} отметил это как ошибку",
+
+	"AUTOMOD": "AutoMod: {{user}} нарушил правило \"{{rule}}\"",
+	"AUTOMOD_CHANNEL": "Канал: {{channel}}",
+	"AUTOMOD_MATCHED": "Сработало на: `{{text}}`",
+	"AUTOMOD_ACTIONS": "Что сделал Discord: {{actions}}",
+	"AUTOMOD_BLOCKED": "заблокировал сообщение",
+	"AUTOMOD_ALERTED": "отправил оповещение",
+	"AUTOMOD_TIMEOUT": "выдал таймаут",
+	"AUTOMOD_QUARANTINED": "ограничил участника из-за профиля"
 }

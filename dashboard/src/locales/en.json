@@ -231,6 +231,11 @@
 			"kick": "Kick",
 			"ban": "Ban"
 		},
+		"automodTitle": "Warns from AutoMod",
+		"automodHint": "Pick the Discord AutoMod rules that also give a warn. A member gets at most one of these per minute, even if they keep retrying the message.",
+		"automodNoAccess": "The bot can't see the AutoMod rules, it needs the Manage Server permission.",
+		"automodEmpty": "There are no AutoMod rules yet. Create them in the server settings in Discord.",
+		"automodDisabled": "turned off in Discord",
 		"saved": "Warn settings saved",
 		"recentTitle": "Recent warns",
 		"recentEmpty": "Nobody has been warned yet"
@@ -257,7 +262,8 @@
 			"kick": "Kicks",
 			"timeout": "Timeouts",
 			"warns": "Warns",
-			"honeypot": "Honeypot"
+			"honeypot": "Honeypot",
+			"automod": "AutoMod triggers"
 		},
 		"ignoredTitle": "Ignored channels",
 		"ignoredHint": "Deleted and edited messages from these channels won't be logged.",

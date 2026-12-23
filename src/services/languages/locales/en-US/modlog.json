@@ -34,5 +34,14 @@
 	"HONEYPOT_DELETED": "Their messages from the last {{hours}} h were deleted",
 	"HONEYPOT_UNDO": "Undo",
 	"HONEYPOT_UNDONE": "{{user}} undid the punishment",
-	"HONEYPOT_MISTAKE": "{{user}} marked this as a mistake"
+	"HONEYPOT_MISTAKE": "{{user}} marked this as a mistake",
+
+	"AUTOMOD": "AutoMod: {{user}} broke the rule \"{{rule}}\"",
+	"AUTOMOD_CHANNEL": "Channel: {{channel}}",
+	"AUTOMOD_MATCHED": "Matched: `{{text}}`",
+	"AUTOMOD_ACTIONS": "What Discord did: {{actions}}",
+	"AUTOMOD_BLOCKED": "blocked the message",
+	"AUTOMOD_ALERTED": "sent an alert",
+	"AUTOMOD_TIMEOUT": "gave a timeout",
+	"AUTOMOD_QUARANTINED": "limited the member because of their profile"
 }

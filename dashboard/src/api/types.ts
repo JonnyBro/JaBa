@@ -726,7 +726,7 @@ export type WarnAction = "timeout" | "kick" | "ban";
 
 export type WarnRule = { count: number; action: WarnAction; minutes: number | null };
 
-export type WarnSettings = { expireDays: number; dm: boolean; rules: WarnRule[] };
+export type WarnSettings = { expireDays: number; dm: boolean; rules: WarnRule[]; automodRules: string[] };
 
 export type Warn = {
 	id: string;
@@ -742,7 +742,12 @@ export type Warn = {
 	active: boolean;
 };
 
-export type GuildWarns = { settings: WarnSettings; recent: Warn[] };
+export type GuildWarns = {
+	settings: WarnSettings;
+	recent: Warn[];
+	/** Discord AutoMod rules, null when the bot isn't allowed to see them */
+	automod: { id: string; name: string; enabled: boolean }[] | null;
+};
 
 export const MODLOG_EVENTS = [
 	"messageDelete",
@@ -757,6 +762,7 @@ export const MODLOG_EVENTS = [
 	"timeout",
 	"warns",
 	"honeypot",
+	"automod",
 ] as const;
 
 export type ModLogEvent = (typeof MODLOG_EVENTS)[number];

@@ -20,6 +20,7 @@ import { fail, send } from "../../utils.js";
 
 const RECENT_LIMIT = 50;
 const MAX_RULES = 10;
+const MAX_AUTOMOD_RULES = 25;
 const MAX_EXPIRE_DAYS = 365;
 const MAX_TIMEOUT_MINUTES = 28 * 24 * 60;
 
@@ -29,6 +30,7 @@ const serializeSettings = (settings: WarnSettings) => ({
 	rules: [...settings.rules]
 		.sort((a, b) => a.count - b.count)
 		.map(r => ({ count: r.count, action: r.action, minutes: r.minutes })),
+	automodRules: [...settings.automodRules],
 });
 
 const serializeWarn = (guild: Guild, warn: Warn, settings: WarnSettings) => {
@@ -60,8 +62,12 @@ export default async function warnsRoutes(fastify: FastifyInstance) {
 			.limit(RECENT_LIMIT)
 			.lean();
 
+		// Without the Manage Server permission Discord doesn't show the rules
+		const automod = await req.guild.autoModerationRules.fetch().catch(() => null);
+
 		return send(reply, {
 			settings: serializeSettings(settings),
+			automod: automod?.map(rule => ({ id: rule.id, name: rule.name, enabled: rule.enabled })) ?? null,
 			recent: recent.map(warn => serializeWarn(req.guild, warn, settings)),
 		});
 	});
@@ -92,10 +98,16 @@ export default async function warnsRoutes(fastify: FastifyInstance) {
 			rules.push({ count: raw.count, action, minutes: minutes as number | null });
 		}
 
+		const automodRules = [...new Set(Array.isArray(body.automodRules) ? body.automodRules : [])].filter(
+			(id): id is string => typeof id === "string" && /^\d{17,20}$/.test(id),
+		);
+		if (automodRules.length > MAX_AUTOMOD_RULES)
+			return fail(reply, 400, `There can be up to ${MAX_AUTOMOD_RULES} AutoMod rules`);
+
 		const guildData = await useClient().getGuildData(guild.id);
 		const before = serializeSettings(guildData.plugins.warns);
 
-		guildData.set("plugins.warns", { expireDays: body.expireDays, dm: body.dm !== false, rules });
+		guildData.set("plugins.warns", { expireDays: body.expireDays, dm: body.dm !== false, rules, automodRules });
 		await guildData.save();
 
 		const after = serializeSettings(guildData.plugins.warns);

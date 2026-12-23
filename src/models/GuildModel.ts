@@ -84,6 +84,8 @@ export interface WarnSettings {
 	expireDays: number;
 	dm: boolean;
 	rules: WarnRule[];
+	/** Discord AutoMod rules that also give a warn */
+	automodRules: string[];
 }
 
 export const MODLOG_EVENTS = [
@@ -99,6 +101,7 @@ export const MODLOG_EVENTS = [
 	"roles",
 	"warns",
 	"honeypot",
+	"automod",
 ] as const;
 export type ModLogEvent = (typeof MODLOG_EVENTS)[number];
 
@@ -293,6 +296,7 @@ const warnsSchema = new Schema<WarnSettings>(
 		expireDays: { type: Number, default: 0, min: 0 },
 		dm: { type: Boolean, default: true },
 		rules: { type: [warnRuleSchema], default: [] },
+		automodRules: { type: [String], default: [] },
 	},
 	{ _id: false },
 );

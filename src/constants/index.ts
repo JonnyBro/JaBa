@@ -10,6 +10,8 @@ export const CLIENT_INTENTS = [
 	GatewayIntentBits.Guilds,
 	GatewayIntentBits.GuildMembers,
 	GatewayIntentBits.GuildModeration,
+	GatewayIntentBits.AutoModerationConfiguration,
+	GatewayIntentBits.AutoModerationExecution,
 	GatewayIntentBits.GuildVoiceStates,
 	GatewayIntentBits.GuildMessages,
 	GatewayIntentBits.MessageContent,
