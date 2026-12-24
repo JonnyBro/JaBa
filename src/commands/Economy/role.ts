@@ -21,6 +21,7 @@ import {
 	ButtonInteraction,
 	ButtonStyle,
 	ColorPickerBuilder,
+	escapeMarkdown,
 	Interaction,
 	InteractionContextType,
 	LabelBuilder,
@@ -44,6 +45,8 @@ export const data: CommandData = {
 	options: [],
 };
 
+const formatColor = (color: number) => `\`#${color.toString(16).padStart(6, "0").toUpperCase()}\``;
+
 const render = async (interaction: Interaction<"cached">, status?: string) => {
 	const t = createT(interaction, "economy/role");
 	const { price, days } = (await getEconomySettings(interaction.guildId)).role;
@@ -62,9 +65,15 @@ const render = async (interaction: Interaction<"cached">, status?: string) => {
 			.setLabel(await t(label, { duration }))
 			.setStyle(style);
 
+	const last = memberData.roleStyle;
 	const details = custom
-		? [custom.role.toString(), await t("EXPIRES", { time: cooldownTime(custom.entry.expiresAt.getTime()) })]
+		? [
+				`${custom.role} ${formatColor(custom.role.colors.primaryColor)}`,
+				await t("EXPIRES", { time: cooldownTime(custom.entry.expiresAt.getTime()) }),
+			]
 		: [await t("ABOUT")];
+	if (!custom && last)
+		details.push(await t("LAST", { name: escapeMarkdown(last.name), color: formatColor(last.color) }));
 	details.push(await t("PRICE", { credits, duration }));
 
 	const buttons = custom
@@ -74,7 +83,7 @@ const render = async (interaction: Interaction<"cached">, status?: string) => {
 			]
 		: [await button("create", "🎨", "CREATE", ButtonStyle.Success)];
 
-	const container = createContainer(custom?.role.colors.primaryColor)
+	const container = createContainer(custom?.role.colors.primaryColor ?? last?.color)
 		.addTextDisplayComponents(createText(`## 🎨 ${await t("TITLE")}`))
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(createText(details.join("\n")))
@@ -99,13 +108,19 @@ const describeResult = async (interaction: Interaction<"cached">, result: RoleRe
 
 const askStyle = async (interaction: ButtonInteraction<"cached">) => {
 	const t = createT(interaction, "economy/role");
-	const custom = await findCustomRole(interaction.guild, interaction.user.id);
+	const [custom, memberData] = await Promise.all([
+		findCustomRole(interaction.guild, interaction.user.id),
+		client.getMemberData(interaction.guildId, interaction.user.id),
+	]);
+	const last = memberData.roleStyle;
+	const name = custom?.role.name ?? last?.name;
+	const color = custom?.role.colors.primaryColor ?? last?.color;
 
 	const nameInput = new TextInputBuilder()
 		.setCustomId("name")
 		.setStyle(TextInputStyle.Short)
 		.setMaxLength(MAX_ROLE_NAME);
-	if (custom) nameInput.setValue(custom.role.name.slice(0, MAX_ROLE_NAME));
+	if (name) nameInput.setValue(name.slice(0, MAX_ROLE_NAME));
 
 	// Each click gets its own modal id, so an older modal can't pick up this one's submit
 	const modalId = `${ROLE_ID}_MODAL:${interaction.id}`;
@@ -120,9 +135,7 @@ const askStyle = async (interaction: ButtonInteraction<"cached">) => {
 					.setLabel(await t("COLOR"))
 					.setDescription(await t("COLOR_HINT"))
 					.setColorPickerComponent(
-						new ColorPickerBuilder()
-							.setCustomId("color")
-							.setDefaultColor(custom?.role.colors.primaryColor || DEFAULT_COLOR),
+						new ColorPickerBuilder().setCustomId("color").setDefaultColor(color || DEFAULT_COLOR),
 					),
 			),
 	);

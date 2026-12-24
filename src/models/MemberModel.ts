@@ -46,6 +46,20 @@ const petSchema = new Schema<Pet>(
 	{ _id: false },
 );
 
+/** Name and color of the last role bought in /role */
+export interface RoleStyle {
+	name: string;
+	color: number;
+}
+
+const roleStyleSchema = new Schema<RoleStyle>(
+	{
+		name: { type: String, required: true },
+		color: { type: Number, required: true },
+	},
+	{ _id: false },
+);
+
 export interface IMemberSchema {
 	id: string;
 	guildID: string;
@@ -70,6 +84,8 @@ export interface IMemberSchema {
 	/** Kind of the pet that helps now, the others wait */
 	pet: string | null;
 	pets: Pet[];
+	/** Kept after the role expires, so the member can buy the same one again */
+	roleStyle: RoleStyle | null;
 	inventory: InventoryEntry[];
 	/** Until when a consumable's effect lasts */
 	effects: {
@@ -111,6 +127,7 @@ const memberSchema = new Schema<IMemberSchema>({
 	jobs: { type: [String], default: [] },
 	pet: { type: String, default: null },
 	pets: { type: [petSchema], default: [] },
+	roleStyle: { type: roleStyleSchema, default: null },
 	inventory: { type: [inventorySchema], default: [] },
 	effects: { type: effectsSchema, default: () => ({ robShield: 0, workBoost: 0 }) },
 });

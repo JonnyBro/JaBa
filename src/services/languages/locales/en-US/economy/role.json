@@ -4,6 +4,7 @@
 	"EXAMPLES": "role",
 	"TITLE": "Your own role",
 	"ABOUT": "Pick a name and a color, and the role is yours. You can change them for free while it lasts",
+	"LAST": "Your last role: {{name}}, {{color}}. The name and color are already in the form",
 	"PRICE": "Price: {{credits}} for {{duration}}",
 	"EXPIRES": "Expires {{time}}",
 	"CASH": "Cash on hand: {{credits}}",

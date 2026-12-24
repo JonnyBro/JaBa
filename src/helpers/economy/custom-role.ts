@@ -4,6 +4,7 @@ import { DAY, withLock } from "@/helpers/economy/shop.js";
 import logger from "@/helpers/logger.js";
 import { isStaffRole } from "@/helpers/messages/role-buttons.js";
 import CustomRoleModel, { ICustomRoleSchema } from "@/models/CustomRoleModel.js";
+import MemberModel, { RoleStyle } from "@/models/MemberModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import useClient from "@/utils/use-client.js";
 import { Guild, GuildMember, PermissionFlagsBits, Role } from "discord.js";
@@ -17,7 +18,6 @@ const UNIQUE_ERROR = 11000;
 
 type CustomRoleEntry = ICustomRoleSchema & { _id: Types.ObjectId };
 export type CustomRole = { entry: CustomRoleEntry; role: Role };
-export type RoleStyle = { name: string; color: number };
 
 type RoleError =
 	"BUSY" | "DISABLED" | "BAD_NAME" | "NAME_TAKEN" | "HAS_ROLE" | "NOT_FOUND" | "LIMIT" | "UNAVAILABLE" | "NOT_ENOUGH";
@@ -53,6 +53,14 @@ const checkName = (guild: Guild, name: string, ownRoleId?: string): RoleError | 
 
 // Discord treats black as "no color"
 const roleColors = (color: number) => ({ primaryColor: color || 0x000001 });
+
+const rememberStyle = async ({ guild, id }: GuildMember, { name, color }: RoleStyle) => {
+	const roleStyle = { name, color: roleColors(color).primaryColor };
+
+	await MemberModel.updateOne({ guildID: guild.id, id }, { $set: { roleStyle } }).catch(error => {
+		logger.warn(`[Custom role] Can't remember the role of ${id} in ${guild.id}:`, error.message);
+	});
+};
 
 export const findCustomRole = async (guild: Guild, userId: string): Promise<CustomRole | null> => {
 	const entry = await CustomRoleModel.findOne({ guildId: guild.id, userId }).lean();
@@ -134,6 +142,7 @@ export const buyCustomRole = (member: GuildMember, style: RoleStyle, label: stri
 		}
 
 		recordCredits(guild.id, "role", -settings.price);
+		await rememberStyle(member, { name, color: style.color });
 
 		await raiseRole(role, member).catch(error => {
 			logger.warn(`[Custom role] Can't move the role ${role.id} in ${guild.id}:`, error.message);
@@ -157,7 +166,11 @@ export const editCustomRole = (member: GuildMember, style: RoleStyle) =>
 			.edit({ name, colors: roleColors(style.color), reason: `Changed by ${member.user.username}` })
 			.catch(() => null);
 
-		return edited ? { ok: true } : fail("UNAVAILABLE");
+		if (!edited) return fail("UNAVAILABLE");
+
+		await rememberStyle(member, { name, color: style.color });
+
+		return { ok: true };
 	});
 
 export const extendCustomRole = (member: GuildMember, label: string) =>
