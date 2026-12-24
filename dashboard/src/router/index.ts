@@ -120,6 +120,11 @@ const router = createRouter({
 					component: () => import("@/views/server/TempVoiceTab.vue"),
 				},
 				{
+					path: "starboard",
+					name: "server-starboard",
+					component: () => import("@/views/server/StarboardTab.vue"),
+				},
+				{
 					path: "polls",
 					name: "server-polls",
 					component: () => import("@/views/server/PollsTab.vue"),

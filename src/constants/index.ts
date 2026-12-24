@@ -14,9 +14,15 @@ export const CLIENT_INTENTS = [
 	GatewayIntentBits.AutoModerationExecution,
 	GatewayIntentBits.GuildVoiceStates,
 	GatewayIntentBits.GuildMessages,
+	GatewayIntentBits.GuildMessageReactions,
 	GatewayIntentBits.MessageContent,
 ];
-export const CLIENT_PARTIALS: Array<Partials> = [Partials.GuildMember, Partials.Message];
+export const CLIENT_PARTIALS: Array<Partials> = [
+	Partials.GuildMember,
+	Partials.Message,
+	Partials.Reaction,
+	Partials.User,
+];
 
 export const BOT_PERMISSIONS = [
 	PermissionsBitField.Flags.ViewChannel,

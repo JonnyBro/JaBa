@@ -31,7 +31,7 @@
 		"gamedig": "5.3.3",
 		"i18next": "^26.5.11",
 		"i18next-fs-backend": "^2.6.9",
-		"lavalink-client": "2.11.0",
+		"lavalink-client": "2.11.2",
 		"md5": "^2.3.0",
 		"mongoose": "^9.11.4",
 		"ms": "^2.1.3",

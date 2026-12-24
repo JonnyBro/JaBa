@@ -536,6 +536,20 @@ export type GuildTickets = { settings: TicketSettings; roles: GuildRole[] };
 
 export type TempVoiceSettings = { channels: string[]; name: string | null; limit: number };
 
+export type StarboardSettings = {
+	channel: string | null;
+	/** A regular emoji or a server one like <:name:id> */
+	emoji: string;
+	count: number;
+	selfStar: boolean;
+	ignoredChannels: string[];
+};
+
+export type GuildStarboard = {
+	settings: StarboardSettings;
+	emojis: { value: string; name: string; url: string }[];
+};
+
 export type GuildTempVoice = {
 	settings: TempVoiceSettings;
 	/** Voice channels without the temporary ones */

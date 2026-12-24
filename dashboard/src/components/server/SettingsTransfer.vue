@@ -34,6 +34,7 @@ const LABELS: Record<SectionName, string> = {
 	levels: "server.tabs.levels",
 	economy: "server.tabs.economySettings",
 	tempVoice: "server.tabs.tempVoice",
+	starboard: "server.tabs.starboard",
 };
 
 const props = defineProps<{ guild: GuildDetails }>();

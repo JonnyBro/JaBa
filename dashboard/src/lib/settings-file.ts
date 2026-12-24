@@ -4,6 +4,7 @@ import {
 	getHoneypot,
 	getLevels,
 	getModLog,
+	getStarboard,
 	getTempVoice,
 	getTickets,
 	getWarns,
@@ -13,6 +14,7 @@ import {
 	updateHoneypot,
 	updateLevels,
 	updateModLog,
+	updateStarboard,
 	updateTempVoice,
 	updateTicketSettings,
 	updateWarnSettings,
@@ -26,6 +28,7 @@ import type {
 	HoneypotSettings,
 	LevelSettings,
 	ModLogSettings,
+	StarboardSettings,
 	TempVoiceSettings,
 	TicketSettings,
 	WarnSettings,
@@ -44,6 +47,7 @@ type Sections = {
 	levels: LevelSettings;
 	economy: EconomySettings;
 	tempVoice: TempVoiceSettings;
+	starboard: StarboardSettings;
 };
 
 export type SectionName = keyof Sections;
@@ -86,6 +90,7 @@ const SAVE: { [K in SectionName]: (guildId: string, body: Sections[K]) => Promis
 	levels: updateLevels,
 	economy: updateEconomySettings,
 	tempVoice: updateTempVoice,
+	starboard: updateStarboard,
 };
 
 const SECTION_NAMES = Object.keys(SAVE) as SectionName[];
@@ -131,13 +136,14 @@ const ADAPT: { [K in SectionName]: (settings: Sections[K], resolver: Resolver) =
 	},
 	economy: s => s,
 	tempVoice: (s, r) => ({ ...s, channels: r.channels(s.channels) }),
+	starboard: (s, r) => ({ ...s, channel: r.channel(s.channel), ignoredChannels: r.channels(s.ignoredChannels) }),
 };
 
 const toNames = (items: { id: string; name: string }[]): Names =>
 	Object.fromEntries(items.map(({ id, name }) => [id, name]));
 
 const readSettings = async (guild: GuildDetails) => {
-	const [warns, modlog, honeypot, tickets, greetings, levels, economy, tempVoice] = await Promise.all([
+	const [warns, modlog, honeypot, tickets, greetings, levels, economy, tempVoice, starboard] = await Promise.all([
 		getWarns(guild.id),
 		getModLog(guild.id),
 		getHoneypot(guild.id),
@@ -146,6 +152,7 @@ const readSettings = async (guild: GuildDetails) => {
 		getLevels(guild.id),
 		getEconomySettings(guild.id),
 		getTempVoice(guild.id),
+		getStarboard(guild.id),
 	]);
 
 	const sections: Sections = {
@@ -169,6 +176,7 @@ const readSettings = async (guild: GuildDetails) => {
 		},
 		economy: economy.settings,
 		tempVoice: tempVoice.settings,
+		starboard: starboard.settings,
 	};
 	const known: Known = {
 		channels: toNames([...guild.channels, ...guild.voiceChannels]),

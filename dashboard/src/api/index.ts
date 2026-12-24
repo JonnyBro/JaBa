@@ -41,6 +41,7 @@ import type {
 	GuildHoneypot,
 	GuildModLog,
 	GuildSettings,
+	GuildStarboard,
 	GuildTempVoice,
 	GuildWarns,
 	GuildShop,
@@ -79,6 +80,7 @@ import type {
 	ShopItem,
 	ShopItemInput,
 	Ticket,
+	StarboardSettings,
 	TempVoiceSettings,
 	TicketSettings,
 } from "./types";
@@ -175,6 +177,11 @@ export const removeWarn = async (id: string, warnId: string) =>
 export const getTempVoice = (id: string) => get<GuildTempVoice>(guildUrl(id, "/temp-voice"));
 export const updateTempVoice = async (id: string, body: TempVoiceSettings) =>
 	(await api.put<Response<TempVoiceSettings>>(guildUrl(id, "/temp-voice"), body)).data.data;
+
+// Starboard
+export const getStarboard = (id: string) => get<GuildStarboard>(guildUrl(id, "/starboard"));
+export const updateStarboard = async (id: string, body: StarboardSettings) =>
+	(await api.put<Response<StarboardSettings>>(guildUrl(id, "/starboard"), body)).data.data;
 
 // Tickets
 export const getTickets = (id: string) => get<GuildTickets>(guildUrl(id, "/tickets"));

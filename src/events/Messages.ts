@@ -1,25 +1,18 @@
-import { getUsername, shortenString, translateContext } from "@/helpers/functions.js";
+import { getUsername, translateContext } from "@/helpers/functions.js";
 import { addXp, handleLevelUp, rollXp } from "@/helpers/levels.js";
 import logger from "@/helpers/logger.js";
+import { addMessageContent } from "@/helpers/message-copy.js";
 import { recordActivity } from "@/services/activity-stats/index.js";
 import { componentRouter } from "@/utils/component-router.js";
-import { addTextWithThumbnail, containerMessage, createContainer, createText } from "@/utils/create-container.js";
+import { addTextWithThumbnail, containerMessage, createContainer } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
-import {
-	ActionRowBuilder,
-	ButtonBuilder,
-	ButtonStyle,
-	GuildTextBasedChannel,
-	MediaGalleryItemBuilder,
-	Message,
-} from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, GuildTextBasedChannel, Message } from "discord.js";
 
 const client = useClient();
 const XP_COOLDOWN_PRUNE_SIZE = 1000;
 const xpCooldown = new Map<string, number>();
 const QUOTE_REGEXP = /discord\.com\/channels\/(?<guildId>\d+)\/(?<channelId>\d+)\/(?<messageId>\d+)/g;
 const DELETE_BUTTON_ID = "QUOTE_DELETE";
-const QUOTE_LENGTH = 3000;
 
 export const data = {
 	name: "messageCreate",
@@ -73,21 +66,7 @@ const handleLinkQuote = async (message: Message) => {
 
 		const container = addTextWithThumbnail(createContainer(), header, msg.author.displayAvatarURL());
 
-		if (msg.content) container.addTextDisplayComponents(createText(shortenString(msg.content, QUOTE_LENGTH)));
-
-		const images = msg.attachments.filter(a => a.contentType?.startsWith("image/")).first(10);
-		if (images.length)
-			container.addMediaGalleryComponents(gallery =>
-				gallery.addItems(images.map(image => new MediaGalleryItemBuilder().setURL(image.url))),
-			);
-
-		const files = msg.attachments.filter(a => !a.contentType?.startsWith("image/"));
-		if (files.size) {
-			const attached = await translateContext(message, "misc:QUOTE_ATTACHED");
-			const links = files.map(a => `[${a.name}](${a.url})`).join(", ");
-
-			container.addTextDisplayComponents(createText(`-# ${attached}: ${links}`));
-		}
+		await addMessageContent(container, msg, message);
 
 		container.addActionRowComponents(
 			new ActionRowBuilder<ButtonBuilder>().addComponents(

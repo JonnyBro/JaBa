@@ -24,6 +24,7 @@ import pollsRoutes from "./polls.js";
 import scheduledRoutes from "./scheduled.js";
 import settingsRoutes from "./settings.js";
 import shopRoutes from "./shop.js";
+import starboardRoutes from "./starboard.js";
 import tempVoiceRoutes from "./temp-voice.js";
 import ticketsRoutes from "./tickets.js";
 import warnsRoutes from "./warns.js";
@@ -68,6 +69,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 		await manage.register(economyStatsRoutes);
 		await manage.register(activityRoutes);
 		await manage.register(tempVoiceRoutes);
+		await manage.register(starboardRoutes);
 		await manage.register(ticketsRoutes);
 		await manage.register(warnsRoutes);
 		await manage.register(modlogRoutes);

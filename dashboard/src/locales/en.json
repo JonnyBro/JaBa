@@ -103,7 +103,8 @@
 			"emojis": "Emojis",
 			"economySettings": "Economy settings",
 			"stats": "Statistics",
-			"tempVoice": "Temporary channels"
+			"tempVoice": "Temporary channels",
+			"starboard": "Starboard"
 		},
 		"groups": {
 			"server": "Server",
@@ -123,7 +124,7 @@
 	},
 	"settingsFile": {
 		"title": "Export and import",
-		"hint": "Save the settings to a file to keep a copy or move them to another server. Includes everything on this page, warns, mod log, honeypot, tickets, greetings, levels, temporary channels and economy settings. The shop, game servers and scheduled messages aren't included.",
+		"hint": "Save the settings to a file to keep a copy or move them to another server. Includes everything on this page, warns, mod log, honeypot, tickets, greetings, levels, temporary channels, starboard and economy settings. The shop, game servers and scheduled messages aren't included.",
 		"export": "Export",
 		"import": "Import",
 		"importFrom": "Settings from {name}",
@@ -664,6 +665,19 @@
 		"limitHint": "From 0 to 99, 0 is no limit. The owner can change the name, limit and bitrate, lock or hide the channel, invite and kick members with the buttons in its chat.",
 		"saved": "Temporary channels saved"
 	},
+	"starboard": {
+		"title": "Starboard",
+		"hint": "The bot copies messages with enough reactions to a separate channel and keeps the counter up to date. The copy gets deleted when all the reactions or the message itself are gone.",
+		"channel": "Starboard channel",
+		"count": "Reactions needed",
+		"countHint": "From 1 to 100. Reactions left before you set this up count too, once someone adds a new one.",
+		"emoji": "Emoji",
+		"emojiHint": "Type a regular emoji or pick one from this server.",
+		"selfStar": "Count the author's own reaction",
+		"ignoredTitle": "Ignored channels",
+		"ignoredHint": "Messages from these channels and their threads don't get on the board. Private threads never do, channels hidden from everyone don't if the board is public, and age-restricted ones don't if the board isn't age-restricted.",
+		"saved": "Starboard saved"
+	},
 	"messages": {
 		"channel": "Channel",
 		"color": "Color strip",
@@ -765,7 +779,8 @@
 			"emoji.rename": "renamed an emoji",
 			"emoji.delete": "deleted an emoji",
 			"economy.settings": "changed the economy settings",
-			"tempvoice.settings": "changed the temporary channels"
+			"tempvoice.settings": "changed the temporary channels",
+			"starboard.settings": "changed the starboard"
 		}
 	},
 	"music": {

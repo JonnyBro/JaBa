@@ -159,6 +159,21 @@ export interface TempVoiceSettings {
 	limit: number;
 }
 
+export const STARBOARD_DEFAULT_EMOJI = "⭐";
+
+export interface StarboardSettings {
+	/** Null turns the starboard off */
+	channel: string | null;
+	/** A regular emoji or a server one like <:name:id> */
+	emoji: string;
+	/** Reactions needed to get on the board */
+	count: number;
+	/** Count the reaction of the message's author */
+	selfStar: boolean;
+	/** Threads inside them are skipped too */
+	ignoredChannels: string[];
+}
+
 type BetSettings = { enabled: boolean; minBet: number; maxBet: number };
 
 export interface EconomySettings {
@@ -202,6 +217,7 @@ export interface GuildPlugins {
 	honeypot: HoneypotSettings;
 	economy: EconomySettings;
 	tempVoice: TempVoiceSettings;
+	starboard: StarboardSettings;
 }
 
 export interface IGuildSchema {
@@ -364,6 +380,17 @@ const tempVoiceSchema = new Schema<TempVoiceSettings>(
 	{ _id: false },
 );
 
+const starboardSchema = new Schema<StarboardSettings>(
+	{
+		channel: { type: String, default: null },
+		emoji: { type: String, default: STARBOARD_DEFAULT_EMOJI },
+		count: { type: Number, default: 3, min: 1 },
+		selfStar: { type: Boolean, default: false },
+		ignoredChannels: { type: [String], default: [] },
+	},
+	{ _id: false },
+);
+
 const economySchema = new Schema<EconomySettings>(
 	Object.fromEntries(
 		Object.entries(ECONOMY_DEFAULTS).map(([name, defaults]) => {
@@ -390,6 +417,7 @@ const pluginsSchema = new Schema(
 		honeypot: { type: honeypotSchema, default: () => ({}) },
 		economy: { type: economySchema, default: () => ({}) },
 		tempVoice: { type: tempVoiceSchema, default: () => ({}) },
+		starboard: { type: starboardSchema, default: () => ({}) },
 	},
 	{ _id: false },
 );
