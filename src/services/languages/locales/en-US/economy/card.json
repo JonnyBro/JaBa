@@ -65,8 +65,8 @@
 		"streamer": "Share your screen for {{target}} hours",
 		"face": "Spend {{target}} hours with your camera on",
 		"soul": "Get {{target}} reputation",
-		"recruiter": "Invite {{target}} people who stay for a week",
-		"ambassador": "Invite {{target}} people who stay for a week",
+		"recruiter": "Invite {{target}} people",
+		"ambassador": "Invite {{target}} people",
 		"lucky": "Win the lottery",
 		"patron": "Chip in for a server goal that gets reached"
 	}

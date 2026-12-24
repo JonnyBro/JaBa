@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { getProfile, updateProfile } from "@/api";
+import LeaveGuard from "@/components/common/LeaveGuard.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/plugins/axios";
 import { LoaderCircle, Save } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -29,13 +30,23 @@ const birthdate = ref("");
 
 watch(
 	() => profile.data.value,
-	data => {
+	(data, before) => {
 		if (!data) return;
-		bio.value = data.bio ?? "";
-		birthdate.value = toDateInput(data.birthdate);
+		// Each part is saved on its own, that shouldn't undo what is typed in the other one
+		if (!before || bio.value.trim() === (data.bio ?? "") || bio.value === (before.bio ?? ""))
+			bio.value = data.bio ?? "";
+		if (!before || birthdate.value === toDateInput(before.birthdate) || data.birthdate !== before.birthdate)
+			birthdate.value = toDateInput(data.birthdate);
 	},
 	{ immediate: true },
 );
+
+const isDirty = computed(() => {
+	const data = profile.data.value;
+	if (!data) return false;
+
+	return bio.value.trim() !== (data.bio ?? "") || birthdate.value !== toDateInput(data.birthdate);
+});
 
 const saved = async () => {
 	toast.success(t("profile.saved"));
@@ -72,6 +83,7 @@ const saveHideAge = useMutation({
 	<Skeleton v-if="!profile.data.value" class="h-48" />
 
 	<section v-else class="grid gap-4 lg:grid-cols-2">
+		<LeaveGuard :dirty="isDirty" />
 		<form class="hud-panel space-y-3 p-4" @submit.prevent="saveBio.mutate()">
 			<Label for="bio" class="hud-title text-lg">{{ $t("profile.bio") }}</Label>
 			<textarea

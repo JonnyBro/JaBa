@@ -3,6 +3,7 @@ import { getTickets, sendTicketPanel, updateTicketSettings } from "@/api";
 import type { GuildDetails, TicketSettings } from "@/api/types";
 import ErrorState from "@/components/common/ErrorState.vue";
 import FormActions from "@/components/common/FormActions.vue";
+import LeaveGuard from "@/components/common/LeaveGuard.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
 import MentionTextarea from "@/components/server/MentionTextarea.vue";
 import MessagePreview from "@/components/server/MessagePreview.vue";
@@ -79,6 +80,9 @@ const text = ref("");
 const label = ref("");
 const emoji = ref("");
 
+const panel = computed(() => JSON.stringify([text.value.trim(), label.value.trim(), emoji.value.trim()]));
+const sentPanel = ref(panel.value);
+
 const canSend = computed(() => Boolean(channelId.value && text.value.trim() && label.value.trim()));
 
 const send = useMutation({
@@ -89,8 +93,10 @@ const send = useMutation({
 			label: label.value,
 			emoji: emoji.value || undefined,
 		}),
-	onSuccess: ({ url }) =>
-		toast.success(t("tickets.sent"), { action: { label: t("common.open"), onClick: () => window.open(url) } }),
+	onSuccess: ({ url }) => {
+		sentPanel.value = panel.value;
+		toast.success(t("tickets.sent"), { action: { label: t("common.open"), onClick: () => window.open(url) } });
+	},
 	onError: error => toast.error(getErrorMessage(error)),
 });
 </script>
@@ -159,6 +165,8 @@ const send = useMutation({
 
 		<div class="grid gap-6 lg:grid-cols-2">
 			<form class="hud-panel space-y-4 p-4" @submit.prevent="send.mutate()">
+				<!-- The settings above ask on their own, one question is enough -->
+				<LeaveGuard :dirty="!isDirty && panel !== sentPanel" />
 				<p class="text-muted-foreground">{{ $t("tickets.intro") }}</p>
 
 				<div class="space-y-2">

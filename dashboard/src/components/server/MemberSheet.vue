@@ -4,6 +4,7 @@ import type { Economy, ModerationAction } from "@/api/types";
 import ConfirmDialog from "@/components/common/ConfirmDialog.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
 import Hint from "@/components/common/Hint.vue";
+import LeaveGuard from "@/components/common/LeaveGuard.vue";
 import UserAvatar from "@/components/common/UserAvatar.vue";
 import MemberInventory from "@/components/server/MemberInventory.vue";
 import MemberWarns from "@/components/server/MemberWarns.vue";
@@ -26,7 +27,7 @@ import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
 import { getErrorMessage } from "@/plugins/axios";
 import { Ban, Clock, LoaderCircle, RotateCcw, Save, UserX } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { computed, reactive, ref, watch } from "vue";
+import { computed, reactive, ref, useTemplateRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -40,10 +41,18 @@ const userId = defineModel<string | null>("userId", { required: true });
 const { t } = useI18n();
 const queryClient = useQueryClient();
 
+const guard = useTemplateRef("guard");
+const isInventoryDirty = ref(false);
+watch(userId, () => (isInventoryDirty.value = false));
+
+const close = async () => {
+	if (await guard.value!.ask()) userId.value = null;
+};
+
 const open = computed({
 	get: () => Boolean(userId.value),
 	set: value => {
-		if (!value) userId.value = null;
+		if (!value) void close();
 	},
 });
 
@@ -291,6 +300,7 @@ const timeoutLabel = (value: number) =>
 						:guild-id="guildId"
 						:user-id="member.data.value.id"
 						:inventory="member.data.value.inventory"
+						@dirty="isInventoryDirty = $event"
 					/>
 
 					<MemberWarns
@@ -328,6 +338,8 @@ const timeoutLabel = (value: number) =>
 			</template>
 		</SheetContent>
 	</Sheet>
+
+	<LeaveGuard ref="guard" :dirty="Boolean(userId) && (isDirty || isInventoryDirty)" />
 
 	<ConfirmDialog
 		v-model:open="resetOpen"

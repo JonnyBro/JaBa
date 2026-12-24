@@ -15,6 +15,7 @@ import type {
 	ScheduledMessage,
 	SentMessage,
 } from "@/api/types";
+import LeaveGuard from "@/components/common/LeaveGuard.vue";
 import BlocksEditor from "@/components/server/BlocksEditor.vue";
 import ButtonsEditor from "@/components/server/ButtonsEditor.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
@@ -176,6 +177,22 @@ const onPaste = (event: ClipboardEvent) => {
 	addFiles([...event.clipboardData.files]);
 };
 
+const state = computed(() =>
+	JSON.stringify({
+		text: plain.value ? content.value : cleaned.value,
+		buttons: plain.value ? cleanedButtons.value : [],
+		files: files.value.map(file => file.key),
+		color: accent.value,
+		sendAt: later.value ? [sendAt.value, repeat.value] : null,
+	}),
+);
+/** What is already sent or saved */
+const savedState = ref(state.value);
+const isEmpty = computed(() => !files.value.length && !(plain.value ? content.value.trim() : cleaned.value.length));
+const isDirty = computed(
+	() => state.value !== savedState.value && !(isEmpty.value && !editing.value && !editingScheduled.value),
+);
+
 const reset = (message: SentMessage | ScheduledMessage | null) => {
 	dropFiles(() => true);
 
@@ -199,6 +216,7 @@ const reset = (message: SentMessage | ScheduledMessage | null) => {
 		? (JSON.parse(JSON.stringify(message.blocks)) as MessageBlock[])
 		: [{ type: "text", content: "" }];
 	files.value = message?.files.map(fromSent) ?? [];
+	savedState.value = state.value;
 };
 
 onBeforeUnmount(() => files.value.forEach(releaseFile));
@@ -267,6 +285,7 @@ const send = useMutation({
 			action: { label: t("common.open"), onClick: () => window.open(url) },
 		});
 		if (editing.value) reset(null);
+		else savedState.value = state.value;
 	},
 	onError: error => toast.error(getErrorMessage(error)),
 });
@@ -314,6 +333,7 @@ const preview = computed(() => {
 <template>
 	<div class="grid gap-6 lg:grid-cols-2">
 		<div class="space-y-4">
+			<LeaveGuard :dirty="isDirty" />
 			<div v-if="editing" class="hud-panel flex flex-wrap items-center gap-2 p-4">
 				<p class="mr-auto min-w-0 truncate">{{ $t("messages.editing", { channel: editingChannel }) }}</p>
 				<Button as="a" variant="ghost" size="sm" :href="editing.url" target="_blank" rel="noopener">

@@ -14,6 +14,7 @@ import { toast } from "vue-sonner";
 const MAX_QUANTITY = 1_000_000;
 
 const props = defineProps<{ guildId: string; userId: string; inventory: InventoryEntry[] }>();
+const emit = defineEmits<{ dirty: [value: boolean] }>();
 
 const { t } = useI18n();
 const queryClient = useQueryClient();
@@ -49,6 +50,7 @@ const isValid = computed(() =>
 	),
 );
 const isDirty = computed(() => JSON.stringify(payload.value) !== JSON.stringify(props.inventory));
+watch(isDirty, value => emit("dirty", value));
 
 const unused = computed(() => holdable.value.filter(item => !rows.value.some(row => row.item === item.id)));
 
