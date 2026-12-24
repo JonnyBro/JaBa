@@ -1,6 +1,7 @@
 import logger from "@/helpers/logger.js";
 import { CronTaskData } from "@/types.js";
 import { CronJob } from "cron";
+import { setTimeout as sleep } from "node:timers/promises";
 
 type JobInfo = {
 	job: CronJob;
@@ -84,6 +85,14 @@ export class CronManager {
 			lastError: info.lastError,
 			nextRun: info.job.nextDate().toMillis(),
 		}));
+	}
+
+	/** Stops the schedule and waits for the tasks that are running right now */
+	async finish() {
+		const jobs = [...this.jobs.values()];
+		this.stopAll();
+
+		while (jobs.some(job => job.isRunning)) await sleep(100);
 	}
 
 	stopAll() {

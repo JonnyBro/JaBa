@@ -1,5 +1,6 @@
 import { CLIENT_ALLOWED_MENTIONS, CLIENT_INTENTS, CLIENT_PARTIALS } from "@/constants/index.js";
 import logger from "@/helpers/logger.js";
+import { shutdown } from "@/helpers/shutdown.js";
 import { ExtendedClient } from "@/structures/client.js";
 
 const client = new ExtendedClient({
@@ -10,10 +11,8 @@ const client = new ExtendedClient({
 
 client.init();
 
-client
-	.on("disconnect", () => logger.warn("Bot disconnected."))
-	.on("reconnecting", () => logger.warn("Bot is reconnecting..."))
-	.on("warn", logger.warn)
-	.on("error", logger.error);
+client.on("warn", logger.warn).on("error", logger.error);
 
 process.on("unhandledRejection", logger.error).on("uncaughtException", logger.error);
+
+for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => void shutdown(client, signal));

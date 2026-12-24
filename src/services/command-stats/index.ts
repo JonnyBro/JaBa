@@ -12,7 +12,7 @@ export const recordCommandUsage = (command: string) => {
 	pending.set(key, (pending.get(key) ?? 0) + 1);
 };
 
-const flush = async () => {
+export const flushCommandStats = async () => {
 	if (!pending.size) return;
 
 	const entries = [...pending.entries()];
@@ -27,4 +27,4 @@ const flush = async () => {
 	).catch(error => logger.warn("[Stats] Failed to save command usage:", error));
 };
 
-export const startCommandStats = () => setInterval(() => void flush(), FLUSH_INTERVAL).unref();
+export const startCommandStats = () => setInterval(() => void flushCommandStats(), FLUSH_INTERVAL).unref();
