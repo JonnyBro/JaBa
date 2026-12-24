@@ -1,4 +1,4 @@
-import { handleNodeReady } from "@/helpers/music-resume.js";
+import { handleNodeReady } from "@/helpers/music/music-resume.js";
 import { LavalinkNode } from "lavalink-client";
 
 export const data = {

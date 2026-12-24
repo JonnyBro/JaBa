@@ -8,7 +8,7 @@ import {
 	MAX_REASON,
 	removeWarn,
 	shortId,
-} from "@/helpers/warns.js";
+} from "@/helpers/moderation/warns.js";
 import { AutocompleteProps, CommandData, SlashCommandProps } from "@/types.js";
 import { containerMessage, createContainer, createSeparator, createText } from "@/utils/create-container.js";
 import {

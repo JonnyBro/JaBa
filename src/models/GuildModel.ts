@@ -1,4 +1,4 @@
-import type { Block } from "@/helpers/message-blocks.js";
+import type { Block } from "@/helpers/messages/message-blocks.js";
 import { forgetGuildSettings } from "@/services/guild-settings/index.js";
 import useClient from "@/utils/use-client.js";
 import { model, Schema } from "mongoose";

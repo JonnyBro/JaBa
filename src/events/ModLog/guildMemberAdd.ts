@@ -1,4 +1,4 @@
-import { COLORS, formatUser, postModLog, timestamp } from "@/helpers/modlog.js";
+import { COLORS, formatUser, postModLog, timestamp } from "@/helpers/moderation/modlog.js";
 import { GuildMember } from "discord.js";
 
 export const data = {

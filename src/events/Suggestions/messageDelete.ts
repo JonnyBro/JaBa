@@ -1,4 +1,4 @@
-import { forgetSuggestions } from "@/helpers/suggestions.js";
+import { forgetSuggestions } from "@/helpers/community/suggestions.js";
 import { Message, PartialMessage } from "discord.js";
 
 export const data = {

@@ -1,4 +1,4 @@
-import { deleteHistory, drawHistory, getHistory, isHistoryRange } from "@/helpers/game-server-history.js";
+import { deleteHistory, drawHistory, getHistory, isHistoryRange } from "@/helpers/game-servers/game-server-history.js";
 import {
 	addServer,
 	checkHost,
@@ -18,7 +18,7 @@ import {
 	queryServer,
 	renderStatus,
 	ServerInput,
-} from "@/helpers/game-servers.js";
+} from "@/helpers/game-servers/game-servers.js";
 import GameServerModel, { GameServerFieldEntry, GameServerState, IGameServer } from "@/models/GameServerModel.js";
 import { Guild } from "discord.js";
 import { FastifyInstance } from "fastify";

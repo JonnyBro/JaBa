@@ -1,6 +1,6 @@
 import { editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
-import { findLyrics, lyricsText, LyricsUnavailableError } from "@/helpers/lyrics.js";
-import { formatTrack, searchTracks } from "@/helpers/music.js";
+import { findLyrics, lyricsText, LyricsUnavailableError } from "@/helpers/music/lyrics.js";
+import { formatTrack, searchTracks } from "@/helpers/music/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { createContainer, createFooter, createSeparator, createText } from "@/utils/create-container.js";

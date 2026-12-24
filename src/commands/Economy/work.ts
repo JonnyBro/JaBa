@@ -1,10 +1,10 @@
-import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy.js";
-import { getEconomySettings } from "@/helpers/economy-settings.js";
+import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy/economy.js";
+import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { PROJECT_ROOT } from "@/constants/index.js";
 import { editReplyError, formatReply, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
-import { currentJob, rollShift } from "@/helpers/jobs.js";
-import { getPetBonus } from "@/helpers/pets.js";
-import { hasEffect } from "@/helpers/shop.js";
+import { currentJob, rollShift } from "@/helpers/economy/jobs.js";
+import { getPetBonus } from "@/helpers/economy/pets.js";
+import { hasEffect } from "@/helpers/economy/shop.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";

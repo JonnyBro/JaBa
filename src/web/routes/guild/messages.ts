@@ -4,8 +4,8 @@ import {
 	getMentions,
 	parseMessage,
 	sendDashboardMessage,
-} from "@/helpers/dashboard-messages.js";
-import { readButtons, readContainer, SentFile } from "@/helpers/message-blocks.js";
+} from "@/helpers/messages/dashboard-messages.js";
+import { readButtons, readContainer, SentFile } from "@/helpers/messages/message-blocks.js";
 import AuditLogModel from "@/models/AuditLogModel.js";
 import useClient from "@/utils/use-client.js";
 import { Message, MessageFlags, PermissionsBitField } from "discord.js";

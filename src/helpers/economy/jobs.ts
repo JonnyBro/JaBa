@@ -1,4 +1,4 @@
-import { transaction, updateMember } from "@/helpers/economy.js";
+import { transaction, updateMember } from "@/helpers/economy/economy.js";
 import { randomNum } from "@/helpers/functions.js";
 import { IMemberSchema } from "@/models/MemberModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";

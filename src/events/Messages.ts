@@ -1,7 +1,7 @@
 import { getUsername, replyError, translateContext } from "@/helpers/functions.js";
-import { addXp, handleLevelUp, rollXp } from "@/helpers/levels.js";
+import { addXp, handleLevelUp, rollXp } from "@/helpers/community/levels.js";
 import logger from "@/helpers/logger.js";
-import { addMessageContent } from "@/helpers/message-copy.js";
+import { addMessageContent } from "@/helpers/messages/message-copy.js";
 import { recordActivity } from "@/services/activity-stats/index.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { addTextWithThumbnail, containerMessage, createContainer } from "@/utils/create-container.js";

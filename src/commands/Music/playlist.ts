@@ -1,6 +1,6 @@
 import { editReplyError, editReplySuccess, getLocalizedDesc, shortenString } from "@/helpers/functions.js";
-import { checkVoice } from "@/helpers/music.js";
-import { findPlaylist, playPlaylist } from "@/helpers/playlists.js";
+import { checkVoice } from "@/helpers/music/music.js";
+import { findPlaylist, playPlaylist } from "@/helpers/music/playlists.js";
 import PlaylistModel from "@/models/PlaylistModel.js";
 import { AutocompleteProps, CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";

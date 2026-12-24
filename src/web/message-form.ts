@@ -1,4 +1,4 @@
-import { SentFile } from "@/helpers/message-blocks.js";
+import { SentFile } from "@/helpers/messages/message-blocks.js";
 import { transliterate } from "@/helpers/transliterate.js";
 import { FastifyRequest } from "fastify";
 

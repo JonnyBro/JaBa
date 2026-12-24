@@ -9,7 +9,7 @@ import {
 	queryServer,
 	renderStatus,
 	toStatusMessage,
-} from "@/helpers/game-servers.js";
+} from "@/helpers/game-servers/game-servers.js";
 import { AutocompleteProps, CommandData, SlashCommandProps } from "@/types.js";
 import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionContextType } from "discord.js";
 

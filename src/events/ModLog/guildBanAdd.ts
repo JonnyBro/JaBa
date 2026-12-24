@@ -1,4 +1,4 @@
-import { COLORS, findAuditEntry, formatUser, postModLog } from "@/helpers/modlog.js";
+import { COLORS, findAuditEntry, formatUser, postModLog } from "@/helpers/moderation/modlog.js";
 import { AuditLogEvent, GuildBan } from "discord.js";
 
 export const data = {

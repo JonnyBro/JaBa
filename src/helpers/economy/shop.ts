@@ -1,4 +1,4 @@
-import { giveCredits, takeCredits, updateMember } from "@/helpers/economy.js";
+import { giveCredits, takeCredits, updateMember } from "@/helpers/economy/economy.js";
 import { getNoun, translateContext } from "@/helpers/functions.js";
 import { IMemberSchema } from "@/models/MemberModel.js";
 import ShopItemModel, { IShopItemSchema, ShopEffect } from "@/models/ShopItemModel.js";

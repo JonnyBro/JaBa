@@ -1,6 +1,6 @@
 import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { COLORS, postModLog } from "@/helpers/modlog.js";
+import { COLORS, postModLog } from "@/helpers/moderation/modlog.js";
 import { WarnRule, WarnSettings } from "@/models/GuildModel.js";
 import WarnModel, { IWarnSchema } from "@/models/WarnModel.js";
 import { createContainer, createText } from "@/utils/create-container.js";

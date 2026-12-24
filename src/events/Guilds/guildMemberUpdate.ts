@@ -1,4 +1,4 @@
-import { giveAutoroles } from "@/helpers/greetings.js";
+import { giveAutoroles } from "@/helpers/messages/greetings.js";
 import { GuildMember, PartialGuildMember } from "discord.js";
 
 export const data = {

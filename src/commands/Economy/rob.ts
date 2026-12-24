@@ -1,5 +1,5 @@
-import { claimCooldown, cooldownTime, formatCredits, giveCredits, takeCredits } from "@/helpers/economy.js";
-import { getEconomySettings } from "@/helpers/economy-settings.js";
+import { claimCooldown, cooldownTime, formatCredits, giveCredits, takeCredits } from "@/helpers/economy/economy.js";
+import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import {
 	editReplyError,
 	editReplySuccess,
@@ -8,8 +8,8 @@ import {
 	randomNum,
 	translateContext,
 } from "@/helpers/functions.js";
-import { petLabel, rollGuard } from "@/helpers/pets.js";
-import { hasEffect } from "@/helpers/shop.js";
+import { petLabel, rollGuard } from "@/helpers/economy/pets.js";
+import { hasEffect } from "@/helpers/economy/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
 import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionContextType } from "discord.js";

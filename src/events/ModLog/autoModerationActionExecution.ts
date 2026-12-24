@@ -1,4 +1,4 @@
-import { handleAutoModAction } from "@/helpers/automod.js";
+import { handleAutoModAction } from "@/helpers/moderation/automod.js";
 import logger from "@/helpers/logger.js";
 import { AutoModerationActionExecution } from "discord.js";
 

@@ -1,5 +1,5 @@
 import { translateContext } from "@/helpers/functions.js";
-import { MAX_CHANNEL_NAME, MAX_USER_LIMIT, TEMP_VOICE_PERMISSIONS } from "@/helpers/temp-voice.js";
+import { MAX_CHANNEL_NAME, MAX_USER_LIMIT, TEMP_VOICE_PERMISSIONS } from "@/helpers/voice/temp-voice.js";
 import { TempVoiceSettings } from "@/models/GuildModel.js";
 import TempVoiceModel from "@/models/TempVoiceModel.js";
 import useClient from "@/utils/use-client.js";

@@ -9,7 +9,7 @@ import {
 	removeWarn,
 	shortId,
 	Warn,
-} from "@/helpers/warns.js";
+} from "@/helpers/moderation/warns.js";
 import { WARN_ACTIONS, WarnAction, WarnRule, WarnSettings } from "@/models/GuildModel.js";
 import WarnModel from "@/models/WarnModel.js";
 import useClient from "@/utils/use-client.js";

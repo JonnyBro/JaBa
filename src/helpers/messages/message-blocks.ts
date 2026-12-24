@@ -1,4 +1,4 @@
-import { ROLE_BUTTON_ID } from "@/helpers/role-buttons.js";
+import { ROLE_BUTTON_ID } from "@/helpers/messages/role-buttons.js";
 import { createContainer, createSeparator, createText } from "@/utils/create-container.js";
 import {
 	ActionRowBuilder,

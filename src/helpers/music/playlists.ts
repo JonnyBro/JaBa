@@ -1,5 +1,5 @@
-import { getFilesById, resolveFileTrack } from "@/helpers/audio-files.js";
-import { addTracks } from "@/helpers/music.js";
+import { getFilesById, resolveFileTrack } from "@/helpers/music/audio-files.js";
+import { addTracks } from "@/helpers/music/music.js";
 import PlaylistModel, {
 	IPlaylistSchema,
 	MAX_PLAYLIST_NAME,

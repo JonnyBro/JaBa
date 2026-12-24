@@ -1,4 +1,4 @@
-import { getFilePath } from "@/helpers/audio-files.js";
+import { getFilePath } from "@/helpers/music/audio-files.js";
 import AudioFileModel from "@/models/AudioFileModel.js";
 import { FastifyInstance } from "fastify";
 import { createReadStream } from "node:fs";

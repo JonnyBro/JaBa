@@ -1,4 +1,4 @@
-import { formatCredits } from "@/helpers/economy.js";
+import { formatCredits } from "@/helpers/economy/economy.js";
 import { getLocalizedDesc, getNoun, getXpForNextLevel, translateContext } from "@/helpers/functions.js";
 import MemberModel from "@/models/MemberModel.js";
 import UserModel from "@/models/UserModel.js";

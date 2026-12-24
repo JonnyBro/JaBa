@@ -9,7 +9,7 @@ import {
 	MAX_POLL_QUESTION,
 	MIN_POLL_DURATION,
 	renderPoll,
-} from "@/helpers/polls.js";
+} from "@/helpers/community/polls.js";
 import PollModel from "@/models/PollModel.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import {

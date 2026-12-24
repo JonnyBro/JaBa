@@ -1,5 +1,5 @@
-import { formatCredits, giveCredits, takeCredits } from "@/helpers/economy.js";
-import { checkBet } from "@/helpers/economy-settings.js";
+import { formatCredits, giveCredits, takeCredits } from "@/helpers/economy/economy.js";
+import { checkBet } from "@/helpers/economy/economy-settings.js";
 import {
 	editReplyError,
 	getLocalizations,

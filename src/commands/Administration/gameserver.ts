@@ -1,5 +1,5 @@
 import { editReplyError, editReplySuccess, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
-import { deleteHistory } from "@/helpers/game-server-history.js";
+import { deleteHistory } from "@/helpers/game-servers/game-server-history.js";
 import {
 	addServer,
 	DEFAULT_FIELDS,
@@ -11,7 +11,7 @@ import {
 	MAX_SERVERS,
 	MIN_INTERVAL,
 	parseAddress,
-} from "@/helpers/game-servers.js";
+} from "@/helpers/game-servers/game-servers.js";
 import GameServerModel from "@/models/GameServerModel.js";
 import { AutocompleteProps, CommandData, SlashCommandProps } from "@/types.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";

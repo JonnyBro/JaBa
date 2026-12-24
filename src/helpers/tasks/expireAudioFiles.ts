@@ -1,4 +1,4 @@
-import { expireInactiveFiles } from "@/helpers/audio-files.js";
+import { expireInactiveFiles } from "@/helpers/music/audio-files.js";
 import logger from "@/helpers/logger.js";
 import { CronTaskData } from "@/types.js";
 

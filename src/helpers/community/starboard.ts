@@ -1,6 +1,6 @@
 import { getUsername, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { addMessageContent } from "@/helpers/message-copy.js";
+import { addMessageContent } from "@/helpers/messages/message-copy.js";
 import { StarboardSettings } from "@/models/GuildModel.js";
 import StarboardModel from "@/models/StarboardModel.js";
 import { addTextWithThumbnail, containerMessage, createContainer } from "@/utils/create-container.js";

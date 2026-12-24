@@ -1,5 +1,5 @@
 import { convertTime, editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
-import { formatDuration, formatPlayerSettings, formatTrack, Translate } from "@/helpers/music.js";
+import { formatDuration, formatPlayerSettings, formatTrack, Translate } from "@/helpers/music/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import {

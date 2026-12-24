@@ -1,6 +1,6 @@
 import logger from "@/helpers/logger.js";
-import { isAutoplayEnabled, isChannelEmpty, sendNowPlaying, setAutoplay } from "@/helpers/music.js";
-import { getVoiceStatusOverride, setVoiceStatusOverride, showTrackInStatus } from "@/helpers/voice-status.js";
+import { isAutoplayEnabled, isChannelEmpty, sendNowPlaying, setAutoplay } from "@/helpers/music/music.js";
+import { getVoiceStatusOverride, setVoiceStatusOverride, showTrackInStatus } from "@/helpers/music/voice-status.js";
 import LavalinkSessionModel from "@/models/LavalinkSessionModel.js";
 import PlayerStateModel, { SavedTrack } from "@/models/PlayerStateModel.js";
 import useClient from "@/utils/use-client.js";

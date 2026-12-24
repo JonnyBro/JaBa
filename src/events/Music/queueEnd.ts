@@ -1,7 +1,7 @@
 import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { deleteNowPlaying, getMusicSettings, sendToPlayerChannel } from "@/helpers/music.js";
-import { clearVoiceStatus } from "@/helpers/voice-status.js";
+import { deleteNowPlaying, getMusicSettings, sendToPlayerChannel } from "@/helpers/music/music.js";
+import { clearVoiceStatus } from "@/helpers/music/voice-status.js";
 import { Player } from "lavalink-client";
 
 export const data = {

@@ -1,7 +1,14 @@
-import { getEconomySettings } from "@/helpers/economy-settings.js";
-import { currentJob, JOB_IDS, JOBS, knowsJob, shiftPay } from "@/helpers/jobs.js";
-import { currentPet, feedPrice, findPet, isFull, PET_IDS, petBonuses, PETS, satiety } from "@/helpers/pets.js";
-import { activeEffects, getShopItems, heldQuantity, isInventoryItem, sellPrice, ShopItem } from "@/helpers/shop.js";
+import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
+import { currentJob, JOB_IDS, JOBS, knowsJob, shiftPay } from "@/helpers/economy/jobs.js";
+import { currentPet, feedPrice, findPet, isFull, PET_IDS, petBonuses, PETS, satiety } from "@/helpers/economy/pets.js";
+import {
+	activeEffects,
+	getShopItems,
+	heldQuantity,
+	isInventoryItem,
+	sellPrice,
+	ShopItem,
+} from "@/helpers/economy/shop.js";
 import useClient from "@/utils/use-client.js";
 import { GuildMember } from "discord.js";
 import { FastifyRequest } from "fastify";

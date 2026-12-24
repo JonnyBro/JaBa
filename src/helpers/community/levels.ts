@@ -1,4 +1,4 @@
-import { formatCredits, giveCredits, updateMember } from "@/helpers/economy.js";
+import { formatCredits, giveCredits, updateMember } from "@/helpers/economy/economy.js";
 import { getXpForNextLevel, randomNum, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { XpSettings } from "@/models/GuildModel.js";

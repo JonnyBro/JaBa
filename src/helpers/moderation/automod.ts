@@ -1,6 +1,6 @@
 import { shortenString, translateContext } from "@/helpers/functions.js";
-import { COLORS, formatUser, postModLog, quote } from "@/helpers/modlog.js";
-import { addWarn, canWarn, getWarnSettings } from "@/helpers/warns.js";
+import { COLORS, formatUser, postModLog, quote } from "@/helpers/moderation/modlog.js";
+import { addWarn, canWarn, getWarnSettings } from "@/helpers/moderation/warns.js";
 import { AutoModerationActionExecution, AutoModerationActionType, Guild } from "discord.js";
 import { setTimeout as sleep } from "node:timers/promises";
 

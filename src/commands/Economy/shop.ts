@@ -1,4 +1,4 @@
-import { formatCredits } from "@/helpers/economy.js";
+import { formatCredits } from "@/helpers/economy/economy.js";
 import { getLocalizedDesc, shortenString, translateContext } from "@/helpers/functions.js";
 import {
 	buyItem,
@@ -13,7 +13,7 @@ import {
 	paginate,
 	sellPrice,
 	ShopItem,
-} from "@/helpers/shop.js";
+} from "@/helpers/economy/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { containerMessage, createContainer, createSeparator, createText } from "@/utils/create-container.js";

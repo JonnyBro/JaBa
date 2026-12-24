@@ -1,7 +1,7 @@
-import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy.js";
-import { getEconomySettings } from "@/helpers/economy-settings.js";
+import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy/economy.js";
+import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { editReplyError, formatReply, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
-import { getPetBonus } from "@/helpers/pets.js";
+import { getPetBonus } from "@/helpers/economy/pets.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";

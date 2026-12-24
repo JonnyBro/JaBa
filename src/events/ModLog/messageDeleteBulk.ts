@@ -1,4 +1,4 @@
-import { COLORS, postModLog } from "@/helpers/modlog.js";
+import { COLORS, postModLog } from "@/helpers/moderation/modlog.js";
 import { GuildTextBasedChannel, Message, PartialMessage, ReadonlyCollection, Snowflake } from "discord.js";
 
 export const data = {

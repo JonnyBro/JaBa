@@ -1,4 +1,4 @@
-import { checkEmptyChannel } from "@/helpers/music.js";
+import { checkEmptyChannel } from "@/helpers/music/music.js";
 import { Player } from "lavalink-client";
 
 export const data = {

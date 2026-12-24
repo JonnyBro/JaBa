@@ -1,5 +1,5 @@
 import { editReplyError, editReplySuccess, getLocalizations } from "@/helpers/functions.js";
-import { addToQueue, checkVoice } from "@/helpers/music.js";
+import { addToQueue, checkVoice } from "@/helpers/music/music.js";
 import { MessageContextCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
 import {

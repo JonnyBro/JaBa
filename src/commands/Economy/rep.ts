@@ -1,4 +1,4 @@
-import { cooldownTime, giveRep } from "@/helpers/economy.js";
+import { cooldownTime, giveRep } from "@/helpers/economy/economy.js";
 import { editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionContextType } from "discord.js";

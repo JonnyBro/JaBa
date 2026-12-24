@@ -1,4 +1,4 @@
-import { getEconomySettings } from "@/helpers/economy-settings.js";
+import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { ECONOMY_DEFAULTS, ECONOMY_LIMITS, EconomySettings } from "@/models/GuildModel.js";
 import useClient from "@/utils/use-client.js";
 import { FastifyInstance } from "fastify";

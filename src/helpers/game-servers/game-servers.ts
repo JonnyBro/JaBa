@@ -6,7 +6,7 @@ import {
 	historyPeak,
 	HistoryPoint,
 	recordSample,
-} from "@/helpers/game-server-history.js";
+} from "@/helpers/game-servers/game-server-history.js";
 import logger from "@/helpers/logger.js";
 import GameServerModel, {
 	GAME_SERVER_FIELDS,

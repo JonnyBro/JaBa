@@ -1,5 +1,5 @@
-import { addStarterItems } from "@/helpers/shop-starter.js";
-import { getShopItems, isInventoryItem, MAX_SHOP_ITEMS } from "@/helpers/shop.js";
+import { addStarterItems } from "@/helpers/economy/shop-starter.js";
+import { getShopItems, isInventoryItem, MAX_SHOP_ITEMS } from "@/helpers/economy/shop.js";
 import MemberModel from "@/models/MemberModel.js";
 import ShopItemModel, {
 	IShopItemSchema,

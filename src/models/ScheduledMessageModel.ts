@@ -1,4 +1,4 @@
-import { DashboardMessage } from "@/helpers/dashboard-messages.js";
+import { DashboardMessage } from "@/helpers/messages/dashboard-messages.js";
 import { model, Schema, Types } from "mongoose";
 
 export const REPEATS = ["daily", "weekly"] as const;

@@ -2,7 +2,7 @@ import MongooseAdapter from "@/adapters/database/MongooseAdapter.js";
 import { SUPER_CONTEXT } from "@/constants/index.js";
 import { Handlers } from "@/handlers/index.js";
 import logger from "@/helpers/logger.js";
-import { QueueChangesNotifier } from "@/helpers/music-events.js";
+import { QueueChangesNotifier } from "@/helpers/music/music-events.js";
 import { runMigrations } from "@/migrations/index.js";
 import { loadBotSettings } from "@/services/bot-settings/index.js";
 import { startActivityStats } from "@/services/activity-stats/index.js";
@@ -53,7 +53,7 @@ export class ExtendedClient extends Client<true> {
 			onEmptyQueue: {
 				destroyAfterMs: 60_000,
 				autoPlayFunction: async (player, lastTrack) =>
-					(await import("@/helpers/music.js")).autoPlayFunction(player, lastTrack),
+					(await import("@/helpers/music/music.js")).autoPlayFunction(player, lastTrack),
 			},
 		},
 		queueOptions: {

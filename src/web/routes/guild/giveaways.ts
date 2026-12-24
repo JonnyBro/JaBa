@@ -10,10 +10,10 @@ import {
 	rerollGiveaway,
 	updateParticipants,
 	validateGiveaway,
-} from "@/helpers/giveaways.js";
+} from "@/helpers/community/giveaways.js";
 import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { getShopItems, itemLabel } from "@/helpers/shop.js";
+import { getShopItems, itemLabel } from "@/helpers/economy/shop.js";
 import GiveawayModel, { IGiveawaySchema } from "@/models/GiveawayModel.js";
 import { Guild, GuildMember, PermissionFlagsBits } from "discord.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";

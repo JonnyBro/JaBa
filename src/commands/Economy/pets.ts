@@ -1,4 +1,4 @@
-import { cooldownTime, formatCredits } from "@/helpers/economy.js";
+import { cooldownTime, formatCredits } from "@/helpers/economy/economy.js";
 import { getLocalizedDesc, progressBar, translateContext } from "@/helpers/functions.js";
 import {
 	buyPet,
@@ -19,7 +19,7 @@ import {
 	renamePet,
 	satiety,
 	switchPet,
-} from "@/helpers/pets.js";
+} from "@/helpers/economy/pets.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { containerMessage, createContainer, createSeparator, createText } from "@/utils/create-container.js";

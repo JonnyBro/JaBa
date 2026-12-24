@@ -1,5 +1,5 @@
-import { handleCreatorJoin } from "@/helpers/temp-voice-panel.js";
-import { deleteIfEmpty, getTempVoiceSettings } from "@/helpers/temp-voice.js";
+import { handleCreatorJoin } from "@/helpers/voice/temp-voice-panel.js";
+import { deleteIfEmpty, getTempVoiceSettings } from "@/helpers/voice/temp-voice.js";
 import { ChannelType, VoiceState } from "discord.js";
 
 export const data = {

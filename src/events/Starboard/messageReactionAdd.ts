@@ -1,4 +1,4 @@
-import { handleStarAdd } from "@/helpers/starboard.js";
+import { handleStarAdd } from "@/helpers/community/starboard.js";
 import { MessageReaction, MessageReactionAddEventDetails, PartialMessageReaction, PartialUser, User } from "discord.js";
 
 export const data = {

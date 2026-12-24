@@ -7,7 +7,7 @@ import {
 	getTicketSettings,
 	isTicketStaff,
 	postTicketLog,
-} from "@/helpers/tickets.js";
+} from "@/helpers/community/tickets.js";
 import TicketModel from "@/models/TicketModel.js";
 import { createContainer, createSeparator, createText } from "@/utils/create-container.js";
 import {

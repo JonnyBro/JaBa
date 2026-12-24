@@ -1,6 +1,6 @@
 import { translateContext } from "@/helpers/functions.js";
-import { findLyrics, Lyrics, LyricsUnavailableError } from "@/helpers/lyrics.js";
-import { notifyMusicChange } from "@/helpers/music-events.js";
+import { findLyrics, Lyrics, LyricsUnavailableError } from "@/helpers/music/lyrics.js";
+import { notifyMusicChange } from "@/helpers/music/music-events.js";
 import {
 	addToQueue,
 	checkVoice,
@@ -15,8 +15,8 @@ import {
 	toggleFilter,
 	TRACK_CHANGING_ACTIONS,
 	updateNowPlaying,
-} from "@/helpers/music.js";
-import { appendTracks, createPlaylist, findPlaylist, playPlaylist } from "@/helpers/playlists.js";
+} from "@/helpers/music/music.js";
+import { appendTracks, createPlaylist, findPlaylist, playPlaylist } from "@/helpers/music/playlists.js";
 import { MAX_PLAYLIST_TRACKS } from "@/models/PlaylistModel.js";
 import useClient from "@/utils/use-client.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";

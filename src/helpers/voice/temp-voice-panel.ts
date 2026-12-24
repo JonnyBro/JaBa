@@ -6,7 +6,7 @@ import {
 	createTempChannel,
 	MAX_CHANNEL_NAME,
 	MAX_USER_LIMIT,
-} from "@/helpers/temp-voice.js";
+} from "@/helpers/voice/temp-voice.js";
 import TempVoiceModel, { ITempVoiceSchema } from "@/models/TempVoiceModel.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { containerMessage, createContainer, createSeparator, createText } from "@/utils/create-container.js";

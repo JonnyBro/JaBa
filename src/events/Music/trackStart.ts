@@ -1,4 +1,4 @@
-import { markFilePlayed } from "@/helpers/audio-files.js";
+import { markFilePlayed } from "@/helpers/music/audio-files.js";
 import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import {
@@ -9,9 +9,9 @@ import {
 	TRACK_CHANGING_ACTIONS,
 	sendNowPlaying,
 	updateNowPlaying,
-} from "@/helpers/music.js";
-import { savePlayerState } from "@/helpers/music-resume.js";
-import { showTrackInStatus } from "@/helpers/voice-status.js";
+} from "@/helpers/music/music.js";
+import { savePlayerState } from "@/helpers/music/music-resume.js";
+import { showTrackInStatus } from "@/helpers/music/voice-status.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { MessageFlags } from "discord.js";
 import { Player, Track } from "lavalink-client";

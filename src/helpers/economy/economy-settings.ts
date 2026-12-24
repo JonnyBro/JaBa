@@ -1,4 +1,4 @@
-import { formatCredits } from "@/helpers/economy.js";
+import { formatCredits } from "@/helpers/economy/economy.js";
 import { EconomySettings } from "@/models/GuildModel.js";
 import useClient from "@/utils/use-client.js";
 import { Interaction } from "discord.js";

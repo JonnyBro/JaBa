@@ -1,4 +1,10 @@
-import { answerSuggestion, countVotes, deleteSuggestion, MAX_RESPONSE, suggestionUrl } from "@/helpers/suggestions.js";
+import {
+	answerSuggestion,
+	countVotes,
+	deleteSuggestion,
+	MAX_RESPONSE,
+	suggestionUrl,
+} from "@/helpers/community/suggestions.js";
 import { SuggestionSettings } from "@/models/GuildModel.js";
 import SuggestionModel, { SUGGESTION_STATUSES } from "@/models/SuggestionModel.js";
 import useClient from "@/utils/use-client.js";

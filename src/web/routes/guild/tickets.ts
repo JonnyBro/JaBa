@@ -1,4 +1,10 @@
-import { buildTicketPanel, closeTicket, getTicket, getTicketSettings, reopenTicket } from "@/helpers/tickets.js";
+import {
+	buildTicketPanel,
+	closeTicket,
+	getTicket,
+	getTicketSettings,
+	reopenTicket,
+} from "@/helpers/community/tickets.js";
 import { TicketSettings } from "@/models/GuildModel.js";
 import TicketModel from "@/models/TicketModel.js";
 import useClient from "@/utils/use-client.js";

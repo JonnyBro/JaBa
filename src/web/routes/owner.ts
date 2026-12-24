@@ -1,8 +1,8 @@
-import { followLavalinkLog } from "@/helpers/lavalink-log.js";
-import { getLavalinkMetrics } from "@/helpers/lavalink-metrics.js";
+import { followLavalinkLog } from "@/helpers/music/lavalink-log.js";
+import { getLavalinkMetrics } from "@/helpers/music/lavalink-metrics.js";
 import logger, { getRecentLogs, logEvents } from "@/helpers/logger.js";
-import { notifyMusicChange } from "@/helpers/music-events.js";
-import { destroyPlayer } from "@/helpers/music.js";
+import { notifyMusicChange } from "@/helpers/music/music-events.js";
+import { destroyPlayer } from "@/helpers/music/music.js";
 import { applyPresence } from "@/helpers/presence.js";
 import { getMigrationStatus } from "@/migrations/index.js";
 import BlacklistModel, { BlacklistType } from "@/models/BlacklistModel.js";

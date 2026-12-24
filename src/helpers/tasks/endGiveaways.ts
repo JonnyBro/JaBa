@@ -1,4 +1,4 @@
-import { endGiveaway } from "@/helpers/giveaways.js";
+import { endGiveaway } from "@/helpers/community/giveaways.js";
 import logger from "@/helpers/logger.js";
 import GiveawayModel from "@/models/GiveawayModel.js";
 import { CronTaskData } from "@/types.js";

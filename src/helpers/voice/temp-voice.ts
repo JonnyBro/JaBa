@@ -1,6 +1,6 @@
 import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { destroyPlayer } from "@/helpers/music.js";
+import { destroyPlayer } from "@/helpers/music/music.js";
 import TempVoiceModel, { ITempVoiceSchema } from "@/models/TempVoiceModel.js";
 import useClient from "@/utils/use-client.js";
 import {

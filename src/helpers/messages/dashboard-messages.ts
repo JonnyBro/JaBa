@@ -8,8 +8,8 @@ import {
 	parseButtons,
 	parseColor,
 	resolveFiles,
-} from "@/helpers/message-blocks.js";
-import { isSelfRole } from "@/helpers/role-buttons.js";
+} from "@/helpers/messages/message-blocks.js";
+import { isSelfRole } from "@/helpers/messages/role-buttons.js";
 import { AuditActor, writeAudit } from "@/web/audit.js";
 import { getSendableChannel } from "@/web/channels.js";
 import { MessageFile, uniqueNames } from "@/web/message-form.js";

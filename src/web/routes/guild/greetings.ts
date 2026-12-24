@@ -1,5 +1,5 @@
-import { buildGreeting, GreetingKind } from "@/helpers/greetings.js";
-import { parseBlocks } from "@/helpers/message-blocks.js";
+import { buildGreeting, GreetingKind } from "@/helpers/messages/greetings.js";
+import { parseBlocks } from "@/helpers/messages/message-blocks.js";
 import { GreetingMessage, GreetingSettings } from "@/models/GuildModel.js";
 import useClient from "@/utils/use-client.js";
 import { Guild } from "discord.js";

@@ -1,7 +1,17 @@
-import { formatCredits } from "@/helpers/economy.js";
-import { getEconomySettings } from "@/helpers/economy-settings.js";
+import { formatCredits } from "@/helpers/economy/economy.js";
+import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { getLocalizedDesc, translateContext } from "@/helpers/functions.js";
-import { currentJob, isJob, JOB_IDS, JobId, JOBS, knowsJob, learnJob, shiftPay, switchJob } from "@/helpers/jobs.js";
+import {
+	currentJob,
+	isJob,
+	JOB_IDS,
+	JobId,
+	JOBS,
+	knowsJob,
+	learnJob,
+	shiftPay,
+	switchJob,
+} from "@/helpers/economy/jobs.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { containerMessage, createContainer, createSeparator, createText } from "@/utils/create-container.js";

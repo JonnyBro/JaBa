@@ -1,4 +1,4 @@
-import { showTrackInStatus } from "@/helpers/voice-status.js";
+import { showTrackInStatus } from "@/helpers/music/voice-status.js";
 import { Player, Track } from "lavalink-client";
 
 export const data = {

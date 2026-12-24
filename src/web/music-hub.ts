@@ -1,4 +1,4 @@
-import { musicEvents } from "@/helpers/music-events.js";
+import { musicEvents } from "@/helpers/music/music-events.js";
 import useClient from "@/utils/use-client.js";
 import type { WebSocket } from "@fastify/websocket";
 import { LavalinkManagerEvents } from "lavalink-client";

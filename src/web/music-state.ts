@@ -1,5 +1,5 @@
-import { formatSource, getActiveFilters, isAutoplayEnabled, isDj, MAX_VOLUME } from "@/helpers/music.js";
-import { getVoiceStatusState } from "@/helpers/voice-status.js";
+import { formatSource, getActiveFilters, isAutoplayEnabled, isDj, MAX_VOLUME } from "@/helpers/music/music.js";
+import { getVoiceStatusState } from "@/helpers/music/voice-status.js";
 import useClient from "@/utils/use-client.js";
 import { Guild, User } from "discord.js";
 import { Track, UnresolvedTrack } from "lavalink-client";

@@ -1,6 +1,6 @@
 import dashboardPackageJson from "@/../dashboard/package.json" with { type: "json" };
 import { PROJECT_ROOT, SUPER_CONTEXT } from "@/constants/index.js";
-import { STORAGE_QUOTA } from "@/helpers/audio-files.js";
+import { STORAGE_QUOTA } from "@/helpers/music/audio-files.js";
 import logger from "@/helpers/logger.js";
 import useClient from "@/utils/use-client.js";
 import fastifyCookie from "@fastify/cookie";

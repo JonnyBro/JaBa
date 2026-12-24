@@ -1,4 +1,4 @@
-import { cooldownTime, formatCredits } from "@/helpers/economy.js";
+import { cooldownTime, formatCredits } from "@/helpers/economy/economy.js";
 import { getLocalizedDesc, shortenString, translateContext } from "@/helpers/functions.js";
 import {
 	activeEffects,
@@ -13,7 +13,7 @@ import {
 	sellPrice,
 	ShopItem,
 	useItem,
-} from "@/helpers/shop.js";
+} from "@/helpers/economy/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { containerMessage, createContainer, createSeparator, createText } from "@/utils/create-container.js";

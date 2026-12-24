@@ -1,4 +1,4 @@
-import { LEADERBOARD_SCORES } from "@/helpers/economy.js";
+import { LEADERBOARD_SCORES } from "@/helpers/economy/economy.js";
 import { getXpForNextLevel } from "@/helpers/functions.js";
 import MemberModel from "@/models/MemberModel.js";
 import { FastifyInstance } from "fastify";

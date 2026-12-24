@@ -1,5 +1,5 @@
 import { editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
-import { buildTicketPanel } from "@/helpers/tickets.js";
+import { buildTicketPanel } from "@/helpers/community/tickets.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import {
 	ApplicationCommandOptionType,

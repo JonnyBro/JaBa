@@ -1,6 +1,6 @@
 import { editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
-import { savePlayerState } from "@/helpers/music-resume.js";
-import { sendNowPlaying } from "@/helpers/music.js";
+import { savePlayerState } from "@/helpers/music/music-resume.js";
+import { sendNowPlaying } from "@/helpers/music/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
 import { ApplicationIntegrationType, InteractionContextType, MessageFlags } from "discord.js";

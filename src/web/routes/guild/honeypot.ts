@@ -1,5 +1,5 @@
 import { translateContext } from "@/helpers/functions.js";
-import { syncWarnings } from "@/helpers/honeypot.js";
+import { syncWarnings } from "@/helpers/moderation/honeypot.js";
 import { HONEYPOT_ACTIONS, HoneypotAction, HoneypotSettings } from "@/models/GuildModel.js";
 import useClient from "@/utils/use-client.js";
 import { PermissionsBitField } from "discord.js";

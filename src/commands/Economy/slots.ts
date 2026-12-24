@@ -1,5 +1,5 @@
-import { formatCredits, giveCredits, takeCredits } from "@/helpers/economy.js";
-import { checkBet, getEconomySettings } from "@/helpers/economy-settings.js";
+import { formatCredits, giveCredits, takeCredits } from "@/helpers/economy/economy.js";
+import { checkBet, getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
 import {
 	evaluate,
@@ -19,7 +19,7 @@ import {
 	STRIPS,
 	SYMBOLS,
 	toCredits,
-} from "@/helpers/slots.js";
+} from "@/helpers/economy/slots.js";
 import { BET_LIMITS } from "@/models/GuildModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";

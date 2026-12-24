@@ -1,5 +1,5 @@
-import { moveCredits, transferCredits } from "@/helpers/bank.js";
-import { formatCredits, getGlobalCredits } from "@/helpers/economy.js";
+import { moveCredits, transferCredits } from "@/helpers/economy/bank.js";
+import { formatCredits, getGlobalCredits } from "@/helpers/economy/economy.js";
 import { editReplyError, getLocalizedDesc, getUsername, replyError, translateContext } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";

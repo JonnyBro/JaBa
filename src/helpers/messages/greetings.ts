@@ -1,5 +1,5 @@
 import logger from "@/helpers/logger.js";
-import { buildContainer, fillBlocks, parseColor } from "@/helpers/message-blocks.js";
+import { buildContainer, fillBlocks, parseColor } from "@/helpers/messages/message-blocks.js";
 import { GreetingMessage } from "@/models/GuildModel.js";
 import useClient from "@/utils/use-client.js";
 import { GuildMember, MessageCreateOptions, MessageFlags, PartialGuildMember } from "discord.js";

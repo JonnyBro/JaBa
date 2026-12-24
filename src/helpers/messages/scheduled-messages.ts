@@ -1,4 +1,4 @@
-import { sendDashboardMessage } from "@/helpers/dashboard-messages.js";
+import { sendDashboardMessage } from "@/helpers/messages/dashboard-messages.js";
 import logger from "@/helpers/logger.js";
 import { nextRepeat } from "@/helpers/repeat.js";
 import ScheduledMessageModel from "@/models/ScheduledMessageModel.js";

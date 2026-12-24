@@ -1,6 +1,6 @@
 import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { buildTranscript } from "@/helpers/ticket-transcript.js";
+import { buildTranscript } from "@/helpers/community/ticket-transcript.js";
 import TicketModel from "@/models/TicketModel.js";
 import { createContainer, createFooter, createSeparator, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";

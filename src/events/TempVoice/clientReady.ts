@@ -1,5 +1,5 @@
-import { handleCreatorJoin } from "@/helpers/temp-voice-panel.js";
-import { deleteIfEmpty } from "@/helpers/temp-voice.js";
+import { handleCreatorJoin } from "@/helpers/voice/temp-voice-panel.js";
+import { deleteIfEmpty } from "@/helpers/voice/temp-voice.js";
 import GuildModel from "@/models/GuildModel.js";
 import TempVoiceModel from "@/models/TempVoiceModel.js";
 import { ExtendedClient } from "@/structures/client.js";

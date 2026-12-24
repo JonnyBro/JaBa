@@ -1,5 +1,5 @@
 import { editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
-import { canCloseTicket, closeTicket, getTicket, isTicketStaff, reopenTicket } from "@/helpers/tickets.js";
+import { canCloseTicket, closeTicket, getTicket, isTicketStaff, reopenTicket } from "@/helpers/community/tickets.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
 import {

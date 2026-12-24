@@ -1,4 +1,4 @@
-import { deletePosts } from "@/helpers/starboard.js";
+import { deletePosts } from "@/helpers/community/starboard.js";
 import { Message, PartialMessage } from "discord.js";
 
 export const data = {

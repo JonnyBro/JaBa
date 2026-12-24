@@ -1,6 +1,11 @@
 import { getLocalizedDesc, replyError, replySuccess, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { createSuggestion, getSuggestionBlock, MAX_SUGGESTION, MIN_SUGGESTION } from "@/helpers/suggestions.js";
+import {
+	createSuggestion,
+	getSuggestionBlock,
+	MAX_SUGGESTION,
+	MIN_SUGGESTION,
+} from "@/helpers/community/suggestions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import {
 	ApplicationIntegrationType,

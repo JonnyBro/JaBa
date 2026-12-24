@@ -5,7 +5,7 @@ import {
 	getLocaleNamespace,
 	isContextCommand,
 } from "@/helpers/commands.js";
-import { giveRep } from "@/helpers/economy.js";
+import { giveRep } from "@/helpers/economy/economy.js";
 import UserModel from "@/models/UserModel.js";
 import useClient from "@/utils/use-client.js";
 import { ApplicationCommandType, InteractionContextType } from "discord.js";

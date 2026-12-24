@@ -1,7 +1,7 @@
 import logger from "@/helpers/logger.js";
-import { clearEmptyChannelTimer, deleteNowPlaying } from "@/helpers/music.js";
-import { deletePlayerState } from "@/helpers/music-resume.js";
-import { clearVoiceStatus } from "@/helpers/voice-status.js";
+import { clearEmptyChannelTimer, deleteNowPlaying } from "@/helpers/music/music.js";
+import { deletePlayerState } from "@/helpers/music/music-resume.js";
+import { clearVoiceStatus } from "@/helpers/music/voice-status.js";
 import { Player } from "lavalink-client";
 
 export const data = {

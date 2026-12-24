@@ -1,4 +1,4 @@
-import { forgetRenames } from "@/helpers/temp-voice-panel.js";
+import { forgetRenames } from "@/helpers/voice/temp-voice-panel.js";
 import TempVoiceModel from "@/models/TempVoiceModel.js";
 import { ChannelType, DMChannel, GuildChannel } from "discord.js";
 

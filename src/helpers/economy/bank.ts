@@ -1,4 +1,4 @@
-import { transaction, updateMember } from "@/helpers/economy.js";
+import { transaction, updateMember } from "@/helpers/economy/economy.js";
 import { getUsername, translateContext } from "@/helpers/functions.js";
 import useClient from "@/utils/use-client.js";
 import { Guild, User } from "discord.js";

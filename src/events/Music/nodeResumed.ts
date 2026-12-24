@@ -1,5 +1,5 @@
 import logger from "@/helpers/logger.js";
-import { restorePlayers } from "@/helpers/music-resume.js";
+import { restorePlayers } from "@/helpers/music/music-resume.js";
 import { InvalidLavalinkRestRequest, LavalinkNode, LavalinkPlayer } from "lavalink-client";
 
 export const data = {

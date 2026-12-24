@@ -1,7 +1,7 @@
 import { parseDuration } from "@/helpers/duration.js";
 import { editReplyError, editReplySuccess, getLocalizedDesc, shortenString } from "@/helpers/functions.js";
-import { createGiveaway, MAX_PRIZE, MAX_WINNERS, validateGiveaway } from "@/helpers/giveaways.js";
-import { getShopItems, itemLabel } from "@/helpers/shop.js";
+import { createGiveaway, MAX_PRIZE, MAX_WINNERS, validateGiveaway } from "@/helpers/community/giveaways.js";
+import { getShopItems, itemLabel } from "@/helpers/economy/shop.js";
 import { AutocompleteProps, CommandData, SlashCommandProps } from "@/types.js";
 import {
 	ApplicationCommandOptionType,

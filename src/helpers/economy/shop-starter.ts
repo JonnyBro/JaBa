@@ -1,5 +1,5 @@
 import { getLocale } from "@/helpers/functions.js";
-import { getShopItems, MAX_SHOP_ITEMS } from "@/helpers/shop.js";
+import { getShopItems, MAX_SHOP_ITEMS } from "@/helpers/economy/shop.js";
 import ShopItemModel, { IShopItemSchema } from "@/models/ShopItemModel.js";
 import useClient from "@/utils/use-client.js";
 

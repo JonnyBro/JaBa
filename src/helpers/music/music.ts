@@ -1,7 +1,7 @@
 import { capitalizeString, convertTime, shortenString, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { notifyMusicChange } from "@/helpers/music-events.js";
-import { clearVoiceStatus, getVoiceStatusState, toggleVoiceStatus } from "@/helpers/voice-status.js";
+import { notifyMusicChange } from "@/helpers/music/music-events.js";
+import { clearVoiceStatus, getVoiceStatusState, toggleVoiceStatus } from "@/helpers/music/voice-status.js";
 import {
 	addTextWithThumbnail,
 	createContainer,

@@ -1,4 +1,4 @@
-import { deletePosts } from "@/helpers/starboard.js";
+import { deletePosts } from "@/helpers/community/starboard.js";
 import { GuildTextBasedChannel, Message, PartialMessage, ReadonlyCollection, Snowflake } from "discord.js";
 
 export const data = {

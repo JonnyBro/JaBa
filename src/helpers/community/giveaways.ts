@@ -1,7 +1,7 @@
-import { formatCredits, giveCredits } from "@/helpers/economy.js";
+import { formatCredits, giveCredits } from "@/helpers/economy/economy.js";
 import { getNoun, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { getShopItem, grantItem, itemLabel } from "@/helpers/shop.js";
+import { getShopItem, grantItem, itemLabel } from "@/helpers/economy/shop.js";
 import GiveawayModel, { IGiveawaySchema } from "@/models/GiveawayModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { componentRouter } from "@/utils/component-router.js";

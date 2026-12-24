@@ -1,5 +1,5 @@
 import logger from "@/helpers/logger.js";
-import { endPoll } from "@/helpers/polls.js";
+import { endPoll } from "@/helpers/community/polls.js";
 import PollModel from "@/models/PollModel.js";
 import { CronTaskData } from "@/types.js";
 

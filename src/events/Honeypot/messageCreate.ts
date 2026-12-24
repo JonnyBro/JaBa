@@ -1,4 +1,4 @@
-import { handleHoneypotMessage } from "@/helpers/honeypot.js";
+import { handleHoneypotMessage } from "@/helpers/moderation/honeypot.js";
 import { Message } from "discord.js";
 
 export const data = {

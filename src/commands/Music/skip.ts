@@ -1,5 +1,5 @@
 import { editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
-import { getControllablePlayer, isAutoplayEnabled } from "@/helpers/music.js";
+import { getControllablePlayer, isAutoplayEnabled } from "@/helpers/music/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { ApplicationIntegrationType, InteractionContextType } from "discord.js";
 

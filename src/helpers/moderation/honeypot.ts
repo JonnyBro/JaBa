@@ -1,6 +1,6 @@
 import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { COLORS, formatUser, getModLogChannel, postModLog, quote, timestamp } from "@/helpers/modlog.js";
+import { COLORS, formatUser, getModLogChannel, postModLog, quote, timestamp } from "@/helpers/moderation/modlog.js";
 import { HoneypotAction, HoneypotChannel, HoneypotSettings } from "@/models/GuildModel.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";

@@ -1,4 +1,4 @@
-import { sendGreeting } from "@/helpers/greetings.js";
+import { sendGreeting } from "@/helpers/messages/greetings.js";
 import { recordActivity } from "@/services/activity-stats/index.js";
 import { GuildMember, PartialGuildMember } from "discord.js";
 

@@ -1,4 +1,4 @@
-import { addXp, applyMultipliers, handleLevelUp } from "@/helpers/levels.js";
+import { addXp, applyMultipliers, handleLevelUp } from "@/helpers/community/levels.js";
 import logger from "@/helpers/logger.js";
 import GuildModel, { IGuildSchema, XpSettings } from "@/models/GuildModel.js";
 import MemberModel from "@/models/MemberModel.js";

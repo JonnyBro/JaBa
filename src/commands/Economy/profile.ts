@@ -1,5 +1,5 @@
 import { renderBankPanel } from "@/commands/Economy/bank.js";
-import { cooldownTime, formatCredits, getGlobalCredits, getRanks, giveRep } from "@/helpers/economy.js";
+import { cooldownTime, formatCredits, getGlobalCredits, getRanks, giveRep } from "@/helpers/economy/economy.js";
 import {
 	editReplyError,
 	getLocale,
@@ -8,9 +8,9 @@ import {
 	progressBar,
 	translateContext,
 } from "@/helpers/functions.js";
-import { currentJob } from "@/helpers/jobs.js";
-import { currentPet, petLabel } from "@/helpers/pets.js";
-import { activeEffects, EFFECT_EMOJI, getShopItems, itemLabel } from "@/helpers/shop.js";
+import { currentJob } from "@/helpers/economy/jobs.js";
+import { currentPet, petLabel } from "@/helpers/economy/pets.js";
+import { activeEffects, EFFECT_EMOJI, getShopItems, itemLabel } from "@/helpers/economy/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import {

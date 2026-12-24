@@ -5,7 +5,7 @@ import {
 	getLocalizedDesc,
 	shortenString,
 } from "@/helpers/functions.js";
-import { addToQueue, checkVoice, SEARCH_SOURCES, SearchSource } from "@/helpers/music.js";
+import { addToQueue, checkVoice, SEARCH_SOURCES, SearchSource } from "@/helpers/music/music.js";
 import { AutocompleteProps, CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
 import {

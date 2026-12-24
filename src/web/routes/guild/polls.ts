@@ -9,7 +9,7 @@ import {
 	MAX_POLL_QUESTION,
 	MIN_POLL_DURATION,
 	tally,
-} from "@/helpers/polls.js";
+} from "@/helpers/community/polls.js";
 import logger from "@/helpers/logger.js";
 import PollModel, { IPollSchema } from "@/models/PollModel.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";

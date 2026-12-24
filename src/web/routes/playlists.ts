@@ -9,10 +9,10 @@ import {
 	releaseFiles,
 	STORAGE_QUOTA,
 	UPLOAD_SOURCE,
-} from "@/helpers/audio-files.js";
+} from "@/helpers/music/audio-files.js";
 import logger from "@/helpers/logger.js";
-import { formatSource, SEARCH_SOURCES, SearchSource, searchTracks } from "@/helpers/music.js";
-import { appendTracks, createPlaylist, normalizePlaylistName, playlistNameTaken } from "@/helpers/playlists.js";
+import { formatSource, SEARCH_SOURCES, SearchSource, searchTracks } from "@/helpers/music/music.js";
+import { appendTracks, createPlaylist, normalizePlaylistName, playlistNameTaken } from "@/helpers/music/playlists.js";
 import PlaylistModel, {
 	IPlaylistSchema,
 	MAX_PLAYLIST_NAME,

@@ -1,5 +1,5 @@
 import { editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
-import { formatTrack, getControllablePlayer, updateNowPlaying } from "@/helpers/music.js";
+import { formatTrack, getControllablePlayer, updateNowPlaying } from "@/helpers/music/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionContextType } from "discord.js";
 import { Track } from "lavalink-client";

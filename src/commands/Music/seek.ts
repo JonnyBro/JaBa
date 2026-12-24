@@ -1,5 +1,5 @@
 import { convertTime, editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
-import { getControllablePlayer } from "@/helpers/music.js";
+import { getControllablePlayer } from "@/helpers/music/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionContextType } from "discord.js";
 

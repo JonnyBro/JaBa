@@ -1,7 +1,7 @@
-import { moveCredits, transferCredits } from "@/helpers/bank.js";
-import { formatCredits } from "@/helpers/economy.js";
+import { moveCredits, transferCredits } from "@/helpers/economy/bank.js";
+import { formatCredits } from "@/helpers/economy/economy.js";
 import { translateContext } from "@/helpers/functions.js";
-import { isJob, knowsJob, learnJob, switchJob } from "@/helpers/jobs.js";
+import { isJob, knowsJob, learnJob, switchJob } from "@/helpers/economy/jobs.js";
 import { ensureMembers } from "@/helpers/members-cache.js";
 import {
 	buyPet,
@@ -13,8 +13,8 @@ import {
 	isPet,
 	renamePet,
 	switchPet,
-} from "@/helpers/pets.js";
-import { buyItem, getShopItem, giftItem, sellItem, useItem } from "@/helpers/shop.js";
+} from "@/helpers/economy/pets.js";
+import { buyItem, getShopItem, giftItem, sellItem, useItem } from "@/helpers/economy/shop.js";
 import useClient from "@/utils/use-client.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { getEconomy } from "../../economy.js";

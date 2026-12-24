@@ -1,4 +1,4 @@
-import { COLORS, formatUser, postModLog, quote } from "@/helpers/modlog.js";
+import { COLORS, formatUser, postModLog, quote } from "@/helpers/moderation/modlog.js";
 import { Message, PartialMessage } from "discord.js";
 
 export const data = {

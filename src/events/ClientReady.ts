@@ -1,7 +1,7 @@
 import { PROJECT_ROOT } from "@/constants/index.js";
 import { getNoun, getUsername } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { applySavedSessions } from "@/helpers/music-resume.js";
+import { applySavedSessions } from "@/helpers/music/music-resume.js";
 import { startPresenceRotation } from "@/helpers/presence.js";
 import { CronManager } from "@/services/cron/index.js";
 import { ExtendedClient } from "@/structures/client.js";

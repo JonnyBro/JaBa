@@ -1,4 +1,4 @@
-import { isSyncingLevelRoles, syncLevelRoles } from "@/helpers/levels.js";
+import { isSyncingLevelRoles, syncLevelRoles } from "@/helpers/community/levels.js";
 import logger from "@/helpers/logger.js";
 import MemberModel from "@/models/MemberModel.js";
 import {
