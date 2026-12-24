@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import SectionTitle from "@/components/common/SectionTitle.vue";
+import TabMenu from "@/components/common/TabMenu.vue";
 import { cn } from "@/lib/utils";
+import { Ban, ChartColumn, LayoutDashboard, Music, ScrollText, Server } from "@lucide/vue";
 import { useRoute } from "vue-router";
 
 const route = useRoute();
 
 const tabs = [
-	{ name: "owner", label: "owner.tabs.overview" },
-	{ name: "owner-servers", label: "owner.tabs.servers" },
-	{ name: "owner-lavalink", label: "owner.tabs.lavalink" },
-	{ name: "owner-stats", label: "owner.tabs.stats" },
-	{ name: "owner-blacklist", label: "owner.tabs.blacklist" },
-	{ name: "owner-logs", label: "owner.tabs.logs" },
+	{ name: "owner", label: "owner.tabs.overview", icon: LayoutDashboard },
+	{ name: "owner-servers", label: "owner.tabs.servers", icon: Server },
+	{ name: "owner-lavalink", label: "owner.tabs.lavalink", icon: Music },
+	{ name: "owner-stats", label: "owner.tabs.stats", icon: ChartColumn },
+	{ name: "owner-blacklist", label: "owner.tabs.blacklist", icon: Ban },
+	{ name: "owner-logs", label: "owner.tabs.logs", icon: ScrollText },
 ];
 </script>
 
@@ -19,7 +21,8 @@ const tabs = [
 	<div class="space-y-6">
 		<SectionTitle :title="$t('owner.title')" :subtitle="$t('owner.subtitle')" />
 
-		<nav class="flex gap-1 overflow-x-auto border-b">
+		<TabMenu :groups="[{ tabs }]" class="md:hidden" />
+		<nav class="hidden gap-1 border-b md:flex">
 			<RouterLink
 				v-for="tab in tabs"
 				:key="tab.name"

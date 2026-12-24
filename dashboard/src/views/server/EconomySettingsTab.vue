@@ -2,13 +2,14 @@
 import { getEconomySettings, updateEconomySettings } from "@/api";
 import type { EconomySettings, GuildDetails } from "@/api/types";
 import ErrorState from "@/components/common/ErrorState.vue";
+import FormActions from "@/components/common/FormActions.vue";
 import SectionTitle from "@/components/common/SectionTitle.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/plugins/axios";
-import { LoaderCircle, RotateCcw, Save } from "@lucide/vue";
+import { RotateCcw } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -94,25 +95,11 @@ const save = useMutation({
 			<p class="text-xs text-muted-foreground">{{ $t(`economySettings.hints.${section}`) }}</p>
 		</section>
 
-		<div class="flex flex-wrap justify-end gap-2">
-			<Button
-				type="button"
-				variant="outline"
-				class="mr-auto"
-				:disabled="isDefault"
-				@click="reset(economy.data.value.defaults)"
-			>
+		<FormActions :dirty="isDirty" :saving="save.isPending.value" @reset="reset(economy.data.value.settings)">
+			<Button type="button" variant="outline" :disabled="isDefault" @click="reset(economy.data.value.defaults)">
 				<RotateCcw />
 				{{ $t("economySettings.defaults") }}
 			</Button>
-			<Button type="button" variant="ghost" :disabled="!isDirty" @click="reset(economy.data.value.settings)">
-				{{ $t("common.cancel") }}
-			</Button>
-			<Button type="submit" :disabled="!isDirty || save.isPending.value">
-				<LoaderCircle v-if="save.isPending.value" class="animate-spin" />
-				<Save v-else />
-				{{ $t("common.save") }}
-			</Button>
-		</div>
+		</FormActions>
 	</form>
 </template>

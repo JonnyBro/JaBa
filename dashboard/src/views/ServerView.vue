@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ErrorState from "@/components/common/ErrorState.vue";
+import TabMenu from "@/components/common/TabMenu.vue";
 import UserAvatar from "@/components/common/UserAvatar.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -93,7 +94,6 @@ const guild = useGuild();
 
 const canManage = computed(() => Boolean(guild.data.value?.canManage));
 const groups = computed(() => (canManage.value ? [MEMBER_GROUP, ...MANAGE_GROUPS] : [MEMBER_GROUP]));
-const tabs = computed(() => groups.value.flatMap(group => group.tabs));
 const isMemberTab = computed(() => MEMBER_GROUP.tabs.some(tab => tab.name === route.name));
 
 watch(
@@ -131,21 +131,7 @@ watch(
 			</section>
 
 			<div class="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-6">
-				<nav class="flex gap-1 overflow-x-auto border-b lg:hidden">
-					<RouterLink
-						v-for="tab in tabs"
-						:key="tab.name"
-						:to="{ name: tab.name, params: { id: guild.id.value } }"
-						:class="
-							cn(
-								'-mb-px shrink-0 border-b-2 border-transparent px-3 py-2 font-hud text-sm text-muted-foreground transition-colors hover:text-hl',
-								route.name === tab.name && 'border-hl text-foreground',
-							)
-						"
-					>
-						{{ $t(tab.label) }}
-					</RouterLink>
-				</nav>
+				<TabMenu :groups="groups" class="lg:hidden" />
 
 				<nav class="sticky top-20 hidden space-y-4 lg:block">
 					<div v-for="group in groups" :key="group.label" class="space-y-1">

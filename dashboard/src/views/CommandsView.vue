@@ -58,7 +58,7 @@ const lines = (text: string) => text.split("\n").filter(Boolean);
 			<div v-for="group in groups" :key="group.category" class="space-y-3">
 				<h2 class="hud-title capitalize">{{ group.category }}</h2>
 
-				<div class="grid gap-3 md:grid-cols-2">
+				<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
 					<article v-for="cmd in group.slash" :key="cmd.name" class="hud-panel space-y-2 p-3">
 						<div class="flex flex-wrap items-center gap-2">
 							<span class="font-hud text-lg">{{ cmd.displayName }}</span>
@@ -71,7 +71,7 @@ const lines = (text: string) => text.split("\n").filter(Boolean);
 							<code
 								v-for="example in lines(cmd.examples)"
 								:key="example"
-								class="bg-muted px-1.5 py-0.5 font-mono text-sm"
+								class="bg-muted px-1.5 py-0.5 font-mono text-sm wrap-anywhere"
 							>
 								/{{ example }}
 							</code>

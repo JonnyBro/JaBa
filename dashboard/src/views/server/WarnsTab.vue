@@ -3,6 +3,7 @@ import { getWarns, removeWarn, updateWarnSettings } from "@/api";
 import type { GuildDetails, Warn, WarnAction, WarnSettings } from "@/api/types";
 import EmptyState from "@/components/common/EmptyState.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
+import FormActions from "@/components/common/FormActions.vue";
 import UserAvatar from "@/components/common/UserAvatar.vue";
 import MemberSheet from "@/components/server/MemberSheet.vue";
 import { Button } from "@/components/ui/button";
@@ -13,7 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/plugins/axios";
-import { LoaderCircle, Plus, Save, Trash2, X } from "@lucide/vue";
+import { Plus, Trash2, X } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -221,16 +222,7 @@ const selectedUser = ref<string | null>(null);
 				</Label>
 			</section>
 
-			<div class="flex justify-end gap-2">
-				<Button type="button" variant="ghost" :disabled="!isDirty" @click="reset(warns.data.value.settings)">
-					{{ $t("common.cancel") }}
-				</Button>
-				<Button type="submit" :disabled="!isDirty || save.isPending.value">
-					<LoaderCircle v-if="save.isPending.value" class="animate-spin" />
-					<Save v-else />
-					{{ $t("common.save") }}
-				</Button>
-			</div>
+			<FormActions :dirty="isDirty" :saving="save.isPending.value" @reset="reset(warns.data.value.settings)" />
 		</form>
 
 		<section class="space-y-3">

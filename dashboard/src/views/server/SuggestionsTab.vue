@@ -2,14 +2,13 @@
 import { getSuggestionSettings, updateSuggestionSettings } from "@/api";
 import type { GuildDetails, SuggestionSettings } from "@/api/types";
 import ErrorState from "@/components/common/ErrorState.vue";
+import FormActions from "@/components/common/FormActions.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
 import SuggestionList from "@/components/server/SuggestionList.vue";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/plugins/axios";
-import { LoaderCircle, Save } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, reactive, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -102,16 +101,7 @@ const save = useMutation({
 				{{ $t("suggestions.dm") }}
 			</Label>
 
-			<div class="flex justify-end gap-2">
-				<Button type="button" variant="ghost" :disabled="!isDirty" @click="reset(data)">
-					{{ $t("common.cancel") }}
-				</Button>
-				<Button type="submit" :disabled="!isDirty || save.isPending.value">
-					<LoaderCircle v-if="save.isPending.value" class="animate-spin" />
-					<Save v-else />
-					{{ $t("common.save") }}
-				</Button>
-			</div>
+			<FormActions :dirty="isDirty" :saving="save.isPending.value" @reset="reset(data)" />
 		</form>
 	</div>
 </template>

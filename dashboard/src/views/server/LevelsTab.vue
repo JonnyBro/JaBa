@@ -3,6 +3,7 @@ import { getLevels, syncLevelRoles, updateLevels } from "@/api";
 import type { GuildDetails, LevelSettings, LevelUpMode, XpSettings as Xp } from "@/api/types";
 import ConfirmDialog from "@/components/common/ConfirmDialog.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
+import FormActions from "@/components/common/FormActions.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
 import XpSettings from "@/components/server/XpSettings.vue";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/plugins/axios";
-import { LoaderCircle, Plus, RefreshCw, Save, Trash2 } from "@lucide/vue";
+import { Plus, RefreshCw, Trash2 } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -118,7 +119,7 @@ const sync = useMutation({
 	<Skeleton v-else-if="levels.isPending.value" class="h-64" />
 
 	<form v-else-if="levels.data.value && xp" class="space-y-6" @submit.prevent="save.mutate()">
-		<section class="hud-panel grid gap-6 p-4 sm:grid-cols-2">
+		<section class="hud-panel grid grid-cols-1 gap-6 p-4 sm:grid-cols-2">
 			<h2 class="hud-title text-lg sm:col-span-2">{{ $t("levels.messageTitle") }}</h2>
 
 			<div class="space-y-2">
@@ -236,16 +237,7 @@ const sync = useMutation({
 			</Button>
 		</section>
 
-		<div class="flex justify-end gap-2">
-			<Button type="button" variant="ghost" :disabled="!isDirty" @click="reset(levels.data.value)">
-				{{ $t("common.cancel") }}
-			</Button>
-			<Button type="submit" :disabled="!isDirty || save.isPending.value">
-				<LoaderCircle v-if="save.isPending.value" class="animate-spin" />
-				<Save v-else />
-				{{ $t("common.save") }}
-			</Button>
-		</div>
+		<FormActions :dirty="isDirty" :saving="save.isPending.value" @reset="reset(levels.data.value)" />
 	</form>
 
 	<ConfirmDialog

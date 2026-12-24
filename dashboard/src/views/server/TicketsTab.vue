@@ -2,6 +2,7 @@
 import { getTickets, sendTicketPanel, updateTicketSettings } from "@/api";
 import type { GuildDetails, TicketSettings } from "@/api/types";
 import ErrorState from "@/components/common/ErrorState.vue";
+import FormActions from "@/components/common/FormActions.vue";
 import ChannelSelect from "@/components/server/ChannelSelect.vue";
 import MentionTextarea from "@/components/server/MentionTextarea.vue";
 import MessagePreview from "@/components/server/MessagePreview.vue";
@@ -11,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getErrorMessage } from "@/plugins/axios";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LoaderCircle, Save, Send } from "@lucide/vue";
+import { LoaderCircle, Send } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -129,16 +130,7 @@ const send = useMutation({
 				</Label>
 			</div>
 
-			<div class="flex justify-end gap-2">
-				<Button type="button" variant="ghost" :disabled="!isDirty" @click="reset(tickets.data.value.settings)">
-					{{ $t("common.cancel") }}
-				</Button>
-				<Button type="submit" :disabled="!isDirty || save.isPending.value">
-					<LoaderCircle v-if="save.isPending.value" class="animate-spin" />
-					<Save v-else />
-					{{ $t("common.save") }}
-				</Button>
-			</div>
+			<FormActions :dirty="isDirty" :saving="save.isPending.value" @reset="reset(tickets.data.value.settings)" />
 		</form>
 
 		<div class="grid gap-6 lg:grid-cols-2">

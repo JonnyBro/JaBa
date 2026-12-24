@@ -19,7 +19,7 @@ const guilds = useQuery({ queryKey: ["guilds"], queryFn: getGuilds });
 
 		<ErrorState v-if="guilds.isError.value" :error="guilds.error.value" @retry="guilds.refetch()" />
 
-		<div v-else-if="guilds.isPending.value" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div v-else-if="guilds.isPending.value" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			<Skeleton v-for="i in 6" :key="i" class="h-20" />
 		</div>
 
@@ -29,7 +29,7 @@ const guilds = useQuery({ queryKey: ["guilds"], queryFn: getGuilds });
 			:description="$t('servers.emptyText')"
 		/>
 
-		<div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div v-else class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			<div
 				v-for="guild in guilds.data.value"
 				:key="guild.id"

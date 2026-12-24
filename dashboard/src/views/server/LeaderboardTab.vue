@@ -28,7 +28,7 @@ const leaderboard = useQuery({
 
 <template>
 	<div class="space-y-4">
-		<div class="flex gap-2">
+		<div class="flex flex-wrap gap-2">
 			<Button
 				v-for="t in TYPES"
 				:key="t"
