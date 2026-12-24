@@ -37,6 +37,14 @@ export default class InternationalizationService {
 		return supportedLanguages.map(lang => lang.locale);
 	}
 
+	/** Finds a supported language by a code from Discord or the dashboard, like "ru" or "en-GB" */
+	findLanguage(code: unknown) {
+		if (typeof code !== "string") return;
+
+		const [short] = code.split("-");
+		return this.SupportedLanguages.find(lng => lng.split("-")[0] === short);
+	}
+
 	private async walkDirectory(
 		dir: string,
 		namespaces: string[] = [],
@@ -64,7 +72,7 @@ export default class InternationalizationService {
 
 	public translate(key: string, options?: TOptionsBase | Record<string, string>) {
 		const lng = options?.lng || this.options.defaultLanguage;
-		return i18next.t(key, { lng, ...options });
+		return i18next.t(key, { ...options, lng });
 	}
 
 	private async init() {

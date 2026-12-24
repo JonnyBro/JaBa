@@ -407,6 +407,7 @@ export const createRemind = (body: {
 	sendAt: number;
 	repeat: RemindRepeat | null;
 	timeZone: string;
+	language: string;
 }) => post<Remind>("/api/users/me/reminds", body);
 export const deleteRemind = async (remind: Remind) =>
 	(

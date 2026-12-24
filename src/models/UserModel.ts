@@ -15,6 +15,8 @@ export type UserReminds = {
 	/** The very first time, repeats are counted from it */
 	startAt?: number | null;
 	timeZone?: string;
+	/** Null uses the default one */
+	language?: string | null;
 };
 
 export interface IUserSchema {
@@ -40,6 +42,7 @@ const remindsSchema = new Schema(
 		repeat: { type: String, enum: [...REMIND_REPEATS, null], default: null },
 		startAt: { type: Number, default: null },
 		timeZone: { type: String, default: "UTC" },
+		language: { type: String, default: null },
 	},
 	{ _id: false },
 );

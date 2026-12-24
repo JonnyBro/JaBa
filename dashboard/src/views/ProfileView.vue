@@ -23,7 +23,7 @@ import { toast } from "vue-sonner";
 
 const REPEATS = ["none", "daily", "weekly", "monthly"] as const;
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { me } = useAuth();
 const queryClient = useQueryClient();
 const profile = useQuery({ queryKey: ["profile"], queryFn: getProfile });
@@ -53,6 +53,7 @@ const addRemind = useMutation({
 			sendAt: new Date(remindAt.value).getTime(),
 			repeat: repeat.value === "none" ? null : (repeat.value satisfies RemindRepeat),
 			timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+			language: locale.value,
 		}),
 	onSuccess: async () => {
 		toast.success(t("profile.remindCreated"));

@@ -17,12 +17,14 @@ type RemindInput = {
 	/** Keeps the local time of repeats when the clocks change */
 	timeZone?: string;
 	url?: string;
+	/** Any code findLanguage() understands */
+	language?: unknown;
 };
 
 /** Null when the user already has too many of them */
 export const addRemind = async (
 	userId: string,
-	{ message, sendAt, repeat = null, timeZone = "UTC", url }: RemindInput,
+	{ message, sendAt, repeat = null, timeZone = "UTC", url, language }: RemindInput,
 ) => {
 	const seconds = Math.floor(sendAt / 1000);
 	const remind: UserReminds = {
@@ -33,6 +35,7 @@ export const addRemind = async (
 		repeat,
 		startAt: seconds,
 		timeZone,
+		language: useClient().i18n.findLanguage(language) ?? null,
 	};
 
 	// Creates the user when it's their first time

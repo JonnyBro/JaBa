@@ -61,7 +61,12 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	if (!duration || !isValidRemindDelay(duration)) return editReplyError(interaction, "general/remindme:ERROR_TIME");
 
 	const repeat = interaction.options.getString("repeat") as RemindRepeat | null;
-	const reminder = await addRemind(interaction.user.id, { message, sendAt: Date.now() + duration, repeat });
+	const reminder = await addRemind(interaction.user.id, {
+		message,
+		sendAt: Date.now() + duration,
+		repeat,
+		language: interaction.locale,
+	});
 	if (!reminder) return editReplyError(interaction, "general/remindme:TOO_MANY", { max: MAX_REMINDS });
 
 	const details = [`${await translateContext(interaction, "general/remindme:EMBED_TIME")} <t:${reminder.sendAt}:R>`];

@@ -10,26 +10,24 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 const client = useClient();
 
 const buildRemind = (remind: UserReminds) => {
+	const lng = remind.language ?? undefined;
+	const t = (key: string) => client.i18n.translate(`general/remindme:${key}`, { lng });
+
 	const container = createContainer().addTextDisplayComponents(
-		createText(`## ⏰ ${client.i18n.translate("general/remindme:EMBED_TITLE")}`),
+		createText(`## ⏰ ${t("EMBED_TITLE")}`),
 		createText(remind.message),
-		createText(`-# ${client.i18n.translate("general/remindme:EMBED_CREATED")} <t:${remind.createdAt}:f>`),
+		createText(`-# ${t("EMBED_CREATED")} <t:${remind.createdAt}:f>`),
 	);
 
 	const buttons: ButtonBuilder[] = [];
 	if (remind.url)
-		buttons.push(
-			new ButtonBuilder()
-				.setStyle(ButtonStyle.Link)
-				.setLabel(client.i18n.translate("general/remindme:GO_TO_MESSAGE"))
-				.setURL(remind.url),
-		);
+		buttons.push(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(t("GO_TO_MESSAGE")).setURL(remind.url));
 	if (remind.repeat)
 		buttons.push(
 			new ButtonBuilder()
 				.setCustomId(`${REMIND_STOP_ID}:${remind.createdAt}:${remind.startAt}`)
 				.setStyle(ButtonStyle.Secondary)
-				.setLabel(client.i18n.translate("general/remindme:STOP")),
+				.setLabel(t("STOP")),
 		);
 	if (buttons.length) container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(buttons));
 

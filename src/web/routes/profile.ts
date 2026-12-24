@@ -101,6 +101,7 @@ export default async function profileRoutes(fastify: FastifyInstance) {
 			sendAt,
 			repeat: REMIND_REPEATS.find(repeat => repeat === body.repeat) ?? null,
 			timeZone: isTimeZone(body.timeZone) ? body.timeZone : undefined,
+			language: body.language,
 		});
 		if (!remind) return fail(reply, 400, `You can have up to ${MAX_REMINDS} reminders`);
 

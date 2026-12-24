@@ -38,8 +38,7 @@ export default async function publicRoutes(fastify: FastifyInstance) {
 
 	fastify.get("/api/commands", async (req, reply) => {
 		const client = useClient();
-		const requested = (req.query as { lang?: string }).lang;
-		const lng = client.i18n.SupportedLanguages.find(l => l === requested || l.split("-")[0] === requested);
+		const lng = client.i18n.findLanguage((req.query as { lang?: string }).lang);
 		const t = (key: string) => client.i18n.translate(key, { lng });
 
 		const commands = client.commands

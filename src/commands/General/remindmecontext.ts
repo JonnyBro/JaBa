@@ -47,8 +47,7 @@ export const data = new ContextMenuCommandBuilder()
 	.setContexts([InteractionContextType.BotDM, InteractionContextType.PrivateChannel, InteractionContextType.Guild]);
 
 export const run = async ({ interaction }: MessageContextCommandProps) => {
-	const language = interaction.locale.split("-")[0];
-	const locale = client.i18n.SupportedLanguages.find(lng => lng.split("-")[0] === language);
+	const locale = client.i18n.findLanguage(interaction.locale);
 	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args, { locale });
 	const target = interaction.targetMessage;
 
@@ -144,6 +143,7 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 		sendAt: Date.now() + delay,
 		repeat,
 		url: target.url,
+		language: interaction.locale,
 	});
 	if (!remind)
 		return replyError(submitted, "general/remindme:TOO_MANY", { max: MAX_REMINDS }, { ephemeral: true, locale });

@@ -56,7 +56,10 @@ export const translateContext = async <T extends CacheType = CacheType>(
 		if (context instanceof Guild) return localeResolvers.Guild(context);
 		if ("guild" in context && context.guild) return localeResolvers.string(context.guild.id);
 
-		return localeResolvers.default();
+		// In DMs the reply is in the language of the user's Discord
+		const userLocale = "locale" in context ? client.i18n.findLanguage(context.locale) : undefined;
+
+		return userLocale ?? localeResolvers.default();
 	};
 
 	const locale = options?.locale || (await getLocaleFromContext());
