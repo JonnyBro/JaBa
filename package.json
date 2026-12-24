@@ -22,7 +22,7 @@
 		"@fastify/cookie": "^11.1.6",
 		"@fastify/multipart": "^10.1.10",
 		"@fastify/session": "^11.1.6",
-		"@fastify/static": "^10.1.8",
+		"@fastify/static": "^11.0.0",
 		"@fastify/websocket": "^11.3.8",
 		"@napi-rs/canvas": "1.0.13",
 		"chalk": "^6.0.1",
