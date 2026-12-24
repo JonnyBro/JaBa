@@ -1069,32 +1069,15 @@
 		"economyLine": "{credits} кредитів | рівень {level}"
 	},
 	"myProfile": {
+		"about": "Про мене",
 		"rep": "Репутація: {n}",
 		"birthdate": "День народження: {date}",
 		"joined": "На сервері з {date}",
-		"wallet": "Гаманець",
-		"bank": "Банк",
 		"creditsRank": "Місце за кредитами",
 		"levelRank": "Місце за рівнем",
 		"ofTotal": "з {n}",
 		"level": "Рівень {n}",
 		"exp": "{exp} / {next} досвіду до наступного рівня",
-		"cooldowns": "Команди",
-		"cooldown": {
-			"daily": "/daily",
-			"work": "/work",
-			"rob": "/rob"
-		},
-		"ready": "можна зараз",
-		"streak": "Стрік щоденної нагороди: {n}",
-		"job": "Робота",
-		"pet": "Улюбленець",
-		"petNone": "Улюбленця поки немає",
-		"inventory": "Інвентар",
-		"inventoryEmpty": "Інвентар порожній",
-		"effectUntil": "Закінчиться {time}",
-		"transactions": "Останні операції",
-		"transactionsEmpty": "Переказів поки немає",
 		"warns": "Попередження",
 		"warnsEmpty": "Активних попереджень немає",
 		"noReason": "Без причини",
@@ -1392,7 +1375,11 @@
 		"gift": "Подарувати",
 		"giftTitle": "Подарувати {item}",
 		"giftHint": "Обери, кому. Забрати подарунок назад не можна",
-		"gifted": "Подаровано: {item}, отримувач: {name}"
+		"gifted": "Подаровано: {item}, отримувач: {name}",
+		"ready": "можна зараз",
+		"streak": "Стрік щоденної нагороди: {n}",
+		"transactions": "Останні операції",
+		"transactionsEmpty": "Операцій поки немає"
 	},
 	"economySettings": {
 		"title": "Налаштування економіки",

@@ -3,7 +3,6 @@ import type { GuildInfo } from "@/api/types";
 import ErrorState from "@/components/common/ErrorState.vue";
 import StatTile from "@/components/common/StatTile.vue";
 import BankPanel from "@/components/economy/BankPanel.vue";
-import CardPanel from "@/components/economy/CardPanel.vue";
 import GoalPanel from "@/components/economy/GoalPanel.vue";
 import InventoryPanel from "@/components/economy/InventoryPanel.vue";
 import JobsPanel from "@/components/economy/JobsPanel.vue";
@@ -15,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGuildEconomy } from "@/composables/useEconomy";
 import { useRouteQuery } from "@/composables/useRouteQuery";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatRelative } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { computed } from "vue";
 
 const PANELS = {
@@ -27,12 +27,11 @@ const PANELS = {
 	role: RolePanel,
 	lottery: LotteryPanel,
 	goal: GoalPanel,
-	card: CardPanel,
 };
 type Section = keyof typeof PANELS;
 const SECTIONS = Object.keys(PANELS) as Section[];
 // These keep all their texts together, so the name is inside too
-const NESTED = new Set<Section>(["role", "lottery", "goal", "card"]);
+const NESTED = new Set<Section>(["role", "lottery", "goal"]);
 
 const props = defineProps<{ guild: GuildInfo }>();
 
@@ -43,6 +42,8 @@ const query = useRouteQuery("section", "bank");
 // The server can turn these two off
 const sections = computed(() => SECTIONS.filter(name => (name !== "role" && name !== "lottery") || data.value?.[name]));
 const section = computed<Section>(() => sections.value.find(name => name === query.value) ?? "bank");
+
+const isReady = (until: number) => until <= Date.now();
 </script>
 
 <template>
@@ -54,6 +55,21 @@ const section = computed<Section>(() => sections.value.find(name => name === que
 			<StatTile :label="$t('economy.cash')" :value="formatNumber(data.money)" />
 			<StatTile :label="$t('economy.bank')" :value="formatNumber(data.bank)" />
 			<StatTile :label="$t('economy.level')" :value="data.level" class="max-sm:col-span-2" />
+		</section>
+
+		<section
+			v-if="data.commands.length"
+			class="hud-panel flex flex-col gap-x-8 gap-y-2 px-4 py-3 text-sm sm:flex-row sm:flex-wrap"
+		>
+			<p v-for="{ name, readyAt } in data.commands" :key="name" class="flex justify-between gap-2">
+				<span class="font-hud">/{{ name }}</span>
+				<span :class="cn(isReady(readyAt) ? 'text-emerald-500' : 'text-muted-foreground')">
+					{{ isReady(readyAt) ? $t("economy.ready") : formatRelative(readyAt) }}
+				</span>
+			</p>
+			<p v-if="data.dailyStreak" class="text-muted-foreground sm:ml-auto">
+				{{ $t("economy.streak", { n: data.dailyStreak }) }}
+			</p>
 		</section>
 
 		<div class="flex flex-wrap gap-2">

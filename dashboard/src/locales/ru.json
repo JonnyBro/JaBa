@@ -1069,32 +1069,15 @@
 		"economyLine": "{credits} кредитов | уровень {level}"
 	},
 	"myProfile": {
+		"about": "Обо мне",
 		"rep": "Репутация: {n}",
 		"birthdate": "День рождения: {date}",
 		"joined": "На сервере с {date}",
-		"wallet": "Кошелёк",
-		"bank": "Банк",
 		"creditsRank": "Место по кредитам",
 		"levelRank": "Место по уровню",
 		"ofTotal": "из {n}",
 		"level": "Уровень {n}",
 		"exp": "{exp} / {next} опыта до следующего уровня",
-		"cooldowns": "Команды",
-		"cooldown": {
-			"daily": "/daily",
-			"work": "/work",
-			"rob": "/rob"
-		},
-		"ready": "можно сейчас",
-		"streak": "Стрик ежедневной награды: {n}",
-		"job": "Работа",
-		"pet": "Питомец",
-		"petNone": "Питомца пока нет",
-		"inventory": "Инвентарь",
-		"inventoryEmpty": "Инвентарь пуст",
-		"effectUntil": "Закончится {time}",
-		"transactions": "Последние операции",
-		"transactionsEmpty": "Переводов пока нет",
 		"warns": "Предупреждения",
 		"warnsEmpty": "Активных предупреждений нет",
 		"noReason": "Без причины",
@@ -1392,7 +1375,11 @@
 		"gift": "Подарить",
 		"giftTitle": "Подарить {item}",
 		"giftHint": "Выбери, кому. Забрать подарок обратно нельзя",
-		"gifted": "Подарено: {item}, получатель: {name}"
+		"gifted": "Подарено: {item}, получатель: {name}",
+		"ready": "можно сейчас",
+		"streak": "Стрик ежедневной награды: {n}",
+		"transactions": "Последние операции",
+		"transactionsEmpty": "Операций пока нет"
 	},
 	"economySettings": {
 		"title": "Настройки экономики",

@@ -361,8 +361,6 @@ export type GuildProfile = {
 	hasCard: boolean;
 	avatar: string;
 	joinedAt: number | null;
-	money: number;
-	bank: number;
 	level: number;
 	exp: number;
 	nextLevelExp: number;
@@ -370,23 +368,6 @@ export type GuildProfile = {
 	ranks: { credits: number; level: number; total: number } | null;
 	/** Minutes, except for the number of invited people */
 	activity: { voice: number; stream: number; camera: number; invites: number };
-	dailyStreak: number;
-	/** When each command can be used again */
-	cooldowns: { daily: number; work: number; rob: number };
-	inventory: {
-		id: string;
-		name: string;
-		emoji: string | null;
-		description: string | null;
-		type: ShopItemType;
-		quantity: number;
-	}[];
-	effects: { effect: ShopEffect; until: number }[];
-	job: { id: string; emoji: string; pay: [min: number, max: number] };
-	/** The one that helps now */
-	pet: { id: string; emoji: string; name: string | null; satiety: number; fedUntil: number } | null;
-	/** `got` adds credits, `send` takes them */
-	transactions: { user: string; amount: number; date: number; type: string }[];
 	warns: { id: string; reason: string | null; createdAt: number }[];
 	registeredAt: number;
 	rep: number;
@@ -530,6 +511,11 @@ export type GuildEconomy = {
 	lottery: EconomyLottery | null;
 	goal: EconomyGoal;
 	card: EconomyCard;
+	/** When each command can be used again, without the ones the server turned off */
+	commands: { name: string; readyAt: number }[];
+	dailyStreak: number;
+	/** `got` adds credits, `send` takes them */
+	transactions: { user: string; amount: number; date: number; type: string }[];
 };
 
 export type BankAction = "deposit" | "withdraw" | "transfer";

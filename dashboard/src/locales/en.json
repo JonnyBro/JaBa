@@ -1069,32 +1069,15 @@
 		"economyLine": "{credits} credits | level {level}"
 	},
 	"myProfile": {
+		"about": "About me",
 		"rep": "Reputation: {n}",
 		"birthdate": "Birthday: {date}",
 		"joined": "On the server since {date}",
-		"wallet": "Wallet",
-		"bank": "Bank",
 		"creditsRank": "Credits rank",
 		"levelRank": "Level rank",
 		"ofTotal": "of {n}",
 		"level": "Level {n}",
 		"exp": "{exp} / {next} XP to the next level",
-		"cooldowns": "Commands",
-		"cooldown": {
-			"daily": "/daily",
-			"work": "/work",
-			"rob": "/rob"
-		},
-		"ready": "ready now",
-		"streak": "Daily reward streak: {n}",
-		"job": "Job",
-		"pet": "Pet",
-		"petNone": "You don't have a pet yet",
-		"inventory": "Inventory",
-		"inventoryEmpty": "Your inventory is empty",
-		"effectUntil": "Ends {time}",
-		"transactions": "Recent transactions",
-		"transactionsEmpty": "No transfers yet",
 		"warns": "Warnings",
 		"warnsEmpty": "No active warnings",
 		"noReason": "No reason",
@@ -1392,7 +1375,11 @@
 		"gift": "Gift",
 		"giftTitle": "Gift {item}",
 		"giftHint": "Pick who gets it. You can't take a gift back",
-		"gifted": "You gave {item} to {name}"
+		"gifted": "You gave {item} to {name}",
+		"ready": "ready now",
+		"streak": "Daily reward streak: {n}",
+		"transactions": "Recent transactions",
+		"transactionsEmpty": "No transactions yet"
 	},
 	"economySettings": {
 		"title": "Economy settings",

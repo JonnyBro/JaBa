@@ -3,6 +3,7 @@ import { moveCredits } from "@/api";
 import type { BankAction, GuildEconomy, Recipient } from "@/api/types";
 import SectionTitle from "@/components/common/SectionTitle.vue";
 import RecipientSelect from "@/components/economy/RecipientSelect.vue";
+import TransactionList from "@/components/economy/TransactionList.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,43 +57,47 @@ const submit = () => {
 	<section class="space-y-4">
 		<SectionTitle :title="$t('economy.bank')" :subtitle="$t('economy.bankHint')" />
 
-		<form class="hud-panel max-w-xl space-y-4 p-4" @submit.prevent="submit">
-			<div class="flex flex-wrap gap-2">
-				<Button
-					v-for="name in ACTIONS"
-					:key="name"
-					type="button"
-					size="sm"
-					:variant="action === name ? 'default' : 'outline'"
-					:disabled="busy"
-					@click="action = name"
-				>
-					{{ $t(`economy.bankActions.${name}`) }}
-				</Button>
-			</div>
-
-			<div v-if="action === 'transfer'" class="space-y-2">
-				<Label for="bank-recipient">{{ $t("economy.recipient") }}</Label>
-				<RecipientSelect id="bank-recipient" v-model="recipient" :guild-id="guildId" />
-			</div>
-
-			<div class="space-y-2">
-				<Label for="bank-amount">{{ $t("economy.amount") }}</Label>
-				<div class="flex gap-2">
-					<Input id="bank-amount" v-model="amount" type="number" min="1" step="1" />
-					<Button type="button" variant="outline" :disabled="!available" @click="amount = available">
-						{{ $t("economy.all") }}
+		<div class="grid items-start gap-6 lg:grid-cols-2">
+			<form class="hud-panel space-y-4 p-4" @submit.prevent="submit">
+				<div class="flex flex-wrap gap-2">
+					<Button
+						v-for="name in ACTIONS"
+						:key="name"
+						type="button"
+						size="sm"
+						:variant="action === name ? 'default' : 'outline'"
+						:disabled="busy"
+						@click="action = name"
+					>
+						{{ $t(`economy.bankActions.${name}`) }}
 					</Button>
 				</div>
-				<p :class="tooMuch ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'">
-					{{ $t("economy.available", { n: formatNumber(available) }) }}
-				</p>
-			</div>
 
-			<Button type="submit" :disabled="!canSubmit">
-				<LoaderCircle v-if="busy" class="animate-spin" />
-				{{ $t(`economy.bankActions.${action}`) }}
-			</Button>
-		</form>
+				<div v-if="action === 'transfer'" class="space-y-2">
+					<Label for="bank-recipient">{{ $t("economy.recipient") }}</Label>
+					<RecipientSelect id="bank-recipient" v-model="recipient" :guild-id="guildId" />
+				</div>
+
+				<div class="space-y-2">
+					<Label for="bank-amount">{{ $t("economy.amount") }}</Label>
+					<div class="flex gap-2">
+						<Input id="bank-amount" v-model="amount" type="number" min="1" step="1" />
+						<Button type="button" variant="outline" :disabled="!available" @click="amount = available">
+							{{ $t("economy.all") }}
+						</Button>
+					</div>
+					<p :class="tooMuch ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'">
+						{{ $t("economy.available", { n: formatNumber(available) }) }}
+					</p>
+				</div>
+
+				<Button type="submit" :disabled="!canSubmit">
+					<LoaderCircle v-if="busy" class="animate-spin" />
+					{{ $t(`economy.bankActions.${action}`) }}
+				</Button>
+			</form>
+
+			<TransactionList :transactions="economy.transactions" />
+		</div>
 	</section>
 </template>

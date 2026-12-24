@@ -167,6 +167,10 @@ const router = createRouter({
 				{
 					path: "economy",
 					name: "server-economy",
+					// The style moved to the profile, old links should still open it
+					beforeEnter: to =>
+						to.query.section !== "card" ||
+						({ name: "server-profile", params: to.params, query: to.query } as const),
 					component: () => import("@/views/server/EconomyTab.vue"),
 				},
 				{

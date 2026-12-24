@@ -24,6 +24,8 @@ import { getSendableChannel } from "./channels.js";
 import { getActor } from "./member.js";
 
 const GOAL_TOP = 5;
+const MAX_TRANSACTIONS = 20;
+const COMMANDS = ["daily", "work", "rob"] as const;
 const HOUR = 60 * 60 * 1000;
 
 const serializeItem = (item: ShopItem, member: GuildMember) => {
@@ -229,5 +231,14 @@ export const getEconomy = async (req: FastifyRequest) => {
 		lottery,
 		goal,
 		card: serializeCard(stats),
+		commands: COMMANDS.filter(name => settings[name].enabled).map(name => ({
+			name,
+			readyAt: memberData.cooldowns[name] ?? 0,
+		})),
+		dailyStreak: memberData.dailyStreak,
+		transactions: [...memberData.transactions]
+			.sort((a, b) => b.date - a.date)
+			.slice(0, MAX_TRANSACTIONS)
+			.map(({ user, amount, date, type }) => ({ user, amount, date, type })),
 	};
 };
