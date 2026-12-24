@@ -17,8 +17,12 @@ import {
 	ButtonStyle,
 	ChannelType,
 	GuildMember,
+	MenuActionItemBuilder,
+	MenuActionItemInteraction,
+	MenuActionItemStyle,
 	MessageFlags,
 	ModalBuilder,
+	OverflowMenuBuilder,
 	PermissionFlagsBits,
 	TextInputBuilder,
 	TextInputStyle,
@@ -42,6 +46,8 @@ const renames = new Map<string, number[]>();
 const PICKERS = ["invite", "kick", "transfer"] as const;
 type Picker = (typeof PICKERS)[number];
 
+type PanelClick = ButtonInteraction<"cached"> | MenuActionItemInteraction<"cached">;
+
 const mention = (id: string) => `<@${id}>`;
 
 const buildPanel = async (guildId: string, record: ITempVoiceSchema) => {
@@ -52,6 +58,17 @@ const buildPanel = async (guildId: string, record: ITempVoiceSchema) => {
 			.setEmoji(emoji)
 			.setLabel(await t(label))
 			.setStyle(style);
+	const menuItem = async (action: string, emoji: string, label: string) =>
+		new MenuActionItemBuilder()
+			.setCustomId(`${PANEL_ID}:${action}`)
+			.setEmoji({ name: emoji })
+			.setLabel(await t(label));
+
+	const menuItems = [
+		await menuItem("transfer", "👑", "BUTTON_TRANSFER"),
+		(await menuItem("claim", "🙋", "BUTTON_CLAIM")).setDescription(await t("CLAIM_HINT")),
+		(await menuItem("kick", "🚪", "BUTTON_KICK")).setStyle(MenuActionItemStyle.Danger),
+	];
 
 	const lines = [
 		`### 🔊 ${await t("TITLE")}`,
@@ -67,16 +84,12 @@ const buildPanel = async (guildId: string, record: ITempVoiceSchema) => {
 		.addTextDisplayComponents(createText(lines.filter(Boolean).join("\n")))
 		.addSeparatorComponents(createSeparator())
 		.addActionRowComponents(
-			new ActionRowBuilder<ButtonBuilder>().addComponents(
+			new ActionRowBuilder<ButtonBuilder | OverflowMenuBuilder>().addComponents(
 				await button("edit", "✏️", "BUTTON_EDIT"),
 				await button("lock", record.locked ? "🔓" : "🔒", record.locked ? "BUTTON_UNLOCK" : "BUTTON_LOCK"),
 				await button("hide", record.hidden ? "👀" : "🙈", record.hidden ? "BUTTON_SHOW" : "BUTTON_HIDE"),
-			),
-			new ActionRowBuilder<ButtonBuilder>().addComponents(
 				await button("invite", "👋", "BUTTON_INVITE"),
-				await button("kick", "🚪", "BUTTON_KICK"),
-				await button("transfer", "👑", "BUTTON_TRANSFER"),
-				await button("claim", "🙋", "BUTTON_CLAIM"),
+				new OverflowMenuBuilder().addGroups(group => group.addComponents(menuItems)),
 			),
 		);
 
@@ -115,7 +128,7 @@ export const forgetRenames = (channelId: string) => renames.delete(channelId);
 
 type Context = { channel: VoiceChannel; record: ITempVoiceSchema };
 
-const editChannel = async (interaction: ButtonInteraction<"cached">, { channel }: Context) => {
+const editChannel = async (interaction: PanelClick, { channel }: Context) => {
 	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, `tempvoice:${key}`, args);
 	const maxBitrate = interaction.guild.maximumBitrate / 1000;
 	const modalId = `${PANEL_ID}_MODAL:${interaction.id}`;
@@ -192,18 +205,14 @@ const editChannel = async (interaction: ButtonInteraction<"cached">, { channel }
 	await reply("tempvoice:SAVED");
 };
 
-const toggle = async (
-	interaction: ButtonInteraction<"cached">,
-	{ channel, record }: Context,
-	key: "locked" | "hidden",
-) => {
+const toggle = async (interaction: PanelClick, { channel, record }: Context, key: "locked" | "hidden") => {
 	await interaction.deferUpdate();
 
 	const updated = await changeAccess(channel, record, { [key]: !record[key] });
 	await interaction.editReply(await buildPanel(channel.guild.id, updated));
 };
 
-const showPicker = async (interaction: ButtonInteraction<"cached">, picker: Picker) => {
+const showPicker = async (interaction: PanelClick, picker: Picker) => {
 	await interaction.reply({
 		content: await translateContext(interaction, `tempvoice:PICK_${picker.toUpperCase()}`),
 		components: [
@@ -269,7 +278,7 @@ const applyPicker = async (interaction: UserSelectMenuInteraction<"cached">, pic
 	});
 };
 
-const claim = async (interaction: ButtonInteraction<"cached">, { channel, record }: Context) => {
+const claim = async (interaction: PanelClick, { channel, record }: Context) => {
 	const { member, guild } = interaction;
 	if (member.voice.channelId !== channel.id)
 		return replyError(interaction, "tempvoice:NOT_INSIDE", null, { ephemeral: true });
@@ -287,7 +296,7 @@ const claim = async (interaction: ButtonInteraction<"cached">, { channel, record
 	await interaction.editReply(await buildPanel(guild.id, updated));
 };
 
-const handle = async (interaction: ButtonInteraction<"cached"> | UserSelectMenuInteraction<"cached">) => {
+const handle = async (interaction: PanelClick | UserSelectMenuInteraction<"cached">) => {
 	const { channel, member } = interaction;
 	const record = await TempVoiceModel.findOne({ channelId: interaction.channelId }).lean();
 	if (!record || channel?.type !== ChannelType.GuildVoice) return;
@@ -295,14 +304,16 @@ const handle = async (interaction: ButtonInteraction<"cached"> | UserSelectMenuI
 	const context = { channel, record };
 	const action = interaction.customId.split(":")[1];
 
-	if (action === "claim" && interaction.isButton()) return claim(interaction, context);
+	if (action === "claim" && !interaction.isUserSelectMenu()) return claim(interaction, context);
 
 	if (member.id !== record.ownerId && !member.permissions.has(PermissionFlagsBits.ManageChannels))
 		return replyError(interaction, "tempvoice:NOT_OWNER", null, { ephemeral: true });
 
 	const picker = PICKERS.find(name => name === action);
-	if (picker && interaction.isUserSelectMenu()) return applyPicker(interaction, picker, context);
-	if (!interaction.isButton()) return;
+	if (interaction.isUserSelectMenu()) {
+		if (picker) await applyPicker(interaction, picker, context);
+		return;
+	}
 
 	if (picker) return showPicker(interaction, picker);
 	if (action === "edit") return editChannel(interaction, context);
@@ -311,7 +322,7 @@ const handle = async (interaction: ButtonInteraction<"cached"> | UserSelectMenuI
 };
 
 componentRouter.register(PANEL_ID, async interaction => {
-	if (!interaction.isButton() && !interaction.isUserSelectMenu()) return;
+	if (!interaction.isButton() && !interaction.isMenuActionItem() && !interaction.isUserSelectMenu()) return;
 	if (!interaction.inCachedGuild()) return;
 
 	try {

@@ -2,7 +2,7 @@ import { shortenString } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import PlayerStateModel from "@/models/PlayerStateModel.js";
 import useClient from "@/utils/use-client.js";
-import { ChannelType, PermissionFlagsBits, Routes } from "discord.js";
+import { ChannelType, PermissionFlagsBits } from "discord.js";
 import { Player, Track } from "lavalink-client";
 
 /** The channel whose status the bot has set, so it never clears a status it didn't write */
@@ -42,7 +42,7 @@ const putStatus = async (guildId: string, channelId: string, status: string | nu
 	if (!channel.permissionsFor(me).has(required)) return false;
 
 	try {
-		await client.rest.put(Routes.channelVoiceStatus(channelId), { body: { status } });
+		await channel.setStatus(status);
 		return true;
 	} catch (error) {
 		logger.debug(`[Lavalink] Can't change the voice status in ${guildId}:`, error);

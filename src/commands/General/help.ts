@@ -13,7 +13,6 @@ import {
 	translateContext,
 } from "@/helpers/functions.js";
 import { AutocompleteProps, CommandData, SlashCommandProps } from "@/types.js";
-import { componentRouter } from "@/utils/component-router.js";
 import { createContainer, createFooter, createSeparator, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
 import {
@@ -23,16 +22,18 @@ import {
 	ApplicationIntegrationType,
 	ButtonBuilder,
 	ButtonStyle,
+	CollapsibleBuilder,
+	CollapsibleItemBuilder,
 	Interaction,
 	InteractionContextType,
 	MessageFlags,
 	PermissionsBitField,
-	StringSelectMenuBuilder,
 } from "discord.js";
 
 const client = useClient();
 
-const HELP_SELECT_ID = "HELP_CATEGORY_SELECT";
+// Discord allows 4000 characters of text per message, the rest is left for the title and the footer
+const MAX_CATEGORIES_TEXT = 3700;
 
 export const data: CommandData = {
 	name: "help",
@@ -99,62 +100,54 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	await interaction.editReply(await buildCategoryPanel(interaction));
 };
 
-async function buildCategoryPanel(interaction: Interaction, selected?: string) {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
-	const grouped = groupByCategory();
+async function buildCategories(interaction: Interaction) {
+	const contextTitle = `**${await translateContext(interaction, "general/help:CONTEXT_MENU")}**`;
 
-	const container = createContainer().addTextDisplayComponents(
-		createText(`## ${await t("general/help:TITLE", { name: client.user.username })}`),
+	const categories = await Promise.all(
+		Array.from(groupByCategory(), async ([category, cmds]) => ({
+			label: `${capitalizeString(category)} (${cmds.length})`,
+			commands: await Promise.all(
+				cmds.map(async cmd => ({
+					isContext: isContextCommand(cmd),
+					name: await getDisplayName(interaction, cmd),
+					description: await getDescription(interaction, cmd),
+				})),
+			),
+		})),
 	);
 
-	const commands = selected ? grouped.get(selected) : undefined;
+	const build = (maxDescription: number) =>
+		categories.map(({ label, commands }) => {
+			const toLines = (isContext: boolean) =>
+				commands
+					.filter(cmd => cmd.isContext === isContext)
+					.map(cmd => `**${cmd.name}** - ${shortenString(cmd.description, maxDescription)}`);
+			const contextLines = toLines(true);
 
-	if (selected && commands) {
-		const toLines = (cmds: Command[]) =>
-			Promise.all(
-				cmds.map(
-					async cmd =>
-						`**${await getDisplayName(interaction, cmd)}** - ${await getDescription(interaction, cmd)}`,
-				),
-			);
+			return {
+				label,
+				text: [...toLines(false), ...(contextLines.length ? [contextTitle, ...contextLines] : [])].join("\n"),
+			};
+		});
 
-		const slashLines = await toLines(commands.filter(cmd => !isContextCommand(cmd)));
-		const contextLines = await toLines(commands.filter(isContextCommand));
+	let maxDescription = 100;
+	let result = build(maxDescription);
+	while (maxDescription > 20 && result.reduce((sum, { text }) => sum + text.length, 0) > MAX_CATEGORIES_TEXT)
+		result = build((maxDescription -= 10));
 
-		container
-			.addTextDisplayComponents(
-				createText(`-# ${await t("general/help:COMMANDS_IN", { category: capitalizeString(selected) })}`),
-			)
-			.addSeparatorComponents(createSeparator());
+	return result;
+}
 
-		if (slashLines.length) container.addTextDisplayComponents(createText(slashLines.join("\n")));
-		if (slashLines.length && contextLines.length) container.addSeparatorComponents(createSeparator());
-		if (contextLines.length)
-			container.addTextDisplayComponents(
-				createText(`**${await t("general/help:CONTEXT_MENU")}**\n${contextLines.join("\n")}`),
-			);
-	} else {
-		const lines = Array.from(grouped.entries()).map(
-			([category, cmds]) => `**${capitalizeString(category)}** - \`${cmds.length}\``,
-		);
+async function buildCategoryPanel(interaction: Interaction) {
+	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
 
-		container.addSeparatorComponents(createSeparator()).addTextDisplayComponents(createText(lines.join("\n")));
-	}
+	const items = (await buildCategories(interaction)).map(({ label, text }) =>
+		new CollapsibleItemBuilder().setLabel(label).addTextDisplayComponents(createText(text)),
+	);
 
-	const select = new StringSelectMenuBuilder()
-		.setCustomId(HELP_SELECT_ID)
-		.setPlaceholder(await t("common:NOTHING_SELECTED"))
-		.addOptions(
-			Array.from(grouped.entries()).map(([category, cmds]) => ({
-				label: `${capitalizeString(category)} (${cmds.length})`,
-				value: category,
-				default: category === selected,
-			})),
-		);
-
-	container
-		.addSeparatorComponents(createSeparator())
-		.addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select));
+	const container = createContainer()
+		.addTextDisplayComponents(createText(`## ${await t("general/help:TITLE", { name: client.user.username })}`))
+		.addCollapsibleComponents(new CollapsibleBuilder().addItems(items));
 
 	const dashboardUrl = client.configService.get<string>("DASHBOARD_URL");
 	if (dashboardUrl)
@@ -262,9 +255,3 @@ export const autocompleteRun = async ({ interaction }: AutocompleteProps) => {
 
 	await interaction.respond(results);
 };
-
-componentRouter.register(HELP_SELECT_ID, async interaction => {
-	if (!interaction.isStringSelectMenu()) return;
-
-	await interaction.update(await buildCategoryPanel(interaction, interaction.values[0]));
-});

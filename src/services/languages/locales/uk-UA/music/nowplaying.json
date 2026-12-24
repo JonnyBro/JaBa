@@ -3,5 +3,10 @@
 	"USAGE": "",
 	"EXAMPLES": "nowplaying",
 
-	"SUCCESS": "Плеєр тепер у цьому каналі"
+	"SUCCESS": "Плеєр тепер у цьому каналі",
+
+	"MENU_LOOP": "Повтор",
+	"MENU_SHUFFLE": "Перемішати чергу",
+	"MENU_AUTOPLAY": "Автоплей",
+	"MENU_STATUS": "Трек у статусі каналу"
 }

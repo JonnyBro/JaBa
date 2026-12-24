@@ -17,6 +17,7 @@
 	"BUTTON_KICK": "Kick",
 	"BUTTON_TRANSFER": "Transfer",
 	"BUTTON_CLAIM": "Take over",
+	"CLAIM_HINT": "If the owner has left the channel",
 	"MODAL_TITLE": "Channel settings",
 	"MODAL_NAME": "Name",
 	"MODAL_LIMIT": "Member limit (0 - no limit)",

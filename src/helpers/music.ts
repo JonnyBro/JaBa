@@ -17,9 +17,11 @@ import {
 	Guild,
 	GuildMember,
 	Interaction,
+	MenuActionItemBuilder,
 	Message,
 	MessageCreateOptions,
 	MessageFlags,
+	OverflowMenuBuilder,
 	PermissionsBitField,
 	User,
 } from "discord.js";
@@ -523,11 +525,24 @@ const buildNowPlaying = async (player: Player, track: Track) => {
 	const button = (action: string, emoji: string, style = ButtonStyle.Secondary) =>
 		new ButtonBuilder().setCustomId(`${MUSIC_CONTROL_ID}:${action}`).setEmoji(emoji).setStyle(style);
 
-	const voiceStatus = await getVoiceStatusState(player);
-	const statusButtons =
-		voiceStatus === null ? [] : [button("status", "📝", voiceStatus ? ButtonStyle.Primary : ButtonStyle.Secondary)];
+	const menuItem = async (action: string, emoji: string, label: string, state?: string) => {
+		const item = new MenuActionItemBuilder()
+			.setCustomId(`${MUSIC_CONTROL_ID}:${action}`)
+			.setEmoji({ name: emoji })
+			.setLabel(await t(`music/nowplaying:${label}`));
 
-	const loopEmoji = { off: "🔁", queue: "🔁", track: "🔂" }[player.repeatMode];
+		return state ? item.setDescription(await t(state)) : item;
+	};
+	const toggleState = (enabled: boolean) => (enabled ? "common:ENABLED" : "common:DISABLED");
+
+	const voiceStatus = await getVoiceStatusState(player);
+	const loopEmoji = player.repeatMode === "track" ? "🔂" : "🔁";
+	const menuItems = [
+		await menuItem("loop", loopEmoji, "MENU_LOOP", `music/loop:MODE_${player.repeatMode.toUpperCase()}`),
+		await menuItem("shuffle", "🔀", "MENU_SHUFFLE"),
+		await menuItem("autoplay", "♾️", "MENU_AUTOPLAY", toggleState(isAutoplayEnabled(player))),
+	];
+	if (voiceStatus !== null) menuItems.push(await menuItem("status", "📝", "MENU_STATUS", toggleState(voiceStatus)));
 
 	container
 		.addSeparatorComponents(createSeparator(false))
@@ -537,14 +552,11 @@ const buildNowPlaying = async (player: Player, track: Track) => {
 				player.paused ? button("pause", "▶️", ButtonStyle.Primary) : button("pause", "⏸️"),
 				button("skip", "⏭️"),
 				button("stop", "⏹️", ButtonStyle.Danger),
-				...statusButtons,
 			),
-			new ActionRowBuilder<ButtonBuilder>().addComponents(
+			new ActionRowBuilder<ButtonBuilder | OverflowMenuBuilder>().addComponents(
 				button("voldown", "🔉"),
 				button("volup", "🔊"),
-				button("loop", loopEmoji, player.repeatMode === "off" ? ButtonStyle.Secondary : ButtonStyle.Primary),
-				button("shuffle", "🔀"),
-				button("autoplay", "♾️", isAutoplayEnabled(player) ? ButtonStyle.Primary : ButtonStyle.Secondary),
+				new OverflowMenuBuilder().addGroups(group => group.addComponents(menuItems)),
 			),
 		)
 		.addTextDisplayComponents(createFooter());

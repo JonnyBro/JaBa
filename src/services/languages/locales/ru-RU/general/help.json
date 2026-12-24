@@ -4,7 +4,6 @@
 	"EXAMPLES": "help\nhelp command:ping",
 
 	"NOT_FOUND": "Команда `{{command}}` не найдена",
-	"COMMANDS_IN": "Команды в \"{{category}}\":",
 
 	"FIELD_USAGE": "Использование",
 	"FIELD_DESCRIPTION": "Описание",

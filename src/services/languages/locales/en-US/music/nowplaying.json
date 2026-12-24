@@ -3,5 +3,10 @@
 	"USAGE": "",
 	"EXAMPLES": "nowplaying",
 
-	"SUCCESS": "The player is now in this channel"
+	"SUCCESS": "The player is now in this channel",
+
+	"MENU_LOOP": "Repeat",
+	"MENU_SHUFFLE": "Shuffle the queue",
+	"MENU_AUTOPLAY": "Autoplay",
+	"MENU_STATUS": "Track in the channel status"
 }

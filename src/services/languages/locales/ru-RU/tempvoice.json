@@ -17,6 +17,7 @@
 	"BUTTON_KICK": "Выгнать",
 	"BUTTON_TRANSFER": "Передать",
 	"BUTTON_CLAIM": "Забрать себе",
+	"CLAIM_HINT": "Если владелец вышел из канала",
 	"MODAL_TITLE": "Настройки канала",
 	"MODAL_NAME": "Название",
 	"MODAL_LIMIT": "Лимит участников (0 - без лимита)",

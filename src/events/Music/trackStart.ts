@@ -36,7 +36,7 @@ export async function run(player: Player, track: Track | null) {
 }
 
 componentRouter.register(MUSIC_CONTROL_ID, async interaction => {
-	if (!interaction.isButton()) return;
+	if (!interaction.isButton() && !interaction.isMenuActionItem()) return;
 
 	const { player, error } = await getControllablePlayer(interaction);
 
@@ -64,6 +64,6 @@ componentRouter.register(MUSIC_CONTROL_ID, async interaction => {
 				flags: MessageFlags.Ephemeral,
 			});
 	} catch (e) {
-		logger.error(`[Lavalink] Error handling "${action}" button:`, e);
+		logger.error(`[Lavalink] Error handling "${action}" in the player:`, e);
 	}
 });
