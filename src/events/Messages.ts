@@ -1,4 +1,4 @@
-import { getUsername, translateContext } from "@/helpers/functions.js";
+import { getUsername, replyError, translateContext } from "@/helpers/functions.js";
 import { addXp, handleLevelUp, rollXp } from "@/helpers/levels.js";
 import logger from "@/helpers/logger.js";
 import { addMessageContent } from "@/helpers/message-copy.js";
@@ -6,7 +6,15 @@ import { recordActivity } from "@/services/activity-stats/index.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { addTextWithThumbnail, containerMessage, createContainer } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, GuildTextBasedChannel, Message } from "discord.js";
+import {
+	ActionRowBuilder,
+	ButtonBuilder,
+	ButtonStyle,
+	ChannelType,
+	GuildTextBasedChannel,
+	Message,
+	PermissionFlagsBits,
+} from "discord.js";
 
 const client = useClient();
 const XP_COOLDOWN_PRUNE_SIZE = 1000;
@@ -36,9 +44,34 @@ export async function run(message: Message) {
 
 componentRouter.register(DELETE_BUTTON_ID, async interaction => {
 	if (!interaction.isButton()) return;
+
+	const [, ownerId] = interaction.customId.split(":");
+	const isModerator = interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages);
+	if (interaction.user.id !== ownerId && !isModerator) {
+		await replyError(interaction, "misc:CANT_YOU", null, { ephemeral: true });
+		return;
+	}
+
 	await interaction.deferUpdate();
 	if (interaction.message.deletable) await interaction.message.delete();
 });
+
+/** Whether the user could open the channel and read it themselves */
+const canRead = async (channel: GuildTextBasedChannel, userId: string) => {
+	const member = await channel.guild.members.fetch(userId).catch(() => null);
+	const permissions = member && channel.permissionsFor(member);
+	if (!permissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory])) return false;
+	if (channel.isVoiceBased() && !permissions.has(PermissionFlagsBits.Connect)) return false;
+
+	// permissionsFor() of a thread only looks at the parent channel
+	if (channel.isThread() && channel.type === ChannelType.PrivateThread)
+		return (
+			permissions.has(PermissionFlagsBits.ManageThreads) ||
+			!!(await channel.members.fetch(userId).catch(() => null))
+		);
+
+	return true;
+};
 
 const handleLinkQuote = async (message: Message) => {
 	const matches = [...message.content.matchAll(QUOTE_REGEXP)];
@@ -54,7 +87,7 @@ const handleLinkQuote = async (message: Message) => {
 		const channel =
 			(guild.channels.cache.get(channelId) as GuildTextBasedChannel) ||
 			((await guild.channels.fetch(channelId).catch(() => null)) as GuildTextBasedChannel);
-		if (!channel?.isTextBased()) return;
+		if (!channel?.isTextBased() || !(await canRead(channel, message.author.id))) return;
 
 		const msg = await channel.messages.fetch(messageId).catch(() => null);
 		if (!msg) return;
@@ -74,7 +107,10 @@ const handleLinkQuote = async (message: Message) => {
 					.setLabel(await translateContext(message, "misc:QUOTE_JUMP"))
 					.setStyle(ButtonStyle.Link)
 					.setURL(msg.url),
-				new ButtonBuilder().setCustomId(DELETE_BUTTON_ID).setEmoji("🗑️").setStyle(ButtonStyle.Danger),
+				new ButtonBuilder()
+					.setCustomId(`${DELETE_BUTTON_ID}:${message.author.id}`)
+					.setEmoji("🗑️")
+					.setStyle(ButtonStyle.Danger),
 			),
 		);
 

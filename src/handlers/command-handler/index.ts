@@ -1,4 +1,5 @@
 import { PROJECT_ROOT } from "@/constants/index.js";
+import { replyUnexpectedError } from "@/helpers/interaction-error.js";
 import logger from "@/helpers/logger.js";
 import { recordCommandUsage } from "@/services/command-stats/index.js";
 import { ExtendedClient } from "@/structures/client.js";
@@ -105,7 +106,8 @@ export class CommandHandler {
 					interaction,
 				});
 			} catch (error) {
-				logger.error(error, "Command cannot be executed");
+				logger.error(`Command "${targetCommand.data.name}" failed:`, error);
+				await replyUnexpectedError(interaction);
 			}
 		});
 	}
