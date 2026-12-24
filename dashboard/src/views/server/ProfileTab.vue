@@ -59,7 +59,7 @@ const isReady = (until: number) => until <= Date.now();
 			</div>
 		</section>
 
-		<section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+		<section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
 			<StatTile :label="$t('myProfile.wallet')" :value="formatNumber(data.money)" />
 			<StatTile :label="$t('myProfile.bank')" :value="formatNumber(data.bank)" />
 			<StatTile

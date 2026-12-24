@@ -334,7 +334,7 @@ const preview = computed(() => {
 			</div>
 			<form v-else class="hud-panel space-y-2 p-4" @submit.prevent="load.mutate()">
 				<Label for="message-link">{{ $t("messages.editTitle") }}</Label>
-				<div class="flex gap-2">
+				<div class="flex flex-col gap-2 sm:flex-row">
 					<Input id="message-link" v-model="link" :placeholder="$t('messages.linkPlaceholder')" />
 					<Button type="submit" variant="outline" :disabled="!link.trim() || load.isPending.value">
 						<LoaderCircle v-if="load.isPending.value" class="animate-spin" />

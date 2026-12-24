@@ -45,10 +45,11 @@ const dayLabel = (day: string) => formatDate(new Date(`${day}T12:00:00Z`).getTim
 		<Skeleton v-else-if="stats.isPending.value" class="h-64" />
 
 		<template v-else-if="stats.data.value">
-			<div class="grid gap-4 sm:grid-cols-3" :class="stats.isPlaceholderData.value && 'opacity-60'">
+			<div class="grid grid-cols-2 gap-4 sm:grid-cols-3" :class="stats.isPlaceholderData.value && 'opacity-60'">
 				<StatTile :label="$t('owner.stats.total')" :value="formatNumber(stats.data.value.total)" />
 				<StatTile :label="$t('owner.stats.average')" :value="formatNumber(average)" />
 				<StatTile
+					class="max-sm:col-span-2"
 					:label="$t('owner.stats.top')"
 					:value="stats.data.value.commands[0] ? `/${stats.data.value.commands[0].command}` : '-'"
 				/>

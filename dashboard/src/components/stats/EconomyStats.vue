@@ -26,7 +26,7 @@ const points = computed(() => data.value?.daily.map(d => ({ day: d.day, up: d.ea
 	<Skeleton v-else-if="!data" class="h-96" />
 
 	<div v-else class="space-y-6" :class="stats.isPlaceholderData.value && 'opacity-60'">
-		<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+		<div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
 			<StatTile
 				:label="$t('economyStats.total')"
 				:value="formatCompact(data.totals.cash + data.totals.bank)"
@@ -80,7 +80,7 @@ const points = computed(() => data.value?.daily.map(d => ({ day: d.day, up: d.ea
 				"
 			/>
 
-			<section class="hud-panel space-y-3 p-4">
+			<section class="hud-panel table-cards space-y-3 p-4">
 				<h3 class="hud-title text-lg">{{ $t("economyStats.bySource") }}</h3>
 				<Table>
 					<TableHeader>
@@ -94,9 +94,13 @@ const points = computed(() => data.value?.daily.map(d => ({ day: d.day, up: d.ea
 					<TableBody>
 						<TableRow v-for="entry in data.sources" :key="entry.source">
 							<TableCell>{{ $t(`economyStats.sources.${entry.source}`) }}</TableCell>
-							<TableCell class="text-right font-hud">{{ formatNumber(entry.earned) }}</TableCell>
-							<TableCell class="text-right font-hud">{{ formatNumber(entry.spent) }}</TableCell>
-							<TableCell class="text-right font-hud">
+							<TableCell :data-label="$t('economyStats.earned')" class="text-right font-hud">{{
+								formatNumber(entry.earned)
+							}}</TableCell>
+							<TableCell :data-label="$t('economyStats.spent')" class="text-right font-hud">{{
+								formatNumber(entry.spent)
+							}}</TableCell>
+							<TableCell :data-label="$t('economyStats.net')" class="text-right font-hud">
 								{{ formatSigned(entry.earned - entry.spent) }}
 							</TableCell>
 						</TableRow>

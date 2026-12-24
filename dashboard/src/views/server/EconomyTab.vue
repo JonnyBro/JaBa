@@ -32,10 +32,10 @@ const section = computed<Section>(() => SECTIONS.find(name => name === query.val
 	<Skeleton v-else-if="!data" class="h-96" />
 
 	<div v-else class="space-y-6">
-		<section class="grid gap-3 sm:grid-cols-3">
+		<section class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 			<StatTile :label="$t('economy.cash')" :value="formatNumber(data.money)" />
 			<StatTile :label="$t('economy.bank')" :value="formatNumber(data.bank)" />
-			<StatTile :label="$t('economy.level')" :value="data.level" />
+			<StatTile :label="$t('economy.level')" :value="data.level" class="max-sm:col-span-2" />
 		</section>
 
 		<div class="flex flex-wrap gap-2">

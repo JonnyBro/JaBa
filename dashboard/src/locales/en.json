@@ -115,7 +115,7 @@
 		"pickChannel": "Pick a channel",
 		"musicTitle": "Music",
 		"djRole": "DJ role",
-		"djRoleNone": "No DJ role is set, anyone in the channel can control the player",
+		"djRoleNone": "Not set",
 		"djRoleHint": "When set, only members with the DJ role and admins can skip, stop and change the player. Anyone can still add tracks. Doesn't apply if you're listening alone.",
 		"musicStay": "24/7 mode",
 		"musicStayHint": "The bot stays in the voice channel after the queue ends or everyone leaves. It only leaves when someone stops the music.",
@@ -409,7 +409,7 @@
 		"messageTitle": "Level up message",
 		"mode": "Where to congratulate",
 		"modes": {
-			"reply": "Reply in the same channel, or in the voice channel's chat",
+			"reply": "Where they leveled up",
 			"channel": "In a separate channel",
 			"off": "Don't congratulate"
 		},
@@ -464,7 +464,7 @@
 		"starterNothing": "You already have all of these items",
 		"empty": "The shop is empty",
 		"emptyText": "Add roles, collectibles or boosts for members to buy with credits.",
-		"search": "Search by name, description or role",
+		"search": "Search items",
 		"notFound": "Nothing found",
 		"item": "Item",
 		"type": "Type",
@@ -633,6 +633,7 @@
 		"settingsTitle": "Settings",
 		"supportRoles": "Support roles",
 		"supportRolesHint": "Pinged when a ticket opens, which adds them to it. They can also close and reopen tickets. Up to {max}.",
+		"addRole": "Add a role",
 		"logChannel": "Log channel",
 		"logChannelHint": "Gets a note when a ticket opens or closes, plus a transcript of the conversation.",
 		"transcriptDm": "Send the transcript to the ticket author in DM",
@@ -1206,7 +1207,7 @@
 			"title": "Maintenance",
 			"hint": "While it's on, the bot tells everyone but you that it's under maintenance.",
 			"enabled": "Maintenance mode",
-			"message": "Message for users (optional)"
+			"message": "Message (optional)"
 		},
 		"status": {
 			"title": "Bot status",

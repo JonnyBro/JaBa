@@ -227,14 +227,14 @@ const typeDetails = (item: ShopItem) => {
 
 			<EmptyState v-if="!filtered.length" :title="$t('shop.notFound')" />
 
-			<div v-else class="hud-panel overflow-x-auto">
+			<div v-else class="hud-panel table-cards overflow-x-auto">
 				<Table>
 					<TableHeader>
 						<TableRow>
 							<TableHead>{{ $t("shop.item") }}</TableHead>
 							<TableHead>{{ $t("shop.type") }}</TableHead>
 							<TableHead class="text-right">{{ $t("shop.price") }}</TableHead>
-							<TableHead class="hidden text-right sm:table-cell">{{ $t("shop.stock") }}</TableHead>
+							<TableHead class="text-right">{{ $t("shop.stock") }}</TableHead>
 							<TableHead class="w-0" />
 						</TableRow>
 					</TableHeader>
@@ -248,7 +248,7 @@ const typeDetails = (item: ShopItem) => {
 									{{ item.description }}
 								</p>
 							</TableCell>
-							<TableCell>
+							<TableCell data-label="" class="max-sm:w-full">
 								<div class="flex flex-wrap items-center gap-1">
 									<Badge variant="secondary">{{ $t(`shop.types.${item.type}`) }}</Badge>
 									<Badge v-if="!item.enabled" variant="outline">{{ $t("shop.hidden") }}</Badge>
@@ -257,9 +257,11 @@ const typeDetails = (item: ShopItem) => {
 									{{ typeDetails(item) }}
 								</p>
 							</TableCell>
-							<TableCell class="text-right font-hud">{{ formatNumber(item.price) }}</TableCell>
-							<TableCell class="hidden text-right sm:table-cell">
-								{{ item.stock === null ? "∞" : formatNumber(item.stock) }}
+							<TableCell :data-label="$t('shop.price')" class="text-right font-hud">{{
+								formatNumber(item.price)
+							}}</TableCell>
+							<TableCell :data-label="$t('shop.stock')" class="text-right">
+								{{ item.stock === null ? $t("shop.unlimited") : formatNumber(item.stock) }}
 							</TableCell>
 							<TableCell>
 								<div class="flex justify-end gap-1">

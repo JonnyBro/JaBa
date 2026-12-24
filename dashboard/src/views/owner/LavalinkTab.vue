@@ -56,7 +56,7 @@ const destroy = useMutation({
 				</Badge>
 				<span v-if="node.version" class="font-hud text-sm text-muted-foreground">v{{ node.version }}</span>
 			</div>
-			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
 				<StatTile
 					:label="$t('owner.lavalink.players')"
 					:value="`${node.playingPlayers} / ${node.players}`"
@@ -96,7 +96,7 @@ const destroy = useMutation({
 		<section class="space-y-3">
 			<h3 class="hud-title text-lg">{{ $t("owner.lavalink.activePlayers") }}</h3>
 			<EmptyState v-if="!lavalink.data.value.players.length" :title="$t('owner.lavalink.noPlayers')" />
-			<div v-else class="hud-panel overflow-x-auto">
+			<div v-else class="hud-panel table-cards overflow-x-auto">
 				<Table>
 					<TableHeader>
 						<TableRow>
@@ -115,14 +115,18 @@ const destroy = useMutation({
 									{{ player.voiceChannel }}
 								</p>
 							</TableCell>
-							<TableCell class="max-w-72">
+							<TableCell :data-label="$t('owner.lavalink.track')" class="max-w-72">
 								<span class="flex items-center gap-1.5 truncate">
 									<Pause v-if="player.paused" class="size-3.5 shrink-0 text-muted-foreground" />
 									{{ player.current ?? "-" }}
 								</span>
 							</TableCell>
-							<TableCell class="text-right font-hud">{{ player.listeners }}</TableCell>
-							<TableCell class="text-right font-hud">{{ player.queue }}</TableCell>
+							<TableCell :data-label="$t('owner.lavalink.listeners')" class="text-right font-hud">{{
+								player.listeners
+							}}</TableCell>
+							<TableCell :data-label="$t('owner.lavalink.queue')" class="text-right font-hud">{{
+								player.queue
+							}}</TableCell>
 							<TableCell>
 								<Button
 									variant="ghost"

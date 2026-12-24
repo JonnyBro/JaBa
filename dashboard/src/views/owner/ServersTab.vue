@@ -61,13 +61,13 @@ const act = useMutation({
 		</div>
 		<EmptyState v-else-if="!filtered.length" :title="$t('owner.servers.empty')" />
 
-		<div v-else class="hud-panel overflow-x-auto">
+		<div v-else class="hud-panel table-cards overflow-x-auto">
 			<Table>
 				<TableHeader>
 					<TableRow>
 						<TableHead>{{ $t("owner.servers.server", { n: filtered.length }) }}</TableHead>
 						<TableHead class="text-right">{{ $t("owner.servers.members") }}</TableHead>
-						<TableHead class="hidden text-right sm:table-cell">{{ $t("owner.servers.joined") }}</TableHead>
+						<TableHead class="text-right">{{ $t("owner.servers.joined") }}</TableHead>
 						<TableHead class="w-24" />
 					</TableRow>
 				</TableHeader>
@@ -83,8 +83,10 @@ const act = useMutation({
 								<Badge v-if="guild.playing" variant="secondary"><Music /></Badge>
 							</div>
 						</TableCell>
-						<TableCell class="text-right font-hud">{{ formatNumber(guild.memberCount) }}</TableCell>
-						<TableCell class="hidden text-right text-muted-foreground sm:table-cell">
+						<TableCell :data-label="$t('owner.servers.members')" class="text-right font-hud">{{
+							formatNumber(guild.memberCount)
+						}}</TableCell>
+						<TableCell :data-label="$t('owner.servers.joined')" class="text-right text-muted-foreground">
 							{{ formatDate(guild.joinedAt) }}
 						</TableCell>
 						<TableCell>

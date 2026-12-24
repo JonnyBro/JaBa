@@ -68,7 +68,7 @@ const reason = (entry: AuditEntry) => entry.details?.reason as string | null | u
 		/>
 		<template v-else>
 			<ul class="hud-panel divide-y" :class="audit.isPlaceholderData.value && 'opacity-60'">
-				<li v-for="entry in audit.data.value.items" :key="entry.id" class="flex gap-3 p-3">
+				<li v-for="entry in audit.data.value.items" :key="entry.id" class="flex flex-wrap gap-x-3 gap-y-1 p-3">
 					<UserAvatar :name="entry.actorName" :src="entry.actorAvatar" class="size-8" />
 					<div class="min-w-0 flex-1 space-y-1">
 						<p>
@@ -101,7 +101,7 @@ const reason = (entry: AuditEntry) => entry.details?.reason as string | null | u
 						</a>
 					</div>
 					<Hint :text="formatDateTime(entry.createdAt)">
-						<span class="shrink-0 cursor-help text-sm text-muted-foreground">
+						<span class="w-full shrink-0 cursor-help pl-11 text-sm text-muted-foreground sm:w-auto sm:pl-0">
 							{{ formatRelative(entry.createdAt) }}
 						</span>
 					</Hint>

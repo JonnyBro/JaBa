@@ -35,6 +35,7 @@ const dateTimeFormat = () =>
 				minute: "2-digit",
 			}),
 	);
+const dayFormat = () => cached("day", l => new Intl.DateTimeFormat(l, { month: "short", day: "numeric" }));
 const relativeFormat = () => cached("relative", l => new Intl.RelativeTimeFormat(l, { numeric: "auto" }));
 
 export const formatNumber = (n: number | null | undefined) =>
@@ -66,6 +67,8 @@ export const formatFileSize = (bytes: number) => {
 };
 
 export const formatDate = (timestamp: number | null | undefined) => (timestamp ? dateFormat().format(timestamp) : "-");
+
+export const formatDay = (timestamp: number) => dayFormat().format(timestamp);
 
 export const formatDateTime = (timestamp: number | null | undefined) =>
 	timestamp ? dateTimeFormat().format(timestamp) : "-";

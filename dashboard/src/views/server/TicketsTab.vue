@@ -10,9 +10,10 @@ import TicketList from "@/components/server/TicketList.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getErrorMessage } from "@/plugins/axios";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LoaderCircle, Send } from "@lucide/vue";
+import { LoaderCircle, Send, X } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -48,8 +49,20 @@ const isDirty = computed(
 	() => !!tickets.data.value && JSON.stringify(settings) !== JSON.stringify(tickets.data.value.settings),
 );
 
-const toggleRole = (id: string, on: boolean) => {
-	settings.supportRoles = on ? [...settings.supportRoles, id] : settings.supportRoles.filter(roleId => roleId !== id);
+const roles = computed(() => tickets.data.value?.roles ?? []);
+const supportRoles = computed(() => roles.value.filter(role => settings.supportRoles.includes(role.id)));
+const freeRoles = computed(() => roles.value.filter(role => !settings.supportRoles.includes(role.id)));
+
+const roleToAdd = ref("");
+watch(roleToAdd, id => {
+	if (!id) return;
+
+	settings.supportRoles.push(id);
+	roleToAdd.value = "";
+});
+
+const removeRole = (id: string) => {
+	settings.supportRoles = settings.supportRoles.filter(roleId => roleId !== id);
 };
 
 const save = useMutation({
@@ -96,25 +109,36 @@ const send = useMutation({
 				<p class="text-sm text-muted-foreground">
 					{{ $t("tickets.supportRolesHint", { max: MAX_SUPPORT_ROLES }) }}
 				</p>
-				<div class="grid max-h-64 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
-					<Label
-						v-for="role in tickets.data.value.roles"
+				<div v-if="supportRoles.length" class="flex flex-wrap gap-2">
+					<span
+						v-for="role in supportRoles"
 						:key="role.id"
-						class="flex items-center gap-2 rounded-md border px-3 py-2 font-normal"
+						class="inline-flex min-w-0 items-center gap-1.5 rounded-md border px-2 py-1 text-sm"
 					>
-						<input
-							type="checkbox"
-							class="accent-hl"
-							:checked="settings.supportRoles.includes(role.id)"
-							:disabled="
-								!settings.supportRoles.includes(role.id) &&
-								settings.supportRoles.length >= MAX_SUPPORT_ROLES
-							"
-							@change="toggleRole(role.id, ($event.target as HTMLInputElement).checked)"
-						/>
 						<span class="size-2.5 shrink-0 rounded-full" :style="{ backgroundColor: role.color }" />
 						<span class="truncate">{{ role.name }}</span>
-					</Label>
+						<button
+							type="button"
+							class="text-muted-foreground hover:text-foreground"
+							:aria-label="$t('common.delete')"
+							@click="removeRole(role.id)"
+						>
+							<X class="size-3.5" />
+						</button>
+					</span>
+				</div>
+				<div class="max-w-sm">
+					<Select v-model="roleToAdd" :disabled="settings.supportRoles.length >= MAX_SUPPORT_ROLES">
+						<SelectTrigger class="w-full" :aria-label="$t('tickets.addRole')">
+							<SelectValue :placeholder="$t('tickets.addRole')" />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem v-for="role in freeRoles" :key="role.id" :value="role.id">
+								<span class="size-2.5 shrink-0 rounded-full" :style="{ backgroundColor: role.color }" />
+								<span class="truncate">{{ role.name }}</span>
+							</SelectItem>
+						</SelectContent>
+					</Select>
 				</div>
 			</div>
 

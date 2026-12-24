@@ -123,7 +123,9 @@ watch(
 			<section class="hud-panel hud-edge flex items-center gap-4 p-4">
 				<UserAvatar :name="guild.data.value.name" :src="guild.data.value.icon" class="size-16" />
 				<div class="min-w-0">
-					<h1 class="truncate font-hud text-3xl">{{ guild.data.value.name }}</h1>
+					<h1 class="line-clamp-2 font-hud text-2xl wrap-anywhere sm:text-3xl">
+						{{ guild.data.value.name }}
+					</h1>
 					<p class="text-muted-foreground">
 						{{ $t("server.members", { n: formatNumber(guild.data.value.memberCount) }) }}
 					</p>

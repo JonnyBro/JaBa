@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Hint from "@/components/common/Hint.vue";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDay } from "@/lib/format";
 import { computed } from "vue";
 
 type Point = { day: number; up: number; down?: number };
@@ -34,8 +34,8 @@ const height = (value: number, max: number) => ({
 });
 
 // Days are UTC dates, noon keeps them on the same date in every timezone
-const dayLabel = (day: number) => formatDate(day + NOON);
-const describeDay = (point: Point) => props.describe(point, dayLabel(point.day));
+const dayLabel = (day: number) => formatDay(day + NOON);
+const describeDay = (point: Point) => props.describe(point, formatDate(point.day + NOON));
 </script>
 
 <template>
@@ -80,9 +80,9 @@ const describeDay = (point: Point) => props.describe(point, dayLabel(point.day))
 		</div>
 
 		<div class="flex justify-between gap-2 font-hud text-xs text-muted-foreground">
-			<span>{{ dayLabel(points[0].day) }}</span>
+			<span class="shrink-0">{{ dayLabel(points[0].day) }}</span>
 			<span class="text-center">{{ peak(scale.up, scale.down) }}</span>
-			<span>{{ dayLabel(points[points.length - 1].day) }}</span>
+			<span class="shrink-0">{{ dayLabel(points[points.length - 1].day) }}</span>
 		</div>
 	</section>
 </template>

@@ -49,7 +49,7 @@ const lists = computed(() =>
 	<div class="space-y-4">
 		<p class="text-sm text-muted-foreground">{{ $t("owner.lavalink.metrics.sinceStart") }}</p>
 
-		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+		<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
 			<StatTile :label="$t('owner.lavalink.metrics.played')" :value="formatNumber(metrics.played)" />
 			<StatTile
 				:label="$t('owner.lavalink.metrics.failed')"

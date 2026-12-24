@@ -29,7 +29,7 @@ const topCount = computed(() => data.value?.channels[0]?.count || 1);
 	<Skeleton v-else-if="!data" class="h-96" />
 
 	<div v-else class="space-y-6" :class="stats.isPlaceholderData.value && 'opacity-60'">
-		<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+		<div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
 			<StatTile :label="$t('activityStats.members')" :value="formatNumber(data.members)" />
 			<StatTile
 				:label="$t('activityStats.change', { n: data.days })"

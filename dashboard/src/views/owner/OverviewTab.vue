@@ -69,7 +69,7 @@ const tiles = computed(() => [
 
 <template>
 	<div class="space-y-8">
-		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+		<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
 			<StatTile v-for="tile in tiles" :key="tile.label" :label="tile.label" :value="tile.value" />
 		</div>
 
@@ -111,7 +111,7 @@ const tiles = computed(() => [
 		<template v-else-if="tasks.data.value">
 			<section class="space-y-3">
 				<h3 class="hud-title text-lg">{{ $t("owner.tasks.title") }}</h3>
-				<div class="hud-panel overflow-x-auto">
+				<div class="hud-panel table-cards overflow-x-auto">
 					<Table>
 						<TableHeader>
 							<TableRow>
@@ -137,17 +137,19 @@ const tiles = computed(() => [
 										</Hint>
 									</div>
 								</TableCell>
-								<TableCell class="font-mono text-sm text-muted-foreground">{{
-									task.schedule
-								}}</TableCell>
-								<TableCell class="text-muted-foreground">
+								<TableCell
+									:data-label="$t('owner.tasks.schedule')"
+									class="font-mono text-sm text-muted-foreground"
+									>{{ task.schedule }}</TableCell
+								>
+								<TableCell :data-label="$t('owner.tasks.lastRun')" class="text-muted-foreground">
 									<template v-if="task.lastRun">
 										{{ formatRelative(task.lastRun) }}
 										<span class="text-xs">({{ task.lastDuration }} ms)</span>
 									</template>
 									<template v-else>-</template>
 								</TableCell>
-								<TableCell class="text-muted-foreground">
+								<TableCell :data-label="$t('owner.tasks.nextRun')" class="text-muted-foreground">
 									<Hint :text="formatDateTime(task.nextRun)">
 										<span class="cursor-help">{{ formatRelative(task.nextRun) }}</span>
 									</Hint>

@@ -95,6 +95,58 @@
 	}
 }
 
+/* On phones every row becomes a card: the first cell and the buttons, then the cells with a data-label */
+@utility table-cards {
+	@media (width < 40rem) {
+		& :is(table, tbody) {
+			display: block;
+		}
+
+		& thead {
+			display: none;
+		}
+
+		& tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.25rem 1rem;
+			padding: 0.625rem 0.75rem;
+		}
+
+		/* Empty full-width item, moves the labeled cells to the next line */
+		& tr::before {
+			content: "";
+			order: 1;
+			flex-basis: 100%;
+		}
+
+		& td {
+			padding: 0;
+			max-width: 100%;
+			text-align: left;
+			white-space: normal;
+		}
+
+		& td:first-child {
+			flex: 1;
+			min-width: 0;
+		}
+
+		& td[data-label] {
+			order: 2;
+			font-size: 0.875rem;
+			color: var(--foreground);
+		}
+
+		& td[data-label]:not([data-label=""])::before {
+			content: attr(data-label) ": ";
+			font-family: var(--font-sans);
+			color: var(--muted-foreground);
+		}
+	}
+}
+
 @utility hud-bar {
 	position: relative;
 	height: 5px;

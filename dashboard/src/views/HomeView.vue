@@ -72,7 +72,7 @@ const tiles = computed(() => [
 
 		<section class="space-y-4">
 			<SectionTitle :title="$t('home.title')" :subtitle="stats ? `v${stats.version}` : undefined" />
-			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+			<div class="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
 				<StatTile
 					v-for="tile in tiles"
 					:key="tile.label"
