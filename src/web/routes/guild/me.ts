@@ -4,6 +4,7 @@ import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { currentJob, JOBS, shiftPay } from "@/helpers/economy/jobs.js";
 import { currentPet, PETS, satiety } from "@/helpers/economy/pets.js";
 import { activeEffects, getShopItems } from "@/helpers/economy/shop.js";
+import { getStyle } from "@/helpers/profile/style.js";
 import { getWarnSettings, isActive, shortId } from "@/helpers/moderation/warns.js";
 import WarnModel from "@/models/WarnModel.js";
 import useClient from "@/utils/use-client.js";
@@ -56,6 +57,7 @@ export default async function meRoutes(fastify: FastifyInstance) {
 
 		return send(reply, {
 			displayName: member.displayName,
+			hasCard: !!getStyle(memberData).background,
 			avatar: member.displayAvatarURL({ size: 256 }),
 			joinedAt: member.joinedTimestamp,
 			money: memberData.money,

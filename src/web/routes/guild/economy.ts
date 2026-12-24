@@ -6,6 +6,16 @@ import { translateContext } from "@/helpers/functions.js";
 import { contribute } from "@/helpers/economy/goal.js";
 import { isJob, knowsJob, learnJob, switchJob } from "@/helpers/economy/jobs.js";
 import { buyTickets, getLottery } from "@/helpers/economy/lottery.js";
+import {
+	applyStyle,
+	CardStyle,
+	getStyle,
+	isBackground,
+	isColor,
+	isFrame,
+	renderCard,
+	stylePrice,
+} from "@/helpers/profile/style.js";
 import { ensureMembers } from "@/helpers/members-cache.js";
 import {
 	buyPet,
@@ -61,6 +71,14 @@ const parseRoleStyle = (req: FastifyRequest) => {
 	if (typeof name !== "string" || typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) return null;
 
 	return { name, color: parseInt(color.slice(1), 16) };
+};
+
+/** Null when something in it is unknown */
+const parseStyle = ({ background, frame, color }: Record<string, unknown>): CardStyle | null => {
+	if (background !== null && !isBackground(background)) return null;
+	if (color !== null && !isColor(color)) return null;
+
+	return isFrame(frame) ? { background, frame, color } : null;
 };
 
 const replyRole = async (req: FastifyRequest, reply: FastifyReply, result: RoleResult) => {
@@ -293,6 +311,35 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 		if (!result.ok)
 			return failWith(req, reply, `economy/goal:ERRORS:${result.error}`, {
 				credits: await formatPlainCredits(req, credits),
+			});
+
+		return send(reply, await getEconomy(req));
+	});
+
+	/** The member's own picture, or one with the style they are trying on */
+	fastify.get("/economy/card", async (req, reply) => {
+		const query = req.query as Record<string, string | undefined>;
+		const memberData = await getMember(req);
+		const style = query.frame
+			? parseStyle({ background: query.background || null, frame: query.frame, color: query.color || null })
+			: getStyle(memberData);
+		if (!style) return fail(reply, 400, "Unknown style");
+
+		const image = await renderCard(req.guild, (await getActor(req))!.user, memberData, style);
+
+		return reply.type("image/webp").header("Cache-Control", "no-store").send(image);
+	});
+
+	fastify.put("/economy/card", async (req, reply) => {
+		const style = parseStyle((req.body ?? {}) as Record<string, unknown>);
+		if (!style) return fail(reply, 400, "Unknown style");
+
+		const memberData = await getMember(req);
+		const price = stylePrice(memberData, style);
+		const label = await translateContext(req.guild, "economy/card:TRANSACTION");
+		if (!(await applyStyle(memberData, style, label)))
+			return failWith(req, reply, "economy/role:ERRORS:NOT_ENOUGH", {
+				credits: await formatPlainCredits(req, price),
 			});
 
 		return send(reply, await getEconomy(req));

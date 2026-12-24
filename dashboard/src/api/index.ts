@@ -4,6 +4,7 @@ import type {
 	BankAction,
 	BlacklistEntry,
 	BotCommand,
+	CardStyle,
 	BotSettings,
 	BotStats,
 	CommandStats,
@@ -463,6 +464,20 @@ export const createGoal = (id: string, body: GoalInput) => post<GuildEconomy>(gu
 export const cancelGoal = (id: string) => post<GuildEconomy>(guildUrl(id, "/economy/goal/cancel"));
 export const moveGoal = async (id: string, channelId: string) =>
 	(await api.put<Response<GuildEconomy>>(guildUrl(id, "/economy/goal/channel"), { channelId })).data.data;
+export const cardSampleUrl = (kind: "background" | "frame", id: string) => `/api/profile-card/${kind}/${id}`;
+/** Without a style it's what the member has on now */
+export const cardUrl = (id: string, style?: CardStyle) => {
+	const url = guildUrl(id, "/economy/card");
+	if (!style) return url;
+
+	return `${url}?${new URLSearchParams({
+		background: style.background ?? "",
+		frame: style.frame,
+		color: style.color ?? "",
+	})}`;
+};
+export const applyCardStyle = async (id: string, style: CardStyle) =>
+	(await api.put<Response<GuildEconomy>>(guildUrl(id, "/economy/card"), style)).data.data;
 export const getRecipients = (id: string, q: string) => get<Recipient[]>(guildUrl(id, "/economy/recipients"), { q });
 
 export const getGuildLeaderboard = (id: string, type: GuildLeaderboardType) =>

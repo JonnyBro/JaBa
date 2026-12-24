@@ -10,6 +10,8 @@ import {
 } from "@/helpers/functions.js";
 import { currentJob } from "@/helpers/economy/jobs.js";
 import { currentPet, petLabel } from "@/helpers/economy/pets.js";
+import { getStyle, renderCard } from "@/helpers/profile/style.js";
+import { createCardGallery, renderStylePanel } from "@/helpers/profile/style-panel.js";
 import { activeEffects, EFFECT_EMOJI, getShopItems, itemLabel } from "@/helpers/economy/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -27,6 +29,7 @@ import {
 	ApplicationIntegrationType,
 	ButtonBuilder,
 	ButtonStyle,
+	HexColorString,
 	Interaction,
 	InteractionContextType,
 	MessageFlags,
@@ -81,12 +84,14 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 		memberData.dailyStreak > 1 && (await t("STREAK", { streak: memberData.dailyStreak })),
 	].filter(Boolean);
 
+	const style = getStyle(memberData);
+	const level = await t("LEVEL", { level: memberData.level });
 	const xp = await t("XP", { xp: memberData.exp, totalXp: neededXp });
-	const progress = [
-		await t("LEVEL", { level: memberData.level }),
-		`${progressBar(memberData.exp / neededXp)} ${xp}`,
-		await t("REPUTATION", { rep: userData.rep }),
-	];
+	const reputation = await t("REPUTATION", { rep: userData.rep });
+	// The picture already shows the level and the experience
+	const progress = style.background
+		? [reputation]
+		: [level, `${progressBar(memberData.exp / neededXp)} ${xp}`, reputation];
 
 	const shopById = new Map(shopItems.map(item => [item._id.toString(), item]));
 	const collectibles = memberData.inventory
@@ -113,7 +118,12 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 		await t("REGISTERED", { date: `<t:${Math.floor(memberData.registeredAt / 1000)}:D>` }),
 	];
 
-	const container = addTextWithThumbnail(createContainer(), header.join("\n"), user.displayAvatarURL({ size: 256 }))
+	const card = style.background ? createCardGallery(await renderCard(interaction, user, memberData, style)) : null;
+	const container = createContainer((style.color as HexColorString | null) ?? undefined);
+
+	// The picture already has the avatar
+	if (card) container.addMediaGalleryComponents(card.gallery);
+	addTextWithThumbnail(container, header.join("\n"), card ? null : user.displayAvatarURL({ size: 256 }))
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(createText(economy.join("\n")))
 		.addSeparatorComponents(createSeparator(false))
@@ -128,15 +138,25 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 	container.addTextDisplayComponents(createText(`-# ${dates.join(" | ")}`));
 
 	const own = user.id === interaction.user.id;
-	const button = new ButtonBuilder()
-		.setCustomId(`${PROFILE_ID}:${own ? "bank" : "rep"}:${user.id}`)
-		.setLabel(await t(own ? "economy/bank:BANK" : "BTN_REP"))
-		.setEmoji(own ? "🏦" : "🎩")
-		.setStyle(own ? ButtonStyle.Secondary : ButtonStyle.Success);
+	const buttons = [
+		new ButtonBuilder()
+			.setCustomId(`${PROFILE_ID}:${own ? "bank" : "rep"}:${user.id}`)
+			.setLabel(await t(own ? "economy/bank:BANK" : "BTN_REP"))
+			.setEmoji(own ? "🏦" : "🎩")
+			.setStyle(own ? ButtonStyle.Secondary : ButtonStyle.Success),
+	];
+	if (own)
+		buttons.push(
+			new ButtonBuilder()
+				.setCustomId(`${PROFILE_ID}:style:${user.id}`)
+				.setLabel(await t("economy/card:TITLE"))
+				.setEmoji("🖼️")
+				.setStyle(ButtonStyle.Secondary),
+		);
 
-	container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(button));
+	container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(buttons));
 
-	return containerMessage(container);
+	return { ...containerMessage(container), files: card?.files ?? [] };
 };
 
 // A timestamp tag always shows the year, so a hidden one gets plain day and month in the server's language
@@ -175,6 +195,14 @@ componentRouter.register(PROFILE_ID, async interaction => {
 		return;
 	}
 
+	if (action === "style") {
+		if (interaction.user.id !== userId) return ephemeral(await t("economy/card:NOT_YOURS"));
+
+		await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+		await interaction.editReply(await renderStylePanel(interaction));
+		return;
+	}
+
 	if (action !== "rep") return;
 	if (interaction.user.id === userId) return ephemeral(await t("misc:CANT_YOURSELF"));
 
@@ -184,6 +212,7 @@ componentRouter.register(PROFILE_ID, async interaction => {
 	const target = await client.users.fetch(userId);
 
 	// The profile was opened by someone else, so the rep button stays and the numbers refresh
-	await interaction.message.edit(await renderProfile(interaction, target)).catch(() => {});
+	const profile = await renderProfile(interaction, target);
+	await interaction.message.edit({ ...profile, attachments: [] }).catch(() => {});
 	await ephemeral(await t("economy/rep:SUCCESS", { user: target.toString() }));
 });

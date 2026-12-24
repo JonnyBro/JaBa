@@ -3,6 +3,7 @@ import type { GuildInfo } from "@/api/types";
 import ErrorState from "@/components/common/ErrorState.vue";
 import StatTile from "@/components/common/StatTile.vue";
 import BankPanel from "@/components/economy/BankPanel.vue";
+import CardPanel from "@/components/economy/CardPanel.vue";
 import GoalPanel from "@/components/economy/GoalPanel.vue";
 import InventoryPanel from "@/components/economy/InventoryPanel.vue";
 import JobsPanel from "@/components/economy/JobsPanel.vue";
@@ -26,11 +27,12 @@ const PANELS = {
 	role: RolePanel,
 	lottery: LotteryPanel,
 	goal: GoalPanel,
+	card: CardPanel,
 };
 type Section = keyof typeof PANELS;
 const SECTIONS = Object.keys(PANELS) as Section[];
 // These keep all their texts together, so the name is inside too
-const NESTED = new Set<Section>(["role", "lottery", "goal"]);
+const NESTED = new Set<Section>(["role", "lottery", "goal", "card"]);
 
 const props = defineProps<{ guild: GuildInfo }>();
 

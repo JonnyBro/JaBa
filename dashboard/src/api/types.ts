@@ -357,6 +357,8 @@ export type GuildLeaderboardType = (typeof GUILD_LEADERBOARDS)[number];
 /** The signed-in member's own data on one server */
 export type GuildProfile = {
 	displayName: string;
+	/** Whether /profile shows a picture */
+	hasCard: boolean;
 	avatar: string;
 	joinedAt: number | null;
 	money: number;
@@ -440,6 +442,26 @@ export type EconomyRole = {
 	last: { name: string; color: string } | null;
 };
 
+/** How the picture in /profile looks */
+export type CardStyle = {
+	/** Null shows the profile without a picture */
+	background: string | null;
+	frame: string;
+	/** Null is the bot's own color */
+	color: string | null;
+};
+
+export type CardItem = { id: string; price: number; owned: boolean };
+
+export type EconomyCard = {
+	style: CardStyle;
+	defaultColor: string;
+	/** Any color after paying once */
+	color: { price: number; owned: boolean };
+	backgrounds: CardItem[];
+	frames: CardItem[];
+};
+
 export type EconomyGoal = {
 	current: {
 		title: string;
@@ -500,6 +522,7 @@ export type GuildEconomy = {
 	role: EconomyRole | null;
 	lottery: EconomyLottery | null;
 	goal: EconomyGoal;
+	card: EconomyCard;
 };
 
 export type BankAction = "deposit" | "withdraw" | "transfer";
@@ -767,6 +790,7 @@ export type CreditSource =
 	| "jobs"
 	| "pets"
 	| "role"
+	| "profile"
 	| "levels"
 	| "giveaways"
 	| "admin";

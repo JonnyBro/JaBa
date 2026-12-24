@@ -1100,6 +1100,48 @@
 		"sharedHint": "Your bio and birthday are the same on every server"
 	},
 	"economy": {
+		"card": {
+			"title": "Style",
+			"hint": "The picture in your /profile. What you buy is yours forever, and you can switch for free",
+			"background": "Background",
+			"frame": "Frame",
+			"color": "Color",
+			"colorHint": "For the message strip, the level bar and some frames.",
+			"colorPrice": "Your own color: {n}, you only pay once",
+			"colorOwned": "You own this, change the color as much as you like",
+			"defaultColor": "Default color",
+			"none": "No picture",
+			"free": "Free",
+			"owned": "Owned",
+			"preview": "Preview",
+			"noPicture": "The profile will have no picture, as usual.",
+			"buy": "Buy for {n}",
+			"apply": "Use it",
+			"reset": "Undo",
+			"buyTitle": "Buy this style?",
+			"applied": "Done, take a look in /profile",
+			"backgrounds": {
+				"plain": "Plain",
+				"sunset": "Sunset",
+				"ocean": "Ocean",
+				"starry": "Starry night",
+				"snow": "Snowfall",
+				"mountains": "Mountains",
+				"forest": "Forest",
+				"grid": "Retro grid",
+				"city": "Night city",
+				"sakura": "Sakura",
+				"aurora": "Northern lights",
+				"nebula": "Nebula"
+			},
+			"frames": {
+				"simple": "Simple",
+				"neon": "Neon",
+				"frost": "Snowflakes",
+				"gold": "Gold",
+				"rainbow": "Rainbow"
+			}
+		},
 		"goal": {
 			"title": "Server goal",
 			"hint": "The whole server saves up credits and gets a reward once there's enough",
@@ -1395,6 +1437,7 @@
 			"jobs": "Job training",
 			"pets": "Pets",
 			"role": "Custom roles",
+			"profile": "Profile style",
 			"levels": "Level rewards",
 			"giveaways": "Giveaways",
 			"admin": "Changed by admins"

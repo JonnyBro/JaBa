@@ -60,6 +60,22 @@ const roleStyleSchema = new Schema<RoleStyle>(
 	{ _id: false },
 );
 
+/** How the picture in /profile looks, see helpers/profile */
+export interface ProfileCard {
+	background: string | null;
+	frame: string;
+	color: string | null;
+}
+
+const profileCardSchema = new Schema<ProfileCard>(
+	{
+		background: { type: String, default: null },
+		frame: { type: String, default: "simple" },
+		color: { type: String, default: null },
+	},
+	{ _id: false },
+);
+
 export interface IMemberSchema {
 	id: string;
 	guildID: string;
@@ -86,6 +102,9 @@ export interface IMemberSchema {
 	pets: Pet[];
 	/** Kept after the role expires, so the member can buy the same one again */
 	roleStyle: RoleStyle | null;
+	card: ProfileCard;
+	/** Paid parts of the card like "background:snow" */
+	cardItems: string[];
 	inventory: InventoryEntry[];
 	/** Until when a consumable's effect lasts */
 	effects: {
@@ -128,6 +147,8 @@ const memberSchema = new Schema<IMemberSchema>({
 	pet: { type: String, default: null },
 	pets: { type: [petSchema], default: [] },
 	roleStyle: { type: roleStyleSchema, default: null },
+	card: { type: profileCardSchema, default: () => ({}) },
+	cardItems: { type: [String], default: [] },
 	inventory: { type: [inventorySchema], default: [] },
 	effects: { type: effectsSchema, default: () => ({ robShield: 0, workBoost: 0 }) },
 });

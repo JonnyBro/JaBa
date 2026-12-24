@@ -68,6 +68,8 @@ const GRAVITY = 1500;
 const ROLL_FRICTION = 2.5;
 const MAX_SPEED = 1600;
 const MAX_THROW = 2200;
+/** Lower than sideways, a flick of the wrist always goes up a bit and the ball would fly over the whole page */
+const MAX_THROW_UP = 900;
 /** Falling slower than this doesn't break the ball */
 const SMASH_SPEED = 160;
 /** Upward cursor speed that throws the ball into the air */
@@ -243,7 +245,7 @@ export const createSnowfield = () => {
 
 		takeOff(ball);
 		ball.vx = clamp(vx, -MAX_THROW, MAX_THROW);
-		ball.vy = clamp(vy, -MAX_THROW, MAX_THROW);
+		ball.vy = clamp(vy, -MAX_THROW_UP, MAX_THROW);
 	};
 
 	const roll = (ball: Snowball, ledge: Ledge, dt: number) => {
@@ -324,7 +326,8 @@ export const createSnowfield = () => {
 
 		if (!ball.ledge) return;
 		if (ball.r < MIN_RADIUS) return crumble(ball, ball.ledge);
-		if (!cursor || cursor.vy > -THROW_SPEED) return;
+		// A fast sweep along the panel is never perfectly level, it should only roll the ball
+		if (!cursor || cursor.vy > -THROW_SPEED || -cursor.vy < Math.abs(cursor.vx) * 0.5) return;
 
 		takeOff(ball);
 		ball.vx = clamp(cursor.vx * 0.7, -MAX_SPEED, MAX_SPEED);

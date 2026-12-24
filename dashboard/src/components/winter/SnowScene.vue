@@ -17,6 +17,8 @@ const MAX_LEDGES = 60;
 const MIN_PANEL_WIDTH = 120;
 /** A panel this close above keeps the snow off the one below */
 const ROOF_GAP = 40;
+/** The throw is measured over this many milliseconds, one frame alone can be several times off */
+const THROW_WINDOW = 80;
 
 const { isDark } = useTheme();
 const { heavySnow } = useWinter();
@@ -93,6 +95,7 @@ useMutationObserver(document.querySelector("main"), () => (isStale = true), { ch
 let pointer: { x: number; y: number } | null = null;
 let lastPointer: { x: number; y: number } | null = null;
 let speed = { x: 0, y: 0 };
+let trail: { x: number; y: number; time: number }[] = [];
 
 const holdingPointer = shallowRef<number | null>(null);
 
@@ -100,18 +103,26 @@ const grab = (event: PointerEvent, ball: Snowball) => {
 	if (event.button !== 0 || holdingPointer.value !== null) return;
 	holdingPointer.value = event.pointerId;
 	pointer = { x: event.clientX, y: event.clientY };
+	trail = [];
 	field.grab(ball);
 };
 
 const drop = () => {
 	holdingPointer.value = null;
-	field.drop(speed.x, speed.y);
+
+	const now = performance.now();
+	const recent = trail.filter(({ time }) => now - time < THROW_WINDOW);
+	const [first, last] = [recent[0], recent.at(-1)];
+	const seconds = first && last ? Math.max(last.time - first.time, 16) / 1000 : 1;
+	field.drop(first && last ? (last.x - first.x) / seconds : 0, first && last ? (last.y - first.y) / seconds : 0);
 };
 
 useEventListener(window, "pointermove", event => {
 	if (holdingPointer.value !== null) {
 		if (event.pointerId !== holdingPointer.value) return;
 		pointer = { x: event.clientX, y: event.clientY };
+		trail.push({ ...pointer, time: event.timeStamp });
+		if (trail.length > 100) trail.shift();
 		// The button could be released where the page doesn't get events
 		if (!event.buttons) drop();
 		return;

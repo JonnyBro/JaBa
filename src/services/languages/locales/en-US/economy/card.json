@@ -1,0 +1,36 @@
+{
+	"TITLE": "Style",
+	"HINT": "Pick what you like and see it right away. What you buy is yours forever, and you can switch for free",
+	"COLOR": "Color",
+	"COLOR_HINT": "Your own color costs {{credits}}, you only pay once",
+	"COLOR_LABEL": "For the message strip, the level bar and some frames",
+	"FREE": "Free",
+	"OWNED": "Owned",
+	"NO_PICTURE": "No picture",
+	"BUY": "Buy for {{credits}}",
+	"APPLY": "Use it",
+	"APPLIED": "Done, take a look in /profile",
+	"TRANSACTION": "Profile style",
+	"NOT_YOURS": "This is someone else's profile, open yours with /profile",
+	"BACKGROUNDS": {
+		"plain": "Plain",
+		"sunset": "Sunset",
+		"ocean": "Ocean",
+		"starry": "Starry night",
+		"snow": "Snowfall",
+		"mountains": "Mountains",
+		"forest": "Forest",
+		"grid": "Retro grid",
+		"city": "Night city",
+		"sakura": "Sakura",
+		"aurora": "Northern lights",
+		"nebula": "Nebula"
+	},
+	"FRAMES": {
+		"simple": "Simple",
+		"neon": "Neon",
+		"frost": "Snowflakes",
+		"gold": "Gold",
+		"rainbow": "Rainbow"
+	}
+}

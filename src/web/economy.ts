@@ -12,6 +12,9 @@ import {
 	sellPrice,
 	ShopItem,
 } from "@/helpers/economy/shop.js";
+import { BACKGROUND_IDS, BACKGROUNDS } from "@/helpers/profile/backgrounds.js";
+import { FRAME_IDS, FRAMES } from "@/helpers/profile/card.js";
+import { COLOR_PRICE, defaultColor, getStyle, ownsBackground, ownsColor, ownsFrame } from "@/helpers/profile/style.js";
 import { EconomySettings } from "@/models/GuildModel.js";
 import { IMemberSchema } from "@/models/MemberModel.js";
 import useClient from "@/utils/use-client.js";
@@ -141,6 +144,18 @@ const serializeGoal = async ({ guild, id }: GuildMember) => {
 	};
 };
 
+const serializeCard = (memberData: Pick<IMemberSchema, "card" | "cardItems">) => ({
+	style: getStyle(memberData),
+	defaultColor: defaultColor(),
+	color: { price: COLOR_PRICE, owned: ownsColor(memberData) },
+	backgrounds: BACKGROUND_IDS.map(id => ({
+		id,
+		price: BACKGROUNDS[id].price,
+		owned: ownsBackground(memberData, id),
+	})),
+	frames: FRAME_IDS.map(id => ({ id, price: FRAMES[id].price, owned: ownsFrame(memberData, id) })),
+});
+
 /** Everything the economy tab shows. Every action there answers with it, so the page updates at once */
 export const getEconomy = async (req: FastifyRequest) => {
 	const member = (await getActor(req))!;
@@ -201,5 +216,6 @@ export const getEconomy = async (req: FastifyRequest) => {
 		role,
 		lottery,
 		goal,
+		card: serializeCard(memberData),
 	};
 };

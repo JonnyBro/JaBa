@@ -6,6 +6,8 @@ import {
 	isContextCommand,
 } from "@/helpers/commands.js";
 import { giveRep } from "@/helpers/economy/economy.js";
+import { sampleBackground, sampleFrame } from "@/helpers/profile/samples.js";
+import { isBackground, isFrame } from "@/helpers/profile/style.js";
 import UserModel from "@/models/UserModel.js";
 import useClient from "@/utils/use-client.js";
 import { ApplicationCommandType, InteractionContextType } from "discord.js";
@@ -34,6 +36,17 @@ export default async function publicRoutes(fastify: FastifyInstance) {
 				`<!DOCTYPE html><meta charset=utf-8><meta http-equiv=refresh content="0;url=${url}">` +
 					`<title>${address}</title><p>Opening Steam... <a href="${url}">Connect to ${address}</a></p>`,
 			);
+	});
+
+	fastify.get("/api/profile-card/:kind/:id", async (req, reply) => {
+		const { kind, id } = req.params as { kind: string; id: string };
+
+		let image: Buffer | null = null;
+		if (kind === "background" && isBackground(id)) image = await sampleBackground(id);
+		else if (kind === "frame" && isFrame(id)) image = await sampleFrame(id);
+		if (!image) return fail(reply, 404, "Not found");
+
+		return reply.type("image/webp").header("Cache-Control", "public, max-age=3600").send(image);
 	});
 
 	fastify.get("/api/commands", async (req, reply) => {

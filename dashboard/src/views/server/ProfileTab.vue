@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getGuildProfile, getProfile } from "@/api";
+import { cardUrl, getGuildProfile, getProfile } from "@/api";
 import type { GuildInfo } from "@/api/types";
 import EmptyState from "@/components/common/EmptyState.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
@@ -44,6 +44,13 @@ const isReady = (until: number) => until <= Date.now();
 	<Skeleton v-else-if="guildProfile.isPending.value" class="h-96" />
 
 	<div v-else-if="data" class="space-y-8">
+		<img
+			v-if="data.hasCard"
+			:src="cardUrl(guild.id)"
+			:alt="$t('economy.card.title')"
+			class="aspect-25/7 w-full max-w-3xl rounded-md border"
+		/>
+
 		<section class="hud-panel hud-edge flex items-center gap-4 p-4">
 			<UserAvatar :name="data.displayName" :src="data.avatar" class="size-16" />
 			<div class="min-w-0 space-y-1">
