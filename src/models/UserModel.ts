@@ -1,4 +1,8 @@
+import type { RepeatStep } from "@/helpers/repeat.js";
 import { Schema, model } from "mongoose";
+
+export const REMIND_REPEATS = ["daily", "weekly", "monthly"] as const satisfies RepeatStep[];
+export type RemindRepeat = (typeof REMIND_REPEATS)[number];
 
 export type UserReminds = {
 	message: string;
@@ -6,6 +10,11 @@ export type UserReminds = {
 	sendAt: number;
 	/** Link to the message the reminder was made from */
 	url?: string | null;
+	/** Missing or null in the ones sent once */
+	repeat?: RemindRepeat | null;
+	/** The very first time, repeats are counted from it */
+	startAt?: number | null;
+	timeZone?: string;
 };
 
 export interface IUserSchema {
@@ -28,6 +37,9 @@ const remindsSchema = new Schema(
 		createdAt: { type: Number, required: true },
 		sendAt: { type: Number, required: true },
 		url: { type: String, default: null },
+		repeat: { type: String, enum: [...REMIND_REPEATS, null], default: null },
+		startAt: { type: Number, default: null },
+		timeZone: { type: String, default: "UTC" },
 	},
 	{ _id: false },
 );

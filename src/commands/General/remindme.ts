@@ -1,6 +1,7 @@
-import { editReplyError, getLocalizedDesc, getNoun, translateContext } from "@/helpers/functions.js";
+import { editReplyError, getLocalizations, getLocalizedDesc, getNoun, translateContext } from "@/helpers/functions.js";
 import { parseDuration } from "@/helpers/duration.js";
-import { isValidRemindDelay } from "@/helpers/reminds.js";
+import { addRemind, isValidRemindDelay, MAX_REMIND_MESSAGE, MAX_REMINDS } from "@/helpers/reminds.js";
+import { REMIND_REPEATS, RemindRepeat } from "@/models/UserModel.js";
 import { AutocompleteProps, CommandData, SlashCommandProps } from "@/types.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
@@ -24,6 +25,8 @@ export const data: CommandData = {
 			name: "message",
 			...getLocalizedDesc("common:MESSAGE"),
 			type: ApplicationCommandOptionType.String,
+			// eslint-disable-next-line camelcase
+			max_length: MAX_REMIND_MESSAGE,
 			required: true,
 		},
 		{
@@ -32,6 +35,17 @@ export const data: CommandData = {
 			type: ApplicationCommandOptionType.String,
 			autocomplete: true,
 			required: true,
+		},
+		{
+			name: "repeat",
+			...getLocalizedDesc("general/remindme:REPEAT"),
+			type: ApplicationCommandOptionType.String,
+			choices: REMIND_REPEATS.map(repeat => ({
+				name: client.i18n.translate(`general/remindme:REPEATS:${repeat}`),
+				// eslint-disable-next-line camelcase
+				name_localizations: getLocalizations(`general/remindme:REPEATS:${repeat}`),
+				value: repeat,
+			})),
 		},
 	],
 };
@@ -46,24 +60,16 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	// Cron jobs run every minute, so we can't do seconds here
 	if (!duration || !isValidRemindDelay(duration)) return editReplyError(interaction, "general/remindme:ERROR_TIME");
 
-	const userData = await client.getUserData(interaction.user.id);
-	const dateNow = Date.now();
+	const repeat = interaction.options.getString("repeat") as RemindRepeat | null;
+	const reminder = await addRemind(interaction.user.id, { message, sendAt: Date.now() + duration, repeat });
+	if (!reminder) return editReplyError(interaction, "general/remindme:TOO_MANY", { max: MAX_REMINDS });
 
-	const reminder = {
-		message: message,
-		createdAt: Math.floor(dateNow / 1000),
-		sendAt: Math.floor((dateNow + duration) / 1000),
-	};
-
-	await userData.updateOne({
-		$push: { reminds: reminder },
-	});
-
-	await userData.save();
+	const details = [`${await translateContext(interaction, "general/remindme:EMBED_TIME")} <t:${reminder.sendAt}:R>`];
+	if (repeat) details.push(`🔁 ${await translateContext(interaction, `general/remindme:REPEATS:${repeat}`)}`);
 
 	const container = createContainer().addTextDisplayComponents(
 		createText(`## ⏰ ${await translateContext(interaction, "general/remindme:EMBED_SAVED")}`),
-		createText(`-# ${await translateContext(interaction, "general/remindme:EMBED_TIME")} <t:${reminder.sendAt}:R>`),
+		createText(`-# ${details.join(" | ")}`),
 		createText(reminder.message),
 	);
 

@@ -1,7 +1,7 @@
 import { getLocalizations, getNoun, replyError, shortenString, translateContext } from "@/helpers/functions.js";
 import { parseDuration } from "@/helpers/duration.js";
-import { isValidRemindDelay, MAX_REMINDS } from "@/helpers/reminds.js";
-import UserModel from "@/models/UserModel.js";
+import { addRemind, isValidRemindDelay, MAX_REMINDS } from "@/helpers/reminds.js";
+import { REMIND_REPEATS } from "@/models/UserModel.js";
 import { MessageContextCommandProps } from "@/types.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
@@ -67,6 +67,14 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 		),
 	);
 
+	const repeatOptions = await Promise.all(
+		REMIND_REPEATS.map(async repeat =>
+			new StringSelectMenuOptionBuilder()
+				.setLabel(await t(`general/remindme:REPEATS:${repeat}`))
+				.setValue(repeat),
+		),
+	);
+
 	const modalId = `${MODAL_ID}:${interaction.id}`;
 
 	await interaction.showModal(
@@ -90,6 +98,13 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 							.setMaxLength(20)
 							.setRequired(false),
 					),
+				new LabelBuilder().setLabel(await t("general/remindme:MODAL_REPEAT")).setStringSelectMenuComponent(
+					new StringSelectMenuBuilder()
+						.setCustomId("repeat")
+						.setPlaceholder(await t("general/remindme:NO_REPEAT"))
+						.setOptions(repeatOptions)
+						.setRequired(false),
+				),
 				new LabelBuilder()
 					.setLabel(await t("general/remindme:MODAL_NOTE"))
 					.setTextInputComponent(
@@ -114,10 +129,6 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 	if (!delay || !isValidRemindDelay(delay))
 		return replyError(submitted, "general/remindme:ERROR_TIME", null, { ephemeral: true, locale });
 
-	const userData = await client.getUserData(interaction.user.id);
-	if (userData.reminds.length >= MAX_REMINDS)
-		return replyError(submitted, "general/remindme:TOO_MANY", { max: MAX_REMINDS }, { ephemeral: true, locale });
-
 	const note = submitted.fields.getTextInputValue("note").trim();
 	const quote = target.content.trim()
 		? shortenString(target.content.trim(), MAX_QUOTE)
@@ -126,21 +137,25 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 		.filter(Boolean)
 		.join("\n");
 
-	const now = Date.now();
-	const remind = {
+	const picked = submitted.fields.getStringSelectValues("repeat")[0];
+	const repeat = REMIND_REPEATS.find(name => name === picked) ?? null;
+	const remind = await addRemind(interaction.user.id, {
 		message,
-		createdAt: Math.floor(now / 1000),
-		sendAt: Math.floor((now + delay) / 1000),
+		sendAt: Date.now() + delay,
+		repeat,
 		url: target.url,
-	};
+	});
+	if (!remind)
+		return replyError(submitted, "general/remindme:TOO_MANY", { max: MAX_REMINDS }, { ephemeral: true, locale });
 
-	await UserModel.updateOne({ id: userData.id }, { $push: { reminds: remind } });
+	const details = [`${await t("general/remindme:EMBED_TIME")} <t:${remind.sendAt}:R>`];
+	if (repeat) details.push(`🔁 ${await t(`general/remindme:REPEATS:${repeat}`)}`);
 
 	await submitted.reply({
 		...containerMessage(
 			createContainer().addTextDisplayComponents(
 				createText(`## ⏰ ${await t("general/remindme:EMBED_SAVED")}`),
-				createText(`-# ${await t("general/remindme:EMBED_TIME")} <t:${remind.sendAt}:R>`),
+				createText(`-# ${details.join(" | ")}`),
 				createText(message),
 			),
 		),

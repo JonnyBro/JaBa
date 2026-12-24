@@ -71,6 +71,7 @@ import type {
 	PollVoters,
 	Profile,
 	Remind,
+	RemindRepeat,
 	Recipient,
 	RepStanding,
 	SearchSource,
@@ -401,7 +402,12 @@ export const updateProfile = async (body: {
 }) =>
 	(await api.patch<Response<Pick<Profile, "bio" | "birthdate" | "hideAge">>>("/api/users/me/profile", body)).data
 		.data;
-export const createRemind = (body: { message: string; sendAt: number }) => post<Remind>("/api/users/me/reminds", body);
+export const createRemind = (body: {
+	message: string;
+	sendAt: number;
+	repeat: RemindRepeat | null;
+	timeZone: string;
+}) => post<Remind>("/api/users/me/reminds", body);
 export const deleteRemind = async (remind: Remind) =>
 	(
 		await api.delete<Response<{ ok: true }>>("/api/users/me/reminds", {

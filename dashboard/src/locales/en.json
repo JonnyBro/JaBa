@@ -746,7 +746,8 @@
 		"repeats": {
 			"none": "Don't repeat",
 			"daily": "Every day",
-			"weekly": "Every week"
+			"weekly": "Every week",
+			"monthly": "Every month"
 		},
 		"schedule": "Schedule",
 		"scheduledToast": "Message scheduled",

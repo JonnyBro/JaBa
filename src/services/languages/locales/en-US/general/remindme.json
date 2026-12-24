@@ -2,11 +2,17 @@
 	"DESCRIPTION": "Create a reminder",
 	"CONTEXT_NAME": "Remind me about this",
 	"CONTEXT_DESCRIPTION": "Get a DM about this message after the time you pick",
-	"USAGE": "[time] [message]",
+	"USAGE": "[time] [message] (repeat)",
 
-	"EXAMPLES": "remindme time:12h message:Use the command 'work'\nremindme time:5m message:Get the chicken from the freezer!",
+	"EXAMPLES": "remindme time:12h message:Use the command 'work'\nremindme time:5m message:Get the chicken from the freezer!\nremindme time:1d message:Water the plants repeat:Every day",
 
 	"TIME": "When, for example 30m, 2h30m or 1d",
+	"REPEAT": "How often to repeat it, once by default",
+	"REPEATS": {
+		"daily": "Every day",
+		"weekly": "Every week",
+		"monthly": "Every month"
+	},
 	"ERROR_TIME": "Invalid time. The minimum is 1 minute",
 	"TOO_MANY": "You already have {{max}} reminders, that's the limit",
 
@@ -15,9 +21,12 @@
 	"EMBED_TITLE": "Reminder",
 	"EMBED_CREATED": "Created",
 	"GO_TO_MESSAGE": "Go to message",
+	"STOP": "Stop repeating",
 	"MODAL_WHEN": "When to remind you",
 	"MODAL_CUSTOM": "Or your own time",
 	"MODAL_CUSTOM_HINT": "For example 45m or 2h30m. If filled in, the list above is ignored",
+	"MODAL_REPEAT": "Repeat",
+	"NO_REPEAT": "Don't repeat",
 	"MODAL_NOTE": "Note",
 	"NO_TEXT": "message without text"
 }

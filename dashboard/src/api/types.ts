@@ -269,12 +269,15 @@ export type PlaylistList = {
 	items: PlaylistSummary[];
 };
 
+export type RemindRepeat = "daily" | "weekly" | "monthly";
+
 export type Remind = {
 	message: string;
 	createdAt: number;
 	sendAt: number;
 	/** Link to the message it was made from with "Remind me about this" */
 	url?: string | null;
+	repeat?: RemindRepeat | null;
 };
 
 export type Profile = {

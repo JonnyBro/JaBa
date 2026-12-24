@@ -1,6 +1,7 @@
-import { MAX_REMIND_AHEAD_MS, MAX_REMIND_MESSAGE, MAX_REMINDS } from "@/helpers/reminds.js";
+import { addRemind, MAX_REMIND_AHEAD_MS, MAX_REMIND_MESSAGE, MAX_REMINDS, removeRemind } from "@/helpers/reminds.js";
+import { isTimeZone } from "@/helpers/repeat.js";
 import MemberModel from "@/models/MemberModel.js";
-import UserModel from "@/models/UserModel.js";
+import { REMIND_REPEATS } from "@/models/UserModel.js";
 import useClient from "@/utils/use-client.js";
 import { FastifyInstance } from "fastify";
 import { fail, requireUser, send } from "../utils.js";
@@ -86,7 +87,7 @@ export default async function profileRoutes(fastify: FastifyInstance) {
 	});
 
 	fastify.post("/api/users/me/reminds", async (req, reply) => {
-		const body = (req.body ?? {}) as { message?: unknown; sendAt?: unknown };
+		const body = (req.body ?? {}) as Record<string, unknown>;
 		const message = typeof body.message === "string" ? body.message.trim() : "";
 		const sendAt = Number(body.sendAt);
 
@@ -95,14 +96,13 @@ export default async function profileRoutes(fastify: FastifyInstance) {
 		if (!Number.isFinite(sendAt) || sendAt <= Date.now() || sendAt > Date.now() + MAX_REMIND_AHEAD_MS)
 			return fail(reply, 400, "Pick a time in the future");
 
-		const userData = await useClient().getUserData(req.session.user!.id);
-		if (userData.reminds.length >= MAX_REMINDS)
-			return fail(reply, 400, `You can have up to ${MAX_REMINDS} reminders`);
-
-		// Reminders are stored in seconds, like the /remindme command does
-		const remind = { message, createdAt: Math.floor(Date.now() / 1000), sendAt: Math.floor(sendAt / 1000) };
-
-		await UserModel.updateOne({ id: userData.id }, { $push: { reminds: remind } });
+		const remind = await addRemind(req.session.user!.id, {
+			message,
+			sendAt,
+			repeat: REMIND_REPEATS.find(repeat => repeat === body.repeat) ?? null,
+			timeZone: isTimeZone(body.timeZone) ? body.timeZone : undefined,
+		});
+		if (!remind) return fail(reply, 400, `You can have up to ${MAX_REMINDS} reminders`);
 
 		return send(reply, remind);
 	});
@@ -110,13 +110,8 @@ export default async function profileRoutes(fastify: FastifyInstance) {
 	fastify.delete("/api/users/me/reminds", async (req, reply) => {
 		const { createdAt, sendAt } = req.query as { createdAt?: string; sendAt?: string };
 
-		// Reminders have no id, the pair of timestamps tells them apart
-		const result = await UserModel.updateOne(
-			{ id: req.session.user!.id },
-			{ $pull: { reminds: { createdAt: Number(createdAt), sendAt: Number(sendAt) } } },
-		);
-
-		if (!result.modifiedCount) return fail(reply, 404, "Reminder not found");
+		const removed = await removeRemind(req.session.user!.id, Number(createdAt), Number(sendAt));
+		if (!removed) return fail(reply, 404, "Reminder not found");
 
 		return send(reply, { ok: true });
 	});

@@ -8,6 +8,8 @@
 
 	"REMINDS_LIST": "Your reminders",
 
-	"DELETE": "Delete",
-	"DELETED": "Reminder #{{pos}} deleted"
+	"DELETE": "Pick a reminder to delete",
+	"DELETED": "Reminder deleted",
+	"STOPPED": "This reminder won't repeat anymore",
+	"NOT_FOUND": "This reminder is already gone"
 }

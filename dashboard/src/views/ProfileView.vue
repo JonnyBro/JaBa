@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { createRemind, deleteRemind, getProfile } from "@/api";
-import type { Remind } from "@/api/types";
+import type { Remind, RemindRepeat } from "@/api/types";
 import EmptyState from "@/components/common/EmptyState.vue";
 import ErrorState from "@/components/common/ErrorState.vue";
 import SectionTitle from "@/components/common/SectionTitle.vue";
@@ -10,15 +10,18 @@ import ProfileEditor from "@/components/profile/ProfileEditor.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/composables/useAuth";
 import { formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
 import { getErrorMessage } from "@/plugins/axios";
-import { BellPlus, ChevronRight, ExternalLink, LoaderCircle, Trash2 } from "@lucide/vue";
+import { BellPlus, ChevronRight, ExternalLink, LoaderCircle, Repeat, Trash2 } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
+
+const REPEATS = ["none", "daily", "weekly", "monthly"] as const;
 
 const { t } = useI18n();
 const { me } = useAuth();
@@ -37,17 +40,25 @@ const toDateInput = (ms: number | null) => {
 
 const remindMessage = ref("");
 const remindAt = ref("");
+const repeat = ref<(typeof REPEATS)[number]>("none");
 const minRemindAt = computed(() => {
 	const now = new Date(Date.now() + 60_000);
 	return `${toDateInput(now.getTime())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
 });
 
 const addRemind = useMutation({
-	mutationFn: () => createRemind({ message: remindMessage.value, sendAt: new Date(remindAt.value).getTime() }),
+	mutationFn: () =>
+		createRemind({
+			message: remindMessage.value,
+			sendAt: new Date(remindAt.value).getTime(),
+			repeat: repeat.value === "none" ? null : (repeat.value satisfies RemindRepeat),
+			timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+		}),
 	onSuccess: async () => {
 		toast.success(t("profile.remindCreated"));
 		remindMessage.value = "";
 		remindAt.value = "";
+		repeat.value = "none";
 		await refresh();
 	},
 	onError,
@@ -88,10 +99,10 @@ const removeRemind = useMutation({
 				<SectionTitle :title="$t('profile.reminds')" :subtitle="$t('profile.remindsHint')" />
 
 				<form
-					class="hud-panel grid gap-3 p-4 sm:grid-cols-[1fr_14rem_auto] sm:items-end"
+					class="hud-panel grid gap-3 p-4 sm:grid-cols-2 sm:items-end lg:grid-cols-[1fr_14rem_11rem_auto]"
 					@submit.prevent="addRemind.mutate()"
 				>
-					<div class="space-y-1">
+					<div class="space-y-1 sm:col-span-2 lg:col-span-1">
 						<Label for="remind-message">{{ $t("profile.remindMessage") }}</Label>
 						<Input id="remind-message" v-model="remindMessage" maxlength="1000" />
 					</div>
@@ -99,7 +110,24 @@ const removeRemind = useMutation({
 						<Label for="remind-at">{{ $t("profile.remindAt") }}</Label>
 						<Input id="remind-at" v-model="remindAt" type="datetime-local" :min="minRemindAt" />
 					</div>
-					<Button type="submit" :disabled="!remindMessage.trim() || !remindAt || addRemind.isPending.value">
+					<div class="space-y-1">
+						<Label for="remind-repeat">{{ $t("messages.repeat") }}</Label>
+						<Select v-model="repeat">
+							<SelectTrigger id="remind-repeat" class="w-full">
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem v-for="option in REPEATS" :key="option" :value="option">
+									{{ $t(`messages.repeats.${option}`) }}
+								</SelectItem>
+							</SelectContent>
+						</Select>
+					</div>
+					<Button
+						class="sm:col-span-2 lg:col-span-1"
+						type="submit"
+						:disabled="!remindMessage.trim() || !remindAt || addRemind.isPending.value"
+					>
 						<LoaderCircle v-if="addRemind.isPending.value" class="animate-spin" />
 						<BellPlus v-else />
 						{{ $t("profile.addRemind") }}
@@ -119,6 +147,10 @@ const removeRemind = useMutation({
 								<span>
 									{{ formatDateTime(remind.sendAt * 1000) }} |
 									{{ formatRelative(remind.sendAt * 1000) }}
+								</span>
+								<span v-if="remind.repeat" class="inline-flex items-center gap-1">
+									<Repeat class="size-3.5" />
+									{{ $t(`messages.repeats.${remind.repeat}`) }}
 								</span>
 								<a
 									v-if="remind.url"

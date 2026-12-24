@@ -2,11 +2,17 @@
 	"DESCRIPTION": "Створити нагадування",
 	"CONTEXT_NAME": "Нагадати про це",
 	"CONTEXT_DESCRIPTION": "Нагадати в ПП про це повідомлення через обраний час",
-	"USAGE": "[time] [message]",
+	"USAGE": "[time] [message] (repeat)",
 
-	"EXAMPLES": "remindme time:12h message:Використати команду 'work'\nremindme time:5m message:Дістати курку з морозилки!",
+	"EXAMPLES": "remindme time:12h message:Використати команду 'work'\nremindme time:5m message:Дістати курку з морозилки!\nremindme time:1d message:Полити квіти repeat:Щодня",
 
 	"TIME": "Коли, наприклад 30m, 2h30m, 1d або 2год 30хв",
+	"REPEAT": "Як часто повторювати, за замовчуванням один раз",
+	"REPEATS": {
+		"daily": "Щодня",
+		"weekly": "Щотижня",
+		"monthly": "Щомісяця"
+	},
 	"ERROR_TIME": "Неправильний час. Мінімум 1 хвилина",
 	"TOO_MANY": "У тебе вже {{max}} нагадувань, це максимум",
 
@@ -15,9 +21,12 @@
 	"EMBED_TITLE": "Нагадування",
 	"EMBED_CREATED": "Створено",
 	"GO_TO_MESSAGE": "До повідомлення",
+	"STOP": "Більше не повторювати",
 	"MODAL_WHEN": "Коли нагадати",
 	"MODAL_CUSTOM": "Або свій час",
 	"MODAL_CUSTOM_HINT": "Наприклад 45m, 2h30m або 2год 30хв. Якщо заповнити, список вище не враховується",
+	"MODAL_REPEAT": "Повтор",
+	"NO_REPEAT": "Не повторювати",
 	"MODAL_NOTE": "Нотатка",
 	"NO_TEXT": "повідомлення без тексту"
 }

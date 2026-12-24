@@ -2,11 +2,17 @@
 	"DESCRIPTION": "Создать напоминание",
 	"CONTEXT_NAME": "Напомнить об этом",
 	"CONTEXT_DESCRIPTION": "Напомнить в ЛС об этом сообщении через выбранное время",
-	"USAGE": "[time] [message]",
+	"USAGE": "[time] [message] (repeat)",
 
-	"EXAMPLES": "remindme time:12h message:Использовать команду 'work'\nremindme time:5m message:Достать курицу из морозилки!",
+	"EXAMPLES": "remindme time:12h message:Использовать команду 'work'\nremindme time:5m message:Достать курицу из морозилки!\nremindme time:1d message:Полить цветы repeat:Каждый день",
 
 	"TIME": "Когда, например 30m, 2h30m, 1d или 2ч 30мин",
+	"REPEAT": "Как часто повторять, по умолчанию один раз",
+	"REPEATS": {
+		"daily": "Каждый день",
+		"weekly": "Каждую неделю",
+		"monthly": "Каждый месяц"
+	},
 	"ERROR_TIME": "Неправильное время. Минимум 1 минута",
 	"TOO_MANY": "У тебя уже {{max}} напоминаний, это максимум",
 
@@ -15,9 +21,12 @@
 	"EMBED_TITLE": "Напоминание",
 	"EMBED_CREATED": "Создано",
 	"GO_TO_MESSAGE": "К сообщению",
+	"STOP": "Больше не повторять",
 	"MODAL_WHEN": "Когда напомнить",
 	"MODAL_CUSTOM": "Или своё время",
 	"MODAL_CUSTOM_HINT": "Например 45m, 2h30m или 2ч 30мин. Если заполнить, список выше не учитывается",
+	"MODAL_REPEAT": "Повтор",
+	"NO_REPEAT": "Не повторять",
 	"MODAL_NOTE": "Заметка",
 	"NO_TEXT": "сообщение без текста"
 }

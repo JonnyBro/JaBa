@@ -1,6 +1,6 @@
 import { findChannel, parseMessage } from "@/helpers/dashboard-messages.js";
 import { isSelfRole } from "@/helpers/role-buttons.js";
-import { isTimeZone } from "@/helpers/scheduled-messages.js";
+import { isTimeZone } from "@/helpers/repeat.js";
 import ScheduledMessageModel, { IScheduledMessageSchema, REPEATS } from "@/models/ScheduledMessageModel.js";
 import { Guild } from "discord.js";
 import { FastifyInstance, FastifyRequest } from "fastify";
