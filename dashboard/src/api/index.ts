@@ -29,6 +29,7 @@ import type {
 	GuildLevels,
 	GuildInfo,
 	GuildLeaderboardType,
+	GuildOverview,
 	GuildProfile,
 	GuildScheduledMessages,
 	InventoryEntry,
@@ -326,6 +327,8 @@ export const deleteShopItem = async (id: string, itemId: string) =>
 	(await api.delete<Response<{ ok: true }>>(guildUrl(id, `/shop/${encodeURIComponent(itemId)}`))).data.data;
 
 // Audit log
+export const getOverview = (id: string) => get<GuildOverview>(guildUrl(id, "/overview"));
+
 export const getAudit = (id: string, params: { page?: number; limit?: number; types?: string; actor?: string }) =>
 	get<GuildAudit>(guildUrl(id, "/audit"), params);
 

@@ -179,6 +179,35 @@ export type AuditEntry = {
 	createdAt: number;
 };
 
+export type GuildFeatureId =
+	| "music"
+	| "birthdays"
+	| "warns"
+	| "modlog"
+	| "honeypot"
+	| "tickets"
+	| "shop"
+	| "customRoles"
+	| "greetings"
+	| "autoroles"
+	| "levels"
+	| "tempVoice"
+	| "starboard"
+	| "suggestions"
+	| "gameServers";
+
+export type GuildProblem =
+	/** Without a channel the permissions are missing on the whole server */
+	| { type: "permissions"; permissions: string[]; channelId: string | null }
+	| { type: "channel" }
+	| { type: "roles"; names: string[] }
+	| { type: "deletedRoles"; count: number };
+
+export type GuildFeature = { id: GuildFeatureId; enabled: boolean; problems: GuildProblem[] };
+
+/** `missing` is what the bot asks for in the invite but doesn't have */
+export type GuildOverview = { features: GuildFeature[]; missing: string[] };
+
 /** `actors` is everyone who ever changed something, whatever the filters are */
 export type GuildAudit = Paginated<AuditEntry> & { actors: { id: string; name: string }[] };
 

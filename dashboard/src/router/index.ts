@@ -65,7 +65,12 @@ const router = createRouter({
 			component: () => import("@/views/ServerView.vue"),
 			meta: { requiresAuth: true, section: "servers", ownTitle: true },
 			children: [
-				{ path: "", name: "server", component: () => import("@/views/server/SettingsTab.vue") },
+				{ path: "", name: "server", component: () => import("@/views/server/OverviewTab.vue") },
+				{
+					path: "settings",
+					name: "server-settings",
+					component: () => import("@/views/server/SettingsTab.vue"),
+				},
 				{
 					path: "members",
 					name: "server-members",

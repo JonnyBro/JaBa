@@ -20,6 +20,7 @@ import membersRoutes from "./members.js";
 import messagesRoutes from "./messages.js";
 import modlogRoutes from "./modlog.js";
 import musicRoutes from "./music.js";
+import overviewRoutes from "./overview.js";
 import pollsRoutes from "./polls.js";
 import scheduledRoutes from "./scheduled.js";
 import settingsRoutes from "./settings.js";
@@ -58,6 +59,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 			if (!req.canManage) return fail(reply, 403, "You need the Manage Server permission");
 		});
 
+		await manage.register(overviewRoutes);
 		await manage.register(settingsRoutes);
 		await manage.register(membersRoutes);
 		await manage.register(manageGiveawaysRoutes);
