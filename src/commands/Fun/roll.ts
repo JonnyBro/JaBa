@@ -15,7 +15,6 @@ const MAX_SHOWN_ROLLS = 30;
 export const data: CommandData = {
 	name: "roll",
 	...getLocalizedDesc("fun/roll:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
 	contexts: [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel],
 	options: [

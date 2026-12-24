@@ -39,7 +39,6 @@ const MAX_CATEGORIES_TEXT = 3700;
 export const data: CommandData = {
 	name: "help",
 	...getLocalizedDesc("general/help:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
 	contexts: [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel],
 	options: [

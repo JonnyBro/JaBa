@@ -17,11 +17,9 @@ const config = () => {
 export const buildAuthorizeUrl = (state: string) => {
 	const { clientId, redirectUri } = config();
 	const params = new URLSearchParams({
-		/* eslint-disable camelcase */
 		client_id: clientId,
 		redirect_uri: redirectUri,
 		response_type: "code",
-		/* eslint-enable camelcase */
 		scope: SCOPES.join(" "),
 		state,
 		prompt: "none",
@@ -36,13 +34,11 @@ export const exchangeCode = async (code: string) => {
 		method: "POST",
 		headers: { "Content-Type": "application/x-www-form-urlencoded" },
 		body: new URLSearchParams({
-			/* eslint-disable camelcase */
 			client_id: clientId,
 			client_secret: clientSecret,
 			grant_type: "authorization_code",
 			code,
 			redirect_uri: redirectUri,
-			/* eslint-enable camelcase */
 		}),
 	});
 

@@ -35,7 +35,6 @@ const JOBS_SELECT_ID = "ECO_JOBS_SELECT";
 export const data: CommandData = {
 	name: "jobs",
 	...getLocalizedDesc("economy/jobs:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [],

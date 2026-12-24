@@ -12,10 +12,8 @@ import {
 export const data: CommandData = {
 	name: "ticketsembed",
 	...getLocalizedDesc("tickets/ticketsembed:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
-	// eslint-disable-next-line camelcase
 	default_member_permissions: String(PermissionsBitField.Flags.ManageGuild),
 	options: [
 		{

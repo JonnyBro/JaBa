@@ -40,7 +40,6 @@ const PROFILE_ID = "ECO_PROFILE";
 export const data: CommandData = {
 	name: "profile",
 	...getLocalizedDesc("economy/profile:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [

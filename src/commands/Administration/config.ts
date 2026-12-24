@@ -28,10 +28,8 @@ const CONFIG_PANEL_ID = "GUILD_CONFIG";
 export const data: CommandData = {
 	name: "config",
 	...getLocalizedDesc("administration/config:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
-	// eslint-disable-next-line camelcase
 	default_member_permissions: String(PermissionsBitField.Flags.ManageGuild),
 };
 

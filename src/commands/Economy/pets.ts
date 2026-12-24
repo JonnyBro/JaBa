@@ -49,7 +49,6 @@ const MODAL_TIMEOUT = 5 * 60 * 1000;
 export const data: CommandData = {
 	name: "pets",
 	...getLocalizedDesc("economy/pets:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [],

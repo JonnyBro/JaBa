@@ -15,10 +15,8 @@ import {
 export const data: CommandData = {
 	name: "giveaway",
 	...getLocalizedDesc("general/giveaway:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
-	// eslint-disable-next-line camelcase
 	default_member_permissions: String(PermissionsBitField.Flags.ManageGuild),
 	options: [
 		{
@@ -26,7 +24,6 @@ export const data: CommandData = {
 			...getLocalizedDesc("general/giveaway:PRIZE"),
 			type: ApplicationCommandOptionType.String,
 			required: true,
-			// eslint-disable-next-line camelcase
 			max_length: MAX_PRIZE,
 		},
 		{
@@ -39,16 +36,13 @@ export const data: CommandData = {
 			name: "winners",
 			...getLocalizedDesc("general/giveaway:WINNERS_OPTION"),
 			type: ApplicationCommandOptionType.Integer,
-			// eslint-disable-next-line camelcase
 			min_value: 1,
-			// eslint-disable-next-line camelcase
 			max_value: MAX_WINNERS,
 		},
 		{
 			name: "credits",
 			...getLocalizedDesc("general/giveaway:CREDITS_OPTION"),
 			type: ApplicationCommandOptionType.Integer,
-			// eslint-disable-next-line camelcase
 			min_value: 1,
 		},
 		{
@@ -61,7 +55,6 @@ export const data: CommandData = {
 			name: "level",
 			...getLocalizedDesc("general/giveaway:LEVEL_OPTION"),
 			type: ApplicationCommandOptionType.Integer,
-			// eslint-disable-next-line camelcase
 			min_value: 1,
 		},
 		{
@@ -73,7 +66,6 @@ export const data: CommandData = {
 			name: "channel",
 			...getLocalizedDesc("general/giveaway:CHANNEL_OPTION"),
 			type: ApplicationCommandOptionType.Channel,
-			// eslint-disable-next-line camelcase
 			channel_types: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
 		},
 	],

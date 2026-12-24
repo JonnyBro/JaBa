@@ -25,7 +25,6 @@ const MIN_FINE = 50;
 export const data: CommandData = {
 	name: "rob",
 	...getLocalizedDesc("economy/rob:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [

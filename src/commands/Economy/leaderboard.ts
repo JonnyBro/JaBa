@@ -39,7 +39,6 @@ type Entry = { id: string; value: number; exp?: number };
 export const data: CommandData = {
 	name: "leaderboard",
 	...getLocalizedDesc("economy/leaderboard:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [],

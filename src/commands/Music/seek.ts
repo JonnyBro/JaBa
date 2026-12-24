@@ -6,7 +6,6 @@ import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionCo
 export const data: CommandData = {
 	name: "seek",
 	...getLocalizedDesc("music/seek:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [

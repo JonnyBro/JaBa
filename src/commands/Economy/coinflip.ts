@@ -45,7 +45,6 @@ const resolving = new Set<string>();
 export const data: CommandData = {
 	name: "coinflip",
 	...getLocalizedDesc("economy/coinflip:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
@@ -54,9 +53,7 @@ export const data: CommandData = {
 			...getLocalizedDesc("economy/coinflip:BET"),
 			type: ApplicationCommandOptionType.Integer,
 			required: true,
-			// eslint-disable-next-line camelcase
 			min_value: MIN_BET,
-			// eslint-disable-next-line camelcase
 			max_value: MAX_BET,
 		},
 		{
@@ -66,7 +63,6 @@ export const data: CommandData = {
 			required: true,
 			choices: (["heads", "tails"] as const).map(side => ({
 				name: client.i18n.translate(`economy/coinflip:SIDES:${side}`),
-				// eslint-disable-next-line camelcase
 				name_localizations: getLocalizations(`economy/coinflip:SIDES:${side}`),
 				value: side,
 			})),

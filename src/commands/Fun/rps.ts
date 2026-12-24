@@ -31,7 +31,6 @@ const challenges = new Map<string, Challenge>();
 export const data: CommandData = {
 	name: "rps",
 	...getLocalizedDesc("fun/rps:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
@@ -42,7 +41,6 @@ export const data: CommandData = {
 			required: true,
 			choices: MOVES.map(move => ({
 				name: client.i18n.translate(`fun/rps:MOVES:${move}`),
-				// eslint-disable-next-line camelcase
 				name_localizations: getLocalizations(`fun/rps:MOVES:${move}`),
 				value: move,
 			})),

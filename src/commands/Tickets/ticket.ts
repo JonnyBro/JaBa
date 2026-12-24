@@ -23,7 +23,6 @@ const userOption = {
 export const data: CommandData = {
 	name: "ticket",
 	...getLocalizedDesc("tickets/ticket:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
@@ -36,7 +35,6 @@ export const data: CommandData = {
 					name: "reason",
 					...getLocalizedDesc("tickets/ticket:REASON"),
 					type: ApplicationCommandOptionType.String,
-					// eslint-disable-next-line camelcase
 					max_length: MAX_REASON,
 				},
 			],

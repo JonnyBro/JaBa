@@ -23,7 +23,6 @@ const MODAL_TIMEOUT = 15 * 60_000;
 export const data: CommandData = {
 	name: "suggest",
 	...getLocalizedDesc("general/suggest:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 };

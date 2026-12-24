@@ -1,5 +1,5 @@
 import { getMe } from "@/api";
-import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 
 export const ME_QUERY_KEY = ["me"] as const;
@@ -19,9 +19,4 @@ export const useAuth = () => {
 		isOwner: computed(() => Boolean(me.value?.owner)),
 		isLoading: query.isLoading,
 	};
-};
-
-export const useRefreshAuth = () => {
-	const client = useQueryClient();
-	return () => client.invalidateQueries({ queryKey: ME_QUERY_KEY });
 };

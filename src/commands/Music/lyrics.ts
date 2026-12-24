@@ -32,7 +32,6 @@ const lyricsPages = new Map<string, LyricsPages>();
 export const data: CommandData = {
 	name: "lyrics",
 	...getLocalizedDesc("music/lyrics:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [

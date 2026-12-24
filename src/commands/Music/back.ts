@@ -6,7 +6,6 @@ import { ApplicationIntegrationType, InteractionContextType } from "discord.js";
 export const data: CommandData = {
 	name: "back",
 	...getLocalizedDesc("music/back:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [],

@@ -10,7 +10,6 @@ const client = useClient();
 export const data: CommandData = {
 	name: "nowplaying",
 	...getLocalizedDesc("music/nowplaying:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [],

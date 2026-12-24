@@ -21,7 +21,6 @@ const APPLICATION_FORM = join(PROJECT_ROOT, "assets", "job-application.webp");
 export const data: CommandData = {
 	name: "work",
 	...getLocalizedDesc("economy/work:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [],

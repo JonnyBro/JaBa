@@ -20,7 +20,6 @@ import {
 export const data: CommandData = {
 	name: "info",
 	...getLocalizedDesc("general/info:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [

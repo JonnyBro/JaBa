@@ -11,9 +11,7 @@ import {
 export const data: CommandData = {
 	name: "addemoji",
 	...getLocalizedDesc("administration/addemoji:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
-	// eslint-disable-next-line camelcase
 	default_member_permissions: String(PermissionsBitField.Flags.ManageGuildExpressions),
 	contexts: [InteractionContextType.Guild],
 	options: [

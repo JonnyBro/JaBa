@@ -60,7 +60,6 @@ import type {
 	ModLogSettings,
 	MusicFilter,
 	MusicLyrics,
-	MusicState,
 	OwnerGuild,
 	Paginated,
 	PlayerAction,
@@ -333,7 +332,6 @@ export const getAudit = (id: string, params: { page?: number; limit?: number }) 
 // Music, the state itself comes over the websocket
 export const musicSocketUrl = (id: string) =>
 	`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${guildUrl(id, "/music/ws")}`;
-export const getMusic = (id: string) => get<MusicState>(guildUrl(id, "/music"));
 export const getMusicLyrics = (id: string) => get<MusicLyrics>(guildUrl(id, "/music/lyrics"));
 export const musicAction = (id: string, action: PlayerAction) =>
 	post<{ ok: true }>(guildUrl(id, "/music/action"), { action });

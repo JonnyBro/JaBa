@@ -162,7 +162,6 @@ export const getLocalizations = (key: string) => {
 
 export const getLocalizedDesc = (key: string) => ({
 	description: useClient().i18n.translate(key),
-	// eslint-disable-next-line camelcase
 	description_localizations: getLocalizations(key),
 });
 

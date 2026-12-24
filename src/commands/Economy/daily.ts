@@ -15,7 +15,6 @@ const MAX_STREAK = 10;
 export const data: CommandData = {
 	name: "daily",
 	...getLocalizedDesc("economy/daily:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [],

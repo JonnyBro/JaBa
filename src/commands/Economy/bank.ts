@@ -42,7 +42,6 @@ type Action = "deposit" | "withdraw" | "transfer" | "history" | "back";
 export const data: CommandData = {
 	name: "bank",
 	...getLocalizedDesc("economy/bank:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [

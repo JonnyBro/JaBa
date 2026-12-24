@@ -16,7 +16,6 @@ const client = useClient();
 export const data: CommandData = {
 	name: "playlist",
 	...getLocalizedDesc("music/playlist:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [

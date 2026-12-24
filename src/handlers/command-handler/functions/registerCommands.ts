@@ -46,7 +46,6 @@ const toJSON = (data: CommandData | { toJSON(): CommandData }): CommandData => {
 	return {
 		...json,
 		contexts: sortNumbers(json.contexts),
-		// eslint-disable-next-line camelcase
 		integration_types: sortNumbers(json.integration_types),
 	};
 };
@@ -89,7 +88,6 @@ const syncCommands = async (
 			const comparable = {
 				...cmd,
 				contexts: existing.contexts ?? undefined,
-				// eslint-disable-next-line camelcase
 				integration_types: existing.integrationTypes ?? undefined,
 			};
 

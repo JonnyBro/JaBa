@@ -6,7 +6,6 @@ import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionCo
 export const data: CommandData = {
 	name: "volume",
 	...getLocalizedDesc("music/volume:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
@@ -15,9 +14,7 @@ export const data: CommandData = {
 			...getLocalizedDesc("music/volume:VOLUME"),
 			type: ApplicationCommandOptionType.Integer,
 			required: true,
-			// eslint-disable-next-line camelcase
 			min_value: 0,
-			// eslint-disable-next-line camelcase
 			max_value: MAX_VOLUME,
 		},
 	],

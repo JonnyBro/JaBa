@@ -20,7 +20,6 @@ const client = useClient();
 export const data: CommandData = {
 	name: "play",
 	...getLocalizedDesc("music/play:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
@@ -37,7 +36,6 @@ export const data: CommandData = {
 			type: ApplicationCommandOptionType.String,
 			choices: Object.keys(SEARCH_SOURCES).map(source => ({
 				name: client.i18n.translate(`music/play:SOURCES:${source}`),
-				// eslint-disable-next-line camelcase
 				name_localizations: getLocalizations(`music/play:SOURCES:${source}`),
 				value: source,
 			})),

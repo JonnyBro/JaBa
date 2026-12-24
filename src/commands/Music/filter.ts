@@ -16,7 +16,6 @@ const client = useClient();
 export const data: CommandData = {
 	name: "filter",
 	...getLocalizedDesc("music/filter:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
@@ -27,7 +26,6 @@ export const data: CommandData = {
 			required: true,
 			choices: [...FILTERS, "reset" as const].map(name => ({
 				name: client.i18n.translate(`music/filter:FILTERS:${name}`),
-				// eslint-disable-next-line camelcase
 				name_localizations: getLocalizations(`music/filter:FILTERS:${name}`),
 				value: name,
 			})),

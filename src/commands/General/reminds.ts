@@ -23,7 +23,6 @@ const DETAILS_LENGTH = 90;
 export const data: CommandData = {
 	name: "reminds",
 	...getLocalizedDesc("general/reminds:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
 	contexts: [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel],
 	options: [],

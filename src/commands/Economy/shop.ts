@@ -38,7 +38,6 @@ const SHOP_SELECT_ID = "ECO_SHOP_SELECT";
 export const data: CommandData = {
 	name: "shop",
 	...getLocalizedDesc("economy/shop:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [],

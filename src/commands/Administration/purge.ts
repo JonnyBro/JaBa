@@ -17,10 +17,8 @@ const BULK_DELETE_AGE = 14 * 24 * 60 * 60 * 1000 - 60 * 1000;
 export const data: CommandData = {
 	name: "purge",
 	...getLocalizedDesc("administration/purge:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
-	// eslint-disable-next-line camelcase
 	default_member_permissions: String(PermissionsBitField.Flags.ManageMessages),
 	options: [
 		{
@@ -28,9 +26,7 @@ export const data: CommandData = {
 			...getLocalizedDesc("administration/purge:AMOUNT"),
 			type: ApplicationCommandOptionType.Integer,
 			required: true,
-			// eslint-disable-next-line camelcase
 			min_value: 1,
-			// eslint-disable-next-line camelcase
 			max_value: MAX_AMOUNT,
 		},
 		{

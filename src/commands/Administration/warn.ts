@@ -32,10 +32,8 @@ const userOption = {
 export const data: CommandData = {
 	name: "warn",
 	...getLocalizedDesc("administration/warn:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
-	// eslint-disable-next-line camelcase
 	default_member_permissions: String(PermissionsBitField.Flags.ModerateMembers),
 	options: [
 		{
@@ -48,7 +46,6 @@ export const data: CommandData = {
 					name: "reason",
 					...getLocalizedDesc("administration/warn:REASON"),
 					type: ApplicationCommandOptionType.String,
-					// eslint-disable-next-line camelcase
 					max_length: MAX_REASON,
 				},
 			],

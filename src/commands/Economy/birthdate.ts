@@ -13,7 +13,6 @@ const client = useClient();
 export const data: CommandData = {
 	name: "birthdate",
 	...getLocalizedDesc("economy/birthdate:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
 	contexts: [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel],
 	options: [

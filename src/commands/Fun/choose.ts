@@ -19,7 +19,6 @@ const MODAL_TIMEOUT = 10 * 60 * 1000;
 export const data: CommandData = {
 	name: "choose",
 	...getLocalizedDesc("fun/choose:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
 	contexts: [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel],
 	options: [

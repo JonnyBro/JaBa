@@ -6,7 +6,6 @@ import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionCo
 export const data: CommandData = {
 	name: "rep",
 	...getLocalizedDesc("economy/rep:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
 	contexts: [InteractionContextType.Guild, InteractionContextType.PrivateChannel],
 	options: [

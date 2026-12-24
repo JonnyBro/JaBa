@@ -1,5 +1,3 @@
-import { createT, getUsername, shortenString, translateContext } from "@/helpers/functions.js";
-import logger from "@/helpers/logger.js";
 import {
 	canCloseTicket,
 	closeTicket,
@@ -8,15 +6,17 @@ import {
 	isTicketStaff,
 	postTicketLog,
 } from "@/helpers/community/tickets.js";
+import { createT, getUsername, shortenString, translateContext } from "@/helpers/functions.js";
+import logger from "@/helpers/logger.js";
 import TicketModel from "@/models/TicketModel.js";
 import { createContainer, createSeparator, createText } from "@/utils/create-container.js";
 import {
 	ActionRowBuilder,
-	Interaction,
 	ButtonBuilder,
 	ButtonStyle,
 	ChannelType,
 	GuildMember,
+	Interaction,
 	MessageFlags,
 	ModalBuilder,
 	TextInputBuilder,

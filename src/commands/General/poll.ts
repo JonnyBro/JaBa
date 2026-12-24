@@ -30,7 +30,6 @@ const MODAL_TIMEOUT = 10 * 60 * 1000;
 export const data: CommandData = {
 	name: "poll",
 	...getLocalizedDesc("general/poll:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [

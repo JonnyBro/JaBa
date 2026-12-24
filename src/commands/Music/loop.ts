@@ -10,7 +10,6 @@ const client = useClient();
 export const data: CommandData = {
 	name: "loop",
 	...getLocalizedDesc("music/loop:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
@@ -21,7 +20,6 @@ export const data: CommandData = {
 			required: true,
 			choices: (["queue", "track", "off"] as const).map(mode => ({
 				name: client.i18n.translate(`music/loop:MODE_${mode.toUpperCase()}`),
-				// eslint-disable-next-line camelcase
 				name_localizations: getLocalizations(`music/loop:MODE_${mode.toUpperCase()}`),
 				value: mode,
 			})),

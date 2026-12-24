@@ -28,7 +28,6 @@ const PAGE_SIZE = 10;
 export const data: CommandData = {
 	name: "queue",
 	...getLocalizedDesc("music/queue:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [],

@@ -68,7 +68,6 @@ const clampBet = (bet: number, min = MIN_BET, max = MAX_BET) => Math.min(max, Ma
 export const data: CommandData = {
 	name: "slots",
 	...getLocalizedDesc("economy/slots:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
@@ -77,9 +76,7 @@ export const data: CommandData = {
 			...getLocalizedDesc("economy/slots:BET"),
 			type: ApplicationCommandOptionType.Integer,
 			required: true,
-			// eslint-disable-next-line camelcase
 			min_value: MIN_BET,
-			// eslint-disable-next-line camelcase
 			max_value: MAX_BET,
 		},
 	],

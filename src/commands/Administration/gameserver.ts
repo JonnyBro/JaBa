@@ -28,10 +28,8 @@ import { Types } from "mongoose";
 export const data: CommandData = {
 	name: "gameserver",
 	...getLocalizedDesc("administration/gameserver:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
-	// eslint-disable-next-line camelcase
 	default_member_permissions: String(PermissionsBitField.Flags.ManageGuild),
 	options: [
 		{
@@ -56,23 +54,19 @@ export const data: CommandData = {
 					name: "channel",
 					...getLocalizedDesc("administration/gameserver:CHANNEL"),
 					type: ApplicationCommandOptionType.Channel,
-					// eslint-disable-next-line camelcase
 					channel_types: [ChannelType.GuildText, ChannelType.GuildAnnouncement],
 				},
 				{
 					name: "title",
 					...getLocalizedDesc("administration/gameserver:TITLE"),
 					type: ApplicationCommandOptionType.String,
-					// eslint-disable-next-line camelcase
 					max_length: 100,
 				},
 				{
 					name: "interval",
 					...getLocalizedDesc("administration/gameserver:INTERVAL"),
 					type: ApplicationCommandOptionType.Integer,
-					// eslint-disable-next-line camelcase
 					min_value: MIN_INTERVAL,
-					// eslint-disable-next-line camelcase
 					max_value: MAX_INTERVAL,
 				},
 			],

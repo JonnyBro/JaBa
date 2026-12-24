@@ -13,8 +13,6 @@
 		"delete": "Delete",
 		"open": "Open",
 		"edit": "Edit",
-		"copied": "Copied to clipboard",
-		"copyFailed": "Couldn't copy to clipboard",
 		"previous": "Previous",
 		"next": "Next",
 		"signIn": "Sign in",

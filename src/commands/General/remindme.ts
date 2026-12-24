@@ -17,7 +17,6 @@ const client = useClient();
 export const data: CommandData = {
 	name: "remindme",
 	...getLocalizedDesc("general/remindme:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall],
 	contexts: [InteractionContextType.BotDM, InteractionContextType.Guild, InteractionContextType.PrivateChannel],
 	options: [
@@ -25,7 +24,6 @@ export const data: CommandData = {
 			name: "message",
 			...getLocalizedDesc("common:MESSAGE"),
 			type: ApplicationCommandOptionType.String,
-			// eslint-disable-next-line camelcase
 			max_length: MAX_REMIND_MESSAGE,
 			required: true,
 		},
@@ -42,7 +40,6 @@ export const data: CommandData = {
 			type: ApplicationCommandOptionType.String,
 			choices: REMIND_REPEATS.map(repeat => ({
 				name: client.i18n.translate(`general/remindme:REPEATS:${repeat}`),
-				// eslint-disable-next-line camelcase
 				name_localizations: getLocalizations(`general/remindme:REPEATS:${repeat}`),
 				value: repeat,
 			})),

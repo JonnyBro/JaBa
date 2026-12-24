@@ -7,7 +7,6 @@ import { Track } from "lavalink-client";
 export const data: CommandData = {
 	name: "remove",
 	...getLocalizedDesc("music/remove:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
@@ -16,7 +15,6 @@ export const data: CommandData = {
 			...getLocalizedDesc("music/remove:POSITION"),
 			type: ApplicationCommandOptionType.Integer,
 			required: true,
-			// eslint-disable-next-line camelcase
 			min_value: 1,
 		},
 	],

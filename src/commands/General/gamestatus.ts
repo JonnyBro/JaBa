@@ -16,7 +16,6 @@ import { ApplicationCommandOptionType, ApplicationIntegrationType, InteractionCo
 export const data: CommandData = {
 	name: "gamestatus",
 	...getLocalizedDesc("general/gamestatus:DESCRIPTION"),
-	// eslint-disable-next-line camelcase
 	integration_types: [ApplicationIntegrationType.GuildInstall],
 	contexts: [InteractionContextType.Guild],
 	options: [
