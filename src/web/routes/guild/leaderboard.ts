@@ -9,6 +9,8 @@ const LIMIT = 50;
 
 type LeaderboardType = keyof typeof LEADERBOARD_SCORES;
 const TYPES = Object.keys(LEADERBOARD_SCORES) as LeaderboardType[];
+/** Members without any aren't shown */
+const COUNTERS: LeaderboardType[] = ["voice", "stream", "invites"];
 
 export default async function leaderboardRoutes(fastify: FastifyInstance) {
 	fastify.get("/leaderboard", async (req, reply) => {
@@ -26,10 +28,12 @@ export default async function leaderboardRoutes(fastify: FastifyInstance) {
 			level: number;
 			exp: number;
 			voiceMinutes?: number;
+			streamMinutes?: number;
+			invites?: number;
 		}>([
 			{ $match: { guildID: guild.id } },
 			{ $addFields: { score: LEADERBOARD_SCORES[type] } },
-			...(type === "voice" ? [{ $match: { score: { $gt: 0 } } }] : []),
+			...(COUNTERS.includes(type) ? [{ $match: { score: { $gt: 0 } } }] : []),
 			{ $sort: { score: -1 } },
 			{ $limit: LIMIT * 2 },
 		]);
@@ -48,6 +52,8 @@ export default async function leaderboardRoutes(fastify: FastifyInstance) {
 				level: doc.level ?? 0,
 				exp: doc.exp ?? 0,
 				voiceMinutes: doc.voiceMinutes ?? 0,
+				streamMinutes: doc.streamMinutes ?? 0,
+				invites: doc.invites ?? 0,
 				nextLevelExp: getXpForNextLevel(doc.level ?? 0),
 			}));
 

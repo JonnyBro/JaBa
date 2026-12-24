@@ -11,6 +11,7 @@
 	"MEMBER_JOINED": "{{user}} зашёл на сервер",
 	"MEMBER_LEFT": "{{user}} вышел с сервера",
 	"ACCOUNT_CREATED": "Аккаунт создан {{date}}",
+	"INVITED_BY": "Пригласил {{user}}",
 	"JOINED_AT": "Был на сервере с {{date}}",
 	"ROLES": "Роли: {{roles}}",
 	"MEMBER_COUNT": "Участников: {{count}}",

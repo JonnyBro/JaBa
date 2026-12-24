@@ -65,13 +65,15 @@ export interface ProfileCard {
 	background: string | null;
 	frame: string;
 	color: string | null;
+	title: string | null;
 }
 
 const profileCardSchema = new Schema<ProfileCard>(
 	{
 		background: { type: String, default: null },
-		frame: { type: String, default: "simple" },
+		frame: { type: String, default: "none" },
 		color: { type: String, default: null },
+		title: { type: String, default: null },
 	},
 	{ _id: false },
 );
@@ -85,6 +87,11 @@ export interface IMemberSchema {
 	level: number;
 	/** Time in voice channels with other people */
 	voiceMinutes: number;
+	/** Parts of that time with a shared screen and with a camera */
+	streamMinutes: number;
+	cameraMinutes: number;
+	/** Invited people who stayed, see helpers/community/invites */
+	invites: number;
 	transactions: Transaction[];
 	registeredAt: number;
 	dailyStreak: number;
@@ -103,7 +110,7 @@ export interface IMemberSchema {
 	/** Kept after the role expires, so the member can buy the same one again */
 	roleStyle: RoleStyle | null;
 	card: ProfileCard;
-	/** Paid parts of the card like "background:snow" */
+	/** Paid parts of the card like "background:snow" and earned titles like "title:veteran" */
 	cardItems: string[];
 	inventory: InventoryEntry[];
 	/** Until when a consumable's effect lasts */
@@ -138,6 +145,9 @@ const memberSchema = new Schema<IMemberSchema>({
 	exp: { type: Number, default: 0, min: 0 },
 	level: { type: Number, default: 0, min: 0 },
 	voiceMinutes: { type: Number, default: 0, min: 0 },
+	streamMinutes: { type: Number, default: 0, min: 0 },
+	cameraMinutes: { type: Number, default: 0, min: 0 },
+	invites: { type: Number, default: 0, min: 0 },
 	transactions: { type: [transactionSchema], default: [] },
 	registeredAt: { type: Number, default: () => Date.now() },
 	dailyStreak: { type: Number, default: 0, min: 0 },

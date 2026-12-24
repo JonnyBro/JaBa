@@ -17,6 +17,16 @@ import {
 	renderCard,
 	stylePrice,
 } from "@/helpers/profile/style.js";
+import {
+	isTitle,
+	isTitleLocked,
+	loadTitles,
+	ownsTitle,
+	TITLE_IDS,
+	TitleId,
+	titleProgress,
+	TITLES,
+} from "@/helpers/profile/titles.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
@@ -48,17 +58,20 @@ export const createCardGallery = (image: Buffer) => ({
 });
 
 // The style being tried on lives in the ids, so nothing is stored until it's bought
-const serialize = ({ background, frame, color }: CardStyle) => [background ?? NONE, frame, color ?? NONE].join(":");
+const serialize = ({ background, frame, color, title }: CardStyle) =>
+	[background ?? NONE, frame, color ?? NONE, title ?? NONE].join(":");
 
-const parse = ([background, frame, color]: string[]): CardStyle => ({
+const parse = ([background, frame, color, title]: string[]): CardStyle => ({
 	background: isBackground(background) ? background : null,
-	frame: isFrame(frame) ? frame : "simple",
+	frame: isFrame(frame) ? frame : "none",
 	color: isColor(color) ? color : null,
+	title: isTitle(title) ? title : null,
 });
 
 export const renderStylePanel = async (interaction: Interaction, tried?: CardStyle, status?: string) => {
 	const t = createT(interaction, "economy/card");
-	const memberData = await useClient().getMemberData(interaction.guildId!, interaction.user.id);
+	const stats = await loadTitles(interaction.guildId!, interaction.user.id);
+	const memberData = stats.member;
 	const current = getStyle(memberData);
 	const style = tried ?? current;
 	const state = serialize(style);
@@ -93,6 +106,26 @@ export const renderStylePanel = async (interaction: Interaction, tried?: CardSty
 		),
 	);
 
+	const describeTitle = async (id: TitleId) => {
+		const progress = titleProgress(stats, id);
+		if (!progress) return describe(ownsTitle(memberData, id), TITLES[id].price);
+		if (ownsTitle(memberData, id)) return t("EARNED");
+
+		return `🔒 ${await t(`CONDITIONS:${id}`, { target: progress.target })} | ${progress.value}/${progress.target}`;
+	};
+	const titles = new StringSelectMenuBuilder().setCustomId(`${STYLE_ID}:title:${state}`).addOptions(
+		{ label: await t("NO_TITLE"), value: NONE, emoji: "🚫", default: !style.title },
+		...(await Promise.all(
+			TITLE_IDS.map(async id => ({
+				label: await t(`TITLES:${id}`),
+				description: await describeTitle(id),
+				value: id,
+				emoji: TITLES[id].emoji,
+				default: id === style.title,
+			})),
+		)),
+	);
+
 	const buttons = [
 		new ButtonBuilder()
 			.setCustomId(`${STYLE_ID}:color:${state}`)
@@ -100,6 +133,7 @@ export const renderStylePanel = async (interaction: Interaction, tried?: CardSty
 			.setLabel(await t("COLOR"))
 			.setStyle(ButtonStyle.Secondary),
 	];
+	const isLocked = isTitleLocked(memberData, style.title);
 	if (state !== serialize(current))
 		buttons.unshift(
 			new ButtonBuilder()
@@ -109,6 +143,7 @@ export const renderStylePanel = async (interaction: Interaction, tried?: CardSty
 						? await t("BUY", { credits: (await formatCredits(interaction, price)).replaceAll("*", "") })
 						: await t("APPLY"),
 				)
+				.setDisabled(isLocked)
 				.setStyle(ButtonStyle.Success),
 		);
 
@@ -124,8 +159,10 @@ export const renderStylePanel = async (interaction: Interaction, tried?: CardSty
 		.addActionRowComponents<StringSelectMenuBuilder | ButtonBuilder>(
 			new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(backgrounds),
 			new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(frames),
+			new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(titles),
 			new ActionRowBuilder<ButtonBuilder>().addComponents(buttons),
 		);
+	if (isLocked) container.addTextDisplayComponents(createText(`🔒 ${await t("TITLE_LOCKED")}`));
 	if (status) container.addTextDisplayComponents(createText(status));
 	container.addTextDisplayComponents(createText(`-# ${cash}`));
 
@@ -183,6 +220,7 @@ componentRouter.register(STYLE_ID, async interaction => {
 		if (action === "frame" && isFrame(value))
 			// A frame can't be seen without a picture
 			return show(interaction, { ...style, frame: value, background: style.background ?? "plain" });
+		if (action === "title") return show(interaction, { ...style, title: isTitle(value) ? value : null });
 		return;
 	}
 	if (action === "color") {

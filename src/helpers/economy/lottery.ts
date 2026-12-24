@@ -3,6 +3,7 @@ import { formatCredits, giveCredits, takeCredits } from "@/helpers/economy/econo
 import { DAY } from "@/helpers/economy/shop.js";
 import { createT } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
+import { giveTitle } from "@/helpers/profile/titles.js";
 import LotteryModel, { ILotterySchema, LotteryEntry } from "@/models/LotteryModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { createContainer, createText } from "@/utils/create-container.js";
@@ -182,6 +183,7 @@ const drawLottery = async (guild: Guild, { _id, entries }: Lottery) => {
 	const prize = getPrize(lottery);
 	const memberData = await useClient().getMemberData(guild.id, winnerId);
 	await giveCredits(memberData, prize, label);
+	await giveTitle(memberData, "lucky");
 	await LotteryModel.updateOne({ _id }, { prize });
 
 	// The rest only moved from members to the winner

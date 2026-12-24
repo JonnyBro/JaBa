@@ -24,6 +24,8 @@ enum LeaderboardType {
 	Credits = "credits",
 	Level = "level",
 	Voice = "voice",
+	Stream = "stream",
+	Invites = "invites",
 	Reputation = "rep",
 }
 
@@ -31,8 +33,17 @@ const TYPES = [
 	{ value: LeaderboardType.Credits, emoji: "💰", label: "common:CREDITS" },
 	{ value: LeaderboardType.Level, emoji: "🆙", label: "common:LEVEL" },
 	{ value: LeaderboardType.Voice, emoji: "🎙️", label: "economy/leaderboard:VOICE" },
+	{ value: LeaderboardType.Stream, emoji: "📺", label: "economy/leaderboard:STREAM" },
+	{ value: LeaderboardType.Invites, emoji: "📣", label: "economy/leaderboard:INVITES" },
 	{ value: LeaderboardType.Reputation, emoji: "😎", label: "common:REP" },
 ];
+
+/** Simple counters of a member, zeros aren't shown */
+const COUNTERS: Partial<Record<LeaderboardType, "voiceMinutes" | "streamMinutes" | "invites">> = {
+	[LeaderboardType.Voice]: "voiceMinutes",
+	[LeaderboardType.Stream]: "streamMinutes",
+	[LeaderboardType.Invites]: "invites",
+};
 
 type Entry = { id: string; value: number; exp?: number };
 
@@ -71,17 +82,15 @@ const fetchEntries = async (guild: Guild, type: LeaderboardType) => {
 		);
 	}
 
-	if (type === LeaderboardType.Voice) {
-		const speakers = await MemberModel.find(
-			{ guildID: guild.id, voiceMinutes: { $gt: 0 } },
-			{ id: 1, voiceMinutes: 1 },
-		)
-			.sort({ voiceMinutes: -1 })
+	const counter = COUNTERS[type];
+	if (counter) {
+		const found = await MemberModel.find({ guildID: guild.id, [counter]: { $gt: 0 } }, { id: 1, [counter]: 1 })
+			.sort({ [counter]: -1 })
 			.lean();
 
 		return topMembers(
 			guild,
-			speakers.map(m => ({ id: m.id, value: m.voiceMinutes })),
+			found.map(m => ({ id: m.id, value: m[counter] })),
 		);
 	}
 
@@ -121,7 +130,7 @@ const formatEntries = async (interaction: Interaction, type: LeaderboardType, en
 			else if (type === LeaderboardType.Level) {
 				const xp = `${entry.exp}/${getXpForNextLevel(entry.value)} ${getNoun(entry.exp!, xpNouns)}`;
 				value = `**${entry.value}** ${getNoun(entry.value, levelNouns)} | ${xp}`;
-			} else if (type === LeaderboardType.Voice) {
+			} else if (type === LeaderboardType.Voice || type === LeaderboardType.Stream) {
 				const hours = Math.floor(entry.value / 60);
 				const minutes = entry.value % 60;
 				const parts = [
@@ -129,7 +138,8 @@ const formatEntries = async (interaction: Interaction, type: LeaderboardType, en
 					minutes && `**${minutes}** ${getNoun(minutes, minuteNouns)}`,
 				];
 				value = parts.filter(Boolean).join(" ");
-			} else value = `**${entry.value}** ${getNoun(entry.value, pointNouns)}`;
+			} else if (type === LeaderboardType.Invites) value = `**${entry.value}**`;
+			else value = `**${entry.value}** ${getNoun(entry.value, pointNouns)}`;
 
 			return `${rank} <@${entry.id}> | ${value}`;
 		}),

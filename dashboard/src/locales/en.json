@@ -474,7 +474,7 @@
 		"enabled": "On",
 		"channel": "Channel",
 		"avatar": "Member's avatar next to the text",
-		"placeholders": "You can use {user} (mention), {username}, {server} and {count} (member count) in the text.",
+		"placeholders": "You can use {user} (mention), {username}, {server}, {count} (member count) and {inviter} (who invited them, if Discord lets the bot find out) in the text.",
 		"starter": {
 			"welcome": "Welcome to **{server}**, {user}! You're member number {count}",
 			"goodbye": "**{username}** left the server",
@@ -1030,7 +1030,9 @@
 		"levelShort": "Lv. {n}",
 		"giveRep": "Give reputation",
 		"repGiven": "You raised {name}'s reputation",
-		"repCooldown": "You can give reputation again {time}"
+		"repCooldown": "You can give reputation again {time}",
+		"stream": "Streams",
+		"invites": "Invited people"
 	},
 	"commands": {
 		"title": "Commands",
@@ -1097,7 +1099,14 @@
 		"warnsEmpty": "No active warnings",
 		"noReason": "No reason",
 		"shared": "Shared profile",
-		"sharedHint": "Your bio and birthday are the same on every server"
+		"sharedHint": "Your bio and birthday are the same on every server",
+		"activity": {
+			"voice": "Time in voice channels",
+			"stream": "Screen sharing",
+			"camera": "With the camera on",
+			"invites": "Invited people",
+			"invitesHint": "Counted after a week on the server"
+		}
 	},
 	"economy": {
 		"card": {
@@ -1135,11 +1144,49 @@
 				"nebula": "Nebula"
 			},
 			"frames": {
+				"none": "No frame",
 				"simple": "Simple",
 				"neon": "Neon",
 				"frost": "Snowflakes",
 				"gold": "Gold",
 				"rainbow": "Rainbow"
+			},
+			"titleSection": "Title",
+			"titleHint": "It shows on the picture, or under the name if there's no picture. Earned titles are yours forever.",
+			"noTitle": "No title",
+			"earned": "Earned",
+			"locked": "You haven't earned this title yet",
+			"titles": {
+				"novice": "Newbie",
+				"gambler": "Card shark",
+				"rich": "Moneybags",
+				"legend": "Server legend",
+				"worker": "Hard worker",
+				"zoo": "Zoo",
+				"regular": "Regular",
+				"veteran": "Veteran",
+				"voice": "Voice of the server",
+				"streamer": "Popular streamer",
+				"face": "Face of the server",
+				"soul": "Life of the party",
+				"recruiter": "Recruiter",
+				"ambassador": "Ambassador",
+				"lucky": "Lucky one",
+				"patron": "Patron"
+			},
+			"conditions": {
+				"worker": "Learn every job",
+				"zoo": "Get every pet",
+				"regular": "Claim /daily {target} days in a row",
+				"veteran": "Reach level {target}",
+				"voice": "Spend {target} hours in voice channels",
+				"streamer": "Share your screen for {target} hours",
+				"face": "Spend {target} hours with your camera on",
+				"soul": "Get {target} reputation",
+				"recruiter": "Invite {target} people who stay for a week",
+				"ambassador": "Invite {target} people who stay for a week",
+				"lucky": "Win the lottery",
+				"patron": "Chip in for a server goal that gets reached"
 			}
 		},
 		"goal": {

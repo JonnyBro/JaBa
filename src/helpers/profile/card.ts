@@ -5,6 +5,7 @@ import { join } from "node:path";
 
 export const AVATAR = { x: 160, y: CARD_HEIGHT / 2, radius: 92 };
 const BAR = { x: 300, y: 214, width: 650, height: 24 };
+const TITLE = { y: 98, height: 44, padding: 16 };
 // The Docker image has no fonts, so the bot brings its own. It only knows Latin and Cyrillic
 for (const name of ["latin", "cyrillic"])
 	GlobalFonts.registerFromPath(join(PROJECT_ROOT, "assets", "fonts", `jetbrains-mono-${name}.woff2`), `Card ${name}`);
@@ -81,7 +82,8 @@ const rainbow: DrawFrame = ctx => {
 };
 
 export const FRAMES = {
-	simple: { price: 0, emoji: "⚪", draw: simple },
+	none: { price: 0, emoji: "🚫", draw: () => {} },
+	simple: { price: 2500, emoji: "⚪", draw: simple },
 	neon: { price: 10_000, emoji: "💡", draw: neon },
 	frost: { price: 15_000, emoji: "🧊", draw: frost },
 	gold: { price: 25_000, emoji: "🏆", draw: gold },
@@ -157,11 +159,29 @@ const drawLabel = (ctx: SKRSContext2D, text: string, font: string, side: "left" 
 	ctx.fillText(text, x, y);
 };
 
+/** Sits above the level, the plate makes it look like a badge */
+const drawTitle = (ctx: SKRSContext2D, text: string, accent: string) => {
+	ctx.font = `600 26px ${FONT}`;
+	ctx.textAlign = "left";
+
+	ctx.beginPath();
+	ctx.roundRect(BAR.x, TITLE.y, ctx.measureText(text).width + TITLE.padding * 2, TITLE.height, 10);
+	ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+	ctx.fill();
+	ctx.strokeStyle = accent;
+	ctx.lineWidth = 2.5;
+	ctx.stroke();
+
+	ctx.fillStyle = "#ffffff";
+	ctx.fillText(text, BAR.x + TITLE.padding, TITLE.y + 31);
+};
+
 export interface CardOptions {
 	background: BackgroundId;
 	frame: FrameId;
 	color: string;
 	avatarUrl: string;
+	title: string | null;
 	/** How much of the level is done, from 0 to 1 */
 	progress: number;
 	level: string;
@@ -169,13 +189,14 @@ export interface CardOptions {
 }
 
 /** Names stay out of the picture, the font doesn't have the unusual letters and emojis people put there */
-export const drawCard = async ({ background, frame, color, avatarUrl, progress, level, exp }: CardOptions) => {
+export const drawCard = async ({ background, frame, color, avatarUrl, title, progress, level, exp }: CardOptions) => {
 	const canvas = createCanvas(CARD_WIDTH, CARD_HEIGHT);
 	const ctx = canvas.getContext("2d");
 	const avatar = await loadAvatar(avatarUrl);
 
 	BACKGROUNDS[background].draw(ctx, color);
 	drawBar(ctx, progress, color);
+	if (title) drawTitle(ctx, title, color);
 	drawLabel(ctx, level, "700 38px", "left");
 	drawLabel(ctx, exp, "500 26px", "right");
 	drawAvatar(ctx, avatar);

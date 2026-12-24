@@ -474,6 +474,7 @@ export const cardUrl = (id: string, style?: CardStyle) => {
 		background: style.background ?? "",
 		frame: style.frame,
 		color: style.color ?? "",
+		title: style.title ?? "",
 	})}`;
 };
 export const applyCardStyle = async (id: string, style: CardStyle) =>

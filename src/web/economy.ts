@@ -15,9 +15,9 @@ import {
 import { BACKGROUND_IDS, BACKGROUNDS } from "@/helpers/profile/backgrounds.js";
 import { FRAME_IDS, FRAMES } from "@/helpers/profile/card.js";
 import { COLOR_PRICE, defaultColor, getStyle, ownsBackground, ownsColor, ownsFrame } from "@/helpers/profile/style.js";
+import { loadTitles, ownsTitle, TITLE_IDS, titleProgress, TITLES } from "@/helpers/profile/titles.js";
 import { EconomySettings } from "@/models/GuildModel.js";
 import { IMemberSchema } from "@/models/MemberModel.js";
-import useClient from "@/utils/use-client.js";
 import { Guild, GuildMember, PermissionFlagsBits } from "discord.js";
 import { FastifyRequest } from "fastify";
 import { getSendableChannel } from "./channels.js";
@@ -144,26 +144,38 @@ const serializeGoal = async ({ guild, id }: GuildMember) => {
 	};
 };
 
-const serializeCard = (memberData: Pick<IMemberSchema, "card" | "cardItems">) => ({
-	style: getStyle(memberData),
-	defaultColor: defaultColor(),
-	color: { price: COLOR_PRICE, owned: ownsColor(memberData) },
-	backgrounds: BACKGROUND_IDS.map(id => ({
-		id,
-		price: BACKGROUNDS[id].price,
-		owned: ownsBackground(memberData, id),
-	})),
-	frames: FRAME_IDS.map(id => ({ id, price: FRAMES[id].price, owned: ownsFrame(memberData, id) })),
-});
+const serializeCard = (stats: Awaited<ReturnType<typeof loadTitles>>) => {
+	const memberData = stats.member;
+	return {
+		style: getStyle(memberData),
+		defaultColor: defaultColor(),
+		color: { price: COLOR_PRICE, owned: ownsColor(memberData) },
+		backgrounds: BACKGROUND_IDS.map(id => ({
+			id,
+			price: BACKGROUNDS[id].price,
+			owned: ownsBackground(memberData, id),
+		})),
+		frames: FRAME_IDS.map(id => ({ id, price: FRAMES[id].price, owned: ownsFrame(memberData, id) })),
+		titles: TITLE_IDS.map(id => ({
+			id,
+			emoji: TITLES[id].emoji,
+			price: TITLES[id].price,
+			owned: ownsTitle(memberData, id),
+			/** Null for the ones that are bought */
+			progress: titleProgress(stats, id),
+		})),
+	};
+};
 
 /** Everything the economy tab shows. Every action there answers with it, so the page updates at once */
 export const getEconomy = async (req: FastifyRequest) => {
 	const member = (await getActor(req))!;
-	const [memberData, items, settings] = await Promise.all([
-		useClient().getMemberData(req.guild.id, member.id),
+	const [stats, items, settings] = await Promise.all([
+		loadTitles(req.guild.id, member.id),
 		getShopItems(req.guild.id),
 		getEconomySettings(req.guild.id),
 	]);
+	const memberData = stats.member;
 	const [role, lottery, goal] = await Promise.all([
 		serializeRole(member, memberData, settings.role),
 		serializeLottery(member, settings.lottery),
@@ -216,6 +228,6 @@ export const getEconomy = async (req: FastifyRequest) => {
 		role,
 		lottery,
 		goal,
-		card: serializeCard(memberData),
+		card: serializeCard(stats),
 	};
 };

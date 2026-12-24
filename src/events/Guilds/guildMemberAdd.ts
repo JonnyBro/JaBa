@@ -1,3 +1,4 @@
+import { saveInviter } from "@/helpers/community/invites.js";
 import { restoreCustomRole } from "@/helpers/economy/custom-role.js";
 import { giveAutoroles, sendGreeting } from "@/helpers/messages/greetings.js";
 import { recordActivity } from "@/services/activity-stats/index.js";
@@ -12,6 +13,7 @@ export async function run(member: GuildMember) {
 	if (member.user.bot) return;
 
 	recordActivity(member.guild.id, "join");
+	void saveInviter(member);
 
 	await Promise.all([sendGreeting(member, "welcome"), sendGreeting(member, "dm")]);
 

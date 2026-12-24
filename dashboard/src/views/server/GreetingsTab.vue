@@ -37,7 +37,13 @@ const greetings = useQuery({
 type Form = Record<GreetingKind, GreetingMessage & { useColor: boolean }> & { autoroles: string[] };
 
 // The locale strings show the placeholders themselves, and vue-i18n would otherwise swap them for nothing
-const PLACEHOLDERS = { user: "{user}", username: "{username}", server: "{server}", count: "{count}" };
+const PLACEHOLDERS = {
+	user: "{user}",
+	username: "{username}",
+	server: "{server}",
+	count: "{count}",
+	inviter: "{inviter}",
+};
 
 const defaultColor = props.guild.embedColor ?? "#5865F2";
 const starterBlocks = (kind: GreetingKind): MessageBlock[] => [

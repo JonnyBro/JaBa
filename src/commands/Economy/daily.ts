@@ -3,6 +3,7 @@ import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { createT, editReplyError, formatReply, getLocalizedDesc } from "@/helpers/functions.js";
 import { applyGoalBonus } from "@/helpers/economy/goal.js";
 import { getPetBonus } from "@/helpers/economy/pets.js";
+import { isTitleLocked, titleKey, TITLES } from "@/helpers/profile/titles.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
@@ -38,9 +39,12 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const t = createT(interaction, "economy/daily");
 	const label = await t("TRANSACTION");
 
+	// The streak can end before the member looks at their titles
+	const isRegular = streak >= TITLES.regular.goal!.target && isTitleLocked(memberData, "regular");
 	const claimed = await claimCooldown(memberData, "daily", Date.now() + DAY, {
 		$set: { dailyStreak: streak },
 		$inc: { money: total },
+		...(isRegular && { $addToSet: { cardItems: titleKey("regular") } }),
 		$push: { transactions: { user: label, amount: total, date: Date.now(), type: "got" } },
 	});
 
@@ -58,6 +62,10 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const lines = [formatReply(content, "success")];
 	if (pet.line) lines.push(`-# ${pet.line}`);
 	if (goal.line) lines.push(`-# ${goal.line}`);
+	if (isRegular) {
+		const title = await t("economy/card:TITLES:regular");
+		lines.push(`-# ${TITLES.regular.emoji} ${await t("economy/card:TITLE_EARNED", { title })}`);
+	}
 
 	await interaction.editReply({ content: lines.join("\n") });
 };

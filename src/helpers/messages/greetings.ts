@@ -1,3 +1,5 @@
+import { findInviter, getSavedInviter } from "@/helpers/community/invites.js";
+import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { buildContainer, fillBlocks, parseColor } from "@/helpers/messages/message-blocks.js";
 import { GreetingMessage } from "@/models/GuildModel.js";
@@ -10,12 +12,14 @@ export const buildGreeting = (
 	member: GuildMember | PartialGuildMember,
 	message: GreetingMessage,
 	kind: GreetingKind,
+	inviter: string,
 ): MessageCreateOptions => {
 	const blocks = fillBlocks(message.blocks, {
 		user: member.toString(),
 		username: member.user.username,
 		server: member.guild.name,
 		count: member.guild.memberCount.toLocaleString(member.guild.preferredLocale),
+		inviter,
 	});
 
 	return {
@@ -32,12 +36,22 @@ export const buildGreeting = (
 	};
 };
 
+const describeInviter = async (member: GuildMember | PartialGuildMember, kind: GreetingKind) => {
+	const id =
+		kind === "goodbye" || member.partial
+			? await getSavedInviter(member.guild.id, member.id)
+			: await findInviter(member);
+
+	return id ? `<@${id}>` : translateContext(member.guild, "common:UNKNOWN");
+};
+
 export const sendGreeting = async (member: GuildMember | PartialGuildMember, kind: GreetingKind) => {
 	const { greetings } = (await useClient().getGuildSettings(member.guild.id)).plugins;
 	const message = greetings[kind];
 	if (!message.enabled || !message.blocks.length) return;
 
-	const payload = buildGreeting(member, message, kind);
+	const isNeeded = JSON.stringify(message.blocks).includes("{inviter}");
+	const payload = buildGreeting(member, message, kind, isNeeded ? await describeInviter(member, kind) : "");
 
 	try {
 		if (kind === "dm") {

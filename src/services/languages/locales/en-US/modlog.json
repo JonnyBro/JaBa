@@ -11,6 +11,7 @@
 	"MEMBER_JOINED": "{{user}} joined",
 	"MEMBER_LEFT": "{{user}} left",
 	"ACCOUNT_CREATED": "Account created {{date}}",
+	"INVITED_BY": "Invited by {{user}}",
 	"JOINED_AT": "Joined {{date}}",
 	"ROLES": "Roles: {{roles}}",
 	"MEMBER_COUNT": "Members: {{count}}",

@@ -11,6 +11,7 @@ import {
 import { currentJob } from "@/helpers/economy/jobs.js";
 import { currentPet, petLabel } from "@/helpers/economy/pets.js";
 import { getStyle, renderCard } from "@/helpers/profile/style.js";
+import { TITLES } from "@/helpers/profile/titles.js";
 import { createCardGallery, renderStylePanel } from "@/helpers/profile/style-panel.js";
 import { activeEffects, EFFECT_EMOJI, getShopItems, itemLabel } from "@/helpers/economy/shop.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
@@ -69,7 +70,13 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 	const name = member?.displayName ?? user.displayName;
 	const neededXp = getXpForNextLevel(memberData.level);
 
-	const header = [`## ${name}`, userData.bio && `*${userData.bio}*`, `-# ${user.toString()}`].filter(Boolean);
+	const style = getStyle(memberData);
+	const card = style.background ? createCardGallery(await renderCard(interaction, user, memberData, style)) : null;
+	// The picture shows the title itself
+	const title =
+		!card && style.title && `**${TITLES[style.title].emoji} ${await t(`economy/card:TITLES:${style.title}`)}**`;
+
+	const header = [`## ${name}`, title, userData.bio && `*${userData.bio}*`, `-# ${user.toString()}`].filter(Boolean);
 
 	const job = currentJob(memberData);
 	const pet = currentPet(memberData);
@@ -84,7 +91,6 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 		memberData.dailyStreak > 1 && (await t("STREAK", { streak: memberData.dailyStreak })),
 	].filter(Boolean);
 
-	const style = getStyle(memberData);
 	const level = await t("LEVEL", { level: memberData.level });
 	const xp = await t("XP", { xp: memberData.exp, totalXp: neededXp });
 	const reputation = await t("REPUTATION", { rep: userData.rep });
@@ -118,7 +124,6 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 		await t("REGISTERED", { date: `<t:${Math.floor(memberData.registeredAt / 1000)}:D>` }),
 	];
 
-	const card = style.background ? createCardGallery(await renderCard(interaction, user, memberData, style)) : null;
 	const container = createContainer((style.color as HexColorString | null) ?? undefined);
 
 	// The picture already has the avatar

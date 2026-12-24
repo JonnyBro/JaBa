@@ -41,6 +41,8 @@ const leaderboard = useQuery({
 
 			<span v-if="type === 'credits'" class="font-hud text-lg">{{ formatNumber(entry.money + entry.bank) }}</span>
 			<span v-else-if="type === 'voice'" class="font-hud text-lg">{{ formatMinutes(entry.voiceMinutes) }}</span>
+			<span v-else-if="type === 'stream'" class="font-hud text-lg">{{ formatMinutes(entry.streamMinutes) }}</span>
+			<span v-else-if="type === 'invites'" class="font-hud text-lg">{{ formatNumber(entry.invites) }}</span>
 			<div v-else class="w-20 shrink-0 space-y-1 sm:w-40">
 				<p class="flex justify-between font-hud text-sm">
 					<span>{{ $t("leaderboard.levelShort", { n: entry.level }) }}</span>

@@ -128,7 +128,7 @@ export default async function greetingsRoutes(fastify: FastifyInstance) {
 		const member = await guild.members.fetch(req.session.user!.id).catch(() => null);
 		if (!member) return fail(reply, 400, "You need to be on the server to test it");
 
-		const payload = buildGreeting(member, message, kind);
+		const payload = buildGreeting(member, message, kind, member.toString());
 
 		try {
 			if (kind === "dm") await member.send(payload);

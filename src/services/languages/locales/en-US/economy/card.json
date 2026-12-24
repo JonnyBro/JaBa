@@ -27,10 +27,47 @@
 		"nebula": "Nebula"
 	},
 	"FRAMES": {
+		"none": "No frame",
 		"simple": "Simple",
 		"neon": "Neon",
 		"frost": "Snowflakes",
 		"gold": "Gold",
 		"rainbow": "Rainbow"
+	},
+	"NO_TITLE": "No title",
+	"EARNED": "Earned",
+	"TITLE_LOCKED": "You haven't earned this title yet",
+	"TITLE_EARNED": "New title: **{{title}}**. Pick it in /profile",
+	"TITLES": {
+		"novice": "Newbie",
+		"gambler": "Card shark",
+		"rich": "Moneybags",
+		"legend": "Server legend",
+		"worker": "Hard worker",
+		"zoo": "Zoo",
+		"regular": "Regular",
+		"veteran": "Veteran",
+		"voice": "Voice of the server",
+		"streamer": "Popular streamer",
+		"face": "Face of the server",
+		"soul": "Life of the party",
+		"recruiter": "Recruiter",
+		"ambassador": "Ambassador",
+		"lucky": "Lucky one",
+		"patron": "Patron"
+	},
+	"CONDITIONS": {
+		"worker": "Learn every job",
+		"zoo": "Get every pet",
+		"regular": "Claim /daily {{target}} days in a row",
+		"veteran": "Reach level {{target}}",
+		"voice": "Spend {{target}} hours in voice channels",
+		"streamer": "Share your screen for {{target}} hours",
+		"face": "Spend {{target}} hours with your camera on",
+		"soul": "Get {{target}} reputation",
+		"recruiter": "Invite {{target}} people who stay for a week",
+		"ambassador": "Invite {{target}} people who stay for a week",
+		"lucky": "Win the lottery",
+		"patron": "Chip in for a server goal that gets reached"
 	}
 }

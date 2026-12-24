@@ -33,13 +33,20 @@ const saveMinutes = async (guilds: Collection<string, Guild>) => {
 		const states = withCompany(guild.voiceStates.cache.filter(isPresent).map(state => state));
 		if (states.length) recordActivity(guild.id, "voice", null, states.length);
 
-		return states.map(state => ({ id: state.id, guildID: guild.id }));
+		return states.map(({ id, streaming, selfVideo }) => ({
+			filter: { id, guildID: guild.id },
+			minutes: {
+				voiceMinutes: 1,
+				...(streaming && { streamMinutes: 1 }),
+				...(selfVideo && { cameraMinutes: 1 }),
+			},
+		}));
 	});
 	if (!members.length) return;
 
 	await MemberModel.bulkWrite(
-		members.map(filter => ({
-			updateOne: { filter, update: { $inc: { voiceMinutes: 1 } }, upsert: true },
+		members.map(({ filter, minutes }) => ({
+			updateOne: { filter, update: { $inc: minutes }, upsert: true },
 		})),
 		{ ordered: false },
 	).catch(error => logger.warn("[Stats] Failed to save the time in voice channels:", error));

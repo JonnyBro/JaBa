@@ -1,5 +1,6 @@
 import { PROJECT_ROOT } from "@/constants/index.js";
 import { getNoun, getUsername } from "@/helpers/functions.js";
+import { rememberInvites } from "@/helpers/community/invites.js";
 import logger from "@/helpers/logger.js";
 import { applySavedSessions } from "@/helpers/music/music-resume.js";
 import { startPresenceRotation } from "@/helpers/presence.js";
@@ -38,4 +39,6 @@ export async function run(client: ExtendedClient) {
 	await startDashboard().catch(error => logger.error("[Dashboard] Failed to start:", error));
 
 	startPresenceRotation();
+
+	for (const guild of client.guilds.cache.values()) await rememberInvites(guild);
 }

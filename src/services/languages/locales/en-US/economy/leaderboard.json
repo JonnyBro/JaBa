@@ -1,9 +1,11 @@
 {
-	"DESCRIPTION": "Show the leaderboard for credits, level, time in voice channels, or reputation points",
+	"DESCRIPTION": "Show the leaderboard for credits, level, voice and stream time, invites or reputation points",
 	"USAGE": "[type]",
 	"EXAMPLES": "leaderboard type:Level",
 	"TITLE": "{{name}} Leaderboard",
 	"SELECT": "What to show",
 	"EMPTY": "Nobody here yet",
-	"VOICE": "Time in voice channels"
+	"VOICE": "Time in voice channels",
+	"STREAM": "Screen sharing time",
+	"INVITES": "Invited people"
 }

@@ -1,3 +1,4 @@
+import { forgetInvites } from "@/helpers/community/invites.js";
 import { addTextWithThumbnail, containerMessage, createContainer } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
 import { Guild } from "discord.js";
@@ -10,6 +11,8 @@ export const data = {
 };
 
 export async function run(guild: Guild) {
+	forgetInvites(guild.id);
+
 	const logChannelId = client.configService.get<string>("DEV_LOGS_JOINS");
 	const logChannel = client.channels.cache.get(logChannelId);
 

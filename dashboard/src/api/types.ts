@@ -351,7 +351,7 @@ export type RepStanding = {
 	rep: number;
 };
 
-export const GUILD_LEADERBOARDS = ["credits", "level", "voice"] as const;
+export const GUILD_LEADERBOARDS = ["credits", "level", "voice", "stream", "invites"] as const;
 export type GuildLeaderboardType = (typeof GUILD_LEADERBOARDS)[number];
 
 /** The signed-in member's own data on one server */
@@ -368,6 +368,8 @@ export type GuildProfile = {
 	nextLevelExp: number;
 	/** Null when the member isn't counted, for example a bot */
 	ranks: { credits: number; level: number; total: number } | null;
+	/** Minutes, except for the number of invited people */
+	activity: { voice: number; stream: number; camera: number; invites: number };
 	dailyStreak: number;
 	/** When each command can be used again */
 	cooldowns: { daily: number; work: number; rob: number };
@@ -449,9 +451,13 @@ export type CardStyle = {
 	frame: string;
 	/** Null is the bot's own color */
 	color: string | null;
+	title: string | null;
 };
 
 export type CardItem = { id: string; price: number; owned: boolean };
+
+/** Progress is null for titles that are bought */
+export type CardTitle = CardItem & { emoji: string; progress: { value: number; target: number } | null };
 
 export type EconomyCard = {
 	style: CardStyle;
@@ -460,6 +466,7 @@ export type EconomyCard = {
 	color: { price: number; owned: boolean };
 	backgrounds: CardItem[];
 	frames: CardItem[];
+	titles: CardTitle[];
 };
 
 export type EconomyGoal = {
@@ -540,6 +547,8 @@ export type GuildStanding = {
 	exp: number;
 	nextLevelExp: number;
 	voiceMinutes: number;
+	streamMinutes: number;
+	invites: number;
 };
 
 export type BotSettings = {

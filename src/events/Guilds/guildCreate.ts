@@ -1,3 +1,4 @@
+import { rememberInvites } from "@/helpers/community/invites.js";
 import logger from "@/helpers/logger.js";
 import { isBlacklisted } from "@/services/bot-settings/index.js";
 import { addTextWithThumbnail, containerMessage, createContainer } from "@/utils/create-container.js";
@@ -16,6 +17,8 @@ export async function run(guild: Guild) {
 		logger.info(`Left blacklisted guild ${guild.name} (${guild.id})`);
 		return guild.leave();
 	}
+
+	void rememberInvites(guild);
 
 	const logChannelId = client.configService.get<string>("DEV_LOGS_JOINS");
 	const logChannel = client.channels.cache.get(logChannelId);

@@ -9,7 +9,7 @@ import UserAvatar from "@/components/common/UserAvatar.vue";
 import ProfileEditor from "@/components/profile/ProfileEditor.vue";
 import { Skeleton } from "@/components/ui/skeleton";
 import { currentLocale } from "@/i18n";
-import { formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
+import { formatDate, formatDateTime, formatMinutes, formatNumber, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
@@ -34,6 +34,18 @@ const birthdate = computed(() => {
 	if (!user.hideAge) return formatDate(user.birthdate);
 
 	return new Intl.DateTimeFormat(currentLocale.value, { day: "numeric", month: "long" }).format(user.birthdate);
+});
+
+// Counters nobody has started yet would only take up space
+const activity = computed(() => {
+	const { voice = 0, stream = 0, camera = 0, invites = 0 } = data.value?.activity ?? {};
+
+	return [
+		{ id: "voice", value: voice && formatMinutes(voice) },
+		{ id: "stream", value: stream && formatMinutes(stream) },
+		{ id: "camera", value: camera && formatMinutes(camera) },
+		{ id: "invites", value: invites && formatNumber(invites) },
+	].filter(entry => entry.value);
 });
 
 const isReady = (until: number) => until <= Date.now();
@@ -78,6 +90,16 @@ const isReady = (until: number) => until <= Date.now();
 				:label="$t('myProfile.levelRank')"
 				:value="data.ranks ? `#${data.ranks.level}` : '-'"
 				:hint="data.ranks ? $t('myProfile.ofTotal', { n: data.ranks.total }) : undefined"
+			/>
+		</section>
+
+		<section v-if="activity.length" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+			<StatTile
+				v-for="{ id, value } in activity"
+				:key="id"
+				:label="$t(`myProfile.activity.${id}`)"
+				:value="value"
+				:hint="id === 'invites' ? $t('myProfile.activity.invitesHint') : undefined"
 			/>
 		</section>
 

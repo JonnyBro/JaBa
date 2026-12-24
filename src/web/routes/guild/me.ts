@@ -66,6 +66,12 @@ export default async function meRoutes(fastify: FastifyInstance) {
 			exp: memberData.exp,
 			nextLevelExp: getXpForNextLevel(memberData.level),
 			ranks,
+			activity: {
+				voice: memberData.voiceMinutes,
+				stream: memberData.streamMinutes,
+				camera: memberData.cameraMinutes,
+				invites: memberData.invites,
+			},
 			dailyStreak: memberData.dailyStreak ?? 0,
 			cooldowns: {
 				daily: memberData.cooldowns.daily ?? 0,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { applyCardStyle, cardSampleUrl, cardUrl } from "@/api";
-import type { CardItem, CardStyle, GuildEconomy } from "@/api/types";
+import type { CardItem, CardStyle, CardTitle, GuildEconomy } from "@/api/types";
 import ConfirmDialog from "@/components/common/ConfirmDialog.vue";
 import SectionTitle from "@/components/common/SectionTitle.vue";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useEconomyAction, useLockReason } from "@/composables/useEconomy";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { LoaderCircle } from "@lucide/vue";
+import { LoaderCircle, Lock } from "@lucide/vue";
 import { refDebounced } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -26,7 +26,7 @@ watch(saved, () => (draft.value = { ...card.value.style }));
 
 const isChanged = computed(() => JSON.stringify(draft.value) !== saved.value);
 const price = computed(() => {
-	const { backgrounds, frames, color } = card.value;
+	const { backgrounds, frames, titles, color } = card.value;
 	const cost = (items: CardItem[], id: string | null) => {
 		const item = items.find(entry => entry.id === id);
 		return item && !item.owned ? item.price : 0;
@@ -35,10 +35,17 @@ const price = computed(() => {
 	return (
 		cost(backgrounds, draft.value.background) +
 		cost(frames, draft.value.frame) +
+		cost(titles, draft.value.title) +
 		(draft.value.color && !color.owned ? color.price : 0)
 	);
 });
-const locked = computed(() => lockReason({ price: price.value, level: 0 }));
+const isEarnable = ({ owned, progress }: CardTitle) => !owned && !!progress;
+const locked = computed(() => {
+	const title = card.value.titles.find(item => item.id === draft.value.title);
+	if (title && isEarnable(title)) return t("economy.card.locked");
+
+	return price.value ? lockReason({ price: price.value, level: 0 }) : null;
+});
 
 // The color picker changes the color on every move of the mouse, and each preview is drawn by the bot
 const preview = refDebounced(
@@ -65,6 +72,13 @@ const apply = () => {
 	});
 };
 
+const titleLabel = (title: CardTitle) => {
+	if (!title.progress) return priceLabel(title);
+	return title.owned
+		? t("economy.card.earned")
+		: `${formatNumber(title.progress.value)} / ${formatNumber(title.progress.target)}`;
+};
+
 const priceLabel = (item: CardItem) => {
 	if (!item.price) return t("economy.card.free");
 	return item.owned ? t("economy.card.owned") : formatNumber(item.price);
@@ -87,14 +101,14 @@ const priceLabel = (item: CardItem) => {
 			</p>
 
 			<div class="flex flex-wrap items-center gap-2">
-				<Button :disabled="busy || !isChanged || Boolean(price && locked)" @click="apply">
+				<Button :disabled="busy || !isChanged || Boolean(locked)" @click="apply">
 					<LoaderCircle v-if="busy" class="animate-spin" />
 					{{ price ? $t("economy.card.buy", { n: formatNumber(price) }) : $t("economy.card.apply") }}
 				</Button>
 				<Button variant="ghost" :disabled="busy || !isChanged" @click="draft = { ...card.style }">
 					{{ $t("economy.card.reset") }}
 				</Button>
-				<p v-if="price && locked" class="text-sm text-destructive">{{ locked }}</p>
+				<p v-if="isChanged && locked" class="text-sm text-destructive">{{ locked }}</p>
 			</div>
 		</div>
 
@@ -142,7 +156,7 @@ const priceLabel = (item: CardItem) => {
 
 		<div class="space-y-3">
 			<h3 class="hud-title text-lg">{{ $t("economy.card.frame") }}</h3>
-			<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+			<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 				<button
 					v-for="item in card.frames"
 					:key="item.id"
@@ -160,6 +174,54 @@ const priceLabel = (item: CardItem) => {
 					<span class="min-w-0">
 						<span class="block">{{ $t(`economy.card.frames.${item.id}`) }}</span>
 						<span class="block text-muted-foreground">{{ priceLabel(item) }}</span>
+					</span>
+				</button>
+			</div>
+		</div>
+
+		<div class="space-y-3">
+			<h3 class="hud-title text-lg">{{ $t("economy.card.titleSection") }}</h3>
+			<p class="text-sm text-muted-foreground">{{ $t("economy.card.titleHint") }}</p>
+			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+				<button
+					type="button"
+					:aria-pressed="!draft.title"
+					:class="
+						cn(
+							'hud-panel cursor-pointer p-3 text-left text-sm transition-colors hover:border-hl',
+							!draft.title && 'border-hl',
+						)
+					"
+					@click="draft = { ...draft, title: null }"
+				>
+					{{ $t("economy.card.noTitle") }}
+				</button>
+				<button
+					v-for="item in card.titles"
+					:key="item.id"
+					type="button"
+					:aria-pressed="draft.title === item.id"
+					:class="
+						cn(
+							'hud-panel flex cursor-pointer flex-col gap-1 p-3 text-left text-sm transition-colors hover:border-hl',
+							draft.title === item.id && 'border-hl',
+						)
+					"
+					@click="draft = { ...draft, title: item.id }"
+				>
+					<span class="flex items-start justify-between gap-2">
+						<span>{{ item.emoji }} {{ $t(`economy.card.titles.${item.id}`) }}</span>
+						<Lock v-if="isEarnable(item)" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+					</span>
+					<span v-if="item.progress" class="text-muted-foreground">
+						{{ $t(`economy.card.conditions.${item.id}`, { target: item.progress.target }) }}
+					</span>
+					<span class="mt-auto text-muted-foreground">{{ titleLabel(item) }}</span>
+					<span v-if="isEarnable(item)" class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+						<span
+							class="block h-full bg-hl"
+							:style="{ width: `${Math.min(item.progress!.value / item.progress!.target, 1) * 100}%` }"
+						/>
 					</span>
 				</button>
 			</div>

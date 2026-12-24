@@ -16,6 +16,7 @@ import {
 	renderCard,
 	stylePrice,
 } from "@/helpers/profile/style.js";
+import { isTitle, isTitleLocked } from "@/helpers/profile/titles.js";
 import { ensureMembers } from "@/helpers/members-cache.js";
 import {
 	buyPet,
@@ -74,11 +75,13 @@ const parseRoleStyle = (req: FastifyRequest) => {
 };
 
 /** Null when something in it is unknown */
-const parseStyle = ({ background, frame, color }: Record<string, unknown>): CardStyle | null => {
+const parseStyle = ({ background, frame, color, title }: Record<string, unknown>): CardStyle | null => {
 	if (background !== null && !isBackground(background)) return null;
 	if (color !== null && !isColor(color)) return null;
 
-	return isFrame(frame) ? { background, frame, color } : null;
+	if (title !== null && !isTitle(title)) return null;
+
+	return isFrame(frame) ? { background, frame, color, title } : null;
 };
 
 const replyRole = async (req: FastifyRequest, reply: FastifyReply, result: RoleResult) => {
@@ -321,7 +324,12 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 		const query = req.query as Record<string, string | undefined>;
 		const memberData = await getMember(req);
 		const style = query.frame
-			? parseStyle({ background: query.background || null, frame: query.frame, color: query.color || null })
+			? parseStyle({
+					background: query.background || null,
+					frame: query.frame,
+					color: query.color || null,
+					title: query.title || null,
+				})
 			: getStyle(memberData);
 		if (!style) return fail(reply, 400, "Unknown style");
 
@@ -335,6 +343,8 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 		if (!style) return fail(reply, 400, "Unknown style");
 
 		const memberData = await getMember(req);
+		if (isTitleLocked(memberData, style.title)) return failWith(req, reply, "economy/card:TITLE_LOCKED");
+
 		const price = stylePrice(memberData, style);
 		const label = await translateContext(req.guild, "economy/card:TRANSACTION");
 		if (!(await applyStyle(memberData, style, label)))
