@@ -1016,8 +1016,10 @@
 		"trackAuthor": "Artist"
 	},
 	"leaderboard": {
-		"title": "Reputation",
+		"rep": "Reputation",
 		"subtitle": "Top 50 by reputation across all servers",
+		"serverSubtitle": "Top 50 members of the server",
+		"server": "Server",
 		"empty": "Nobody here yet",
 		"credits": "Credits",
 		"level": "Level",

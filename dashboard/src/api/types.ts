@@ -350,7 +350,8 @@ export type RepStanding = {
 	rep: number;
 };
 
-export type GuildLeaderboardType = "credits" | "level" | "voice";
+export const GUILD_LEADERBOARDS = ["credits", "level", "voice"] as const;
+export type GuildLeaderboardType = (typeof GUILD_LEADERBOARDS)[number];
 
 /** The signed-in member's own data on one server */
 export type GuildProfile = {
