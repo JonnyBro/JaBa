@@ -9,6 +9,13 @@ const client = useClient();
 
 const MEMBERS_CHUNK_SIZE = 100;
 
+/** Those born on February 29 are greeted on the 28th in common years */
+const isBirthday = (date: Date, today: Date) => {
+	const lastDay = new Date(today.getFullYear(), date.getMonth() + 1, 0).getDate();
+
+	return date.getMonth() === today.getMonth() && Math.min(date.getDate(), lastDay) === today.getDate();
+};
+
 export const data: CronTaskData = {
 	name: "checkBirthdays",
 	task: async () => {
@@ -18,7 +25,7 @@ export const data: CronTaskData = {
 		const users = (await UserModel.find({ birthdate: { $ne: null } }))
 			.filter(u => !isNaN(u.birthdate!))
 			.map(u => ({ id: u.id, date: new Date(u.birthdate!), hideAge: u.hideAge }))
-			.filter(u => u.date.getDate() === today.getDate() && u.date.getMonth() === today.getMonth());
+			.filter(u => isBirthday(u.date, today));
 
 		if (!users.length) return;
 
