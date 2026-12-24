@@ -107,6 +107,7 @@
 			"suggestions": "Suggestions"
 		},
 		"groups": {
+			"economy": "Economy",
 			"server": "Server",
 			"moderation": "Moderation",
 			"community": "Community",
@@ -378,6 +379,7 @@
 		}
 	},
 	"greetings": {
+		"dangerousRoles": "These roles come with moderation permissions, and everyone who joins will get them: {roles}",
 		"kinds": {
 			"welcome": "Welcome",
 			"goodbye": "Goodbye",
@@ -765,6 +767,17 @@
 		}
 	},
 	"audit": {
+		"notFound": "Nothing found",
+		"section": "Section",
+		"allSections": "All sections",
+		"actor": "Who made the change",
+		"allActors": "Everyone",
+		"on": "on",
+		"off": "off",
+		"response": "Response",
+		"connectButton": "\"Connect\" button",
+		"copyButton": "\"Copy address\" button",
+		"graph": "Online graph",
 		"empty": "Nothing here yet",
 		"emptyText": "Changes made in the dashboard show up here.",
 		"reason": "Reason: {reason}",
@@ -935,7 +948,7 @@
 		"subtitle": "Everything the bot can do",
 		"search": "Search commands",
 		"empty": "No commands found",
-		"guildOnly": "Servers only",
+		"dm": "Works in DMs too",
 		"context": {
 			"user": "Right-click a user",
 			"message": "Right-click a message"
@@ -989,7 +1002,7 @@
 		"inventory": "Inventory",
 		"inventoryEmpty": "Your inventory is empty",
 		"effectUntil": "Ends {time}",
-		"transactions": "Recent transfers",
+		"transactions": "Recent transactions",
 		"transactionsEmpty": "No transfers yet",
 		"warns": "Warnings",
 		"warnsEmpty": "No active warnings",
@@ -1288,6 +1301,7 @@
 			}
 		},
 		"stats": {
+			"peak": "Peak: {n}",
 			"days": "{n} days",
 			"total": "Commands used",
 			"average": "Per day",

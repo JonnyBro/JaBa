@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatCompact, formatDateTime, formatDuration, formatRelative } from "@/lib/format";
+import { formatCompact, formatDateTime, formatDuration, formatRelative, formatPing } from "@/lib/format";
 import { getErrorMessage } from "@/plugins/axios";
 import { Check, CircleAlert, LoaderCircle, Play, Save } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
@@ -63,7 +63,7 @@ const tiles = computed(() => [
 	{ label: t("home.stats.servers"), value: formatCompact(stats.value?.guilds) },
 	{ label: t("home.stats.users"), value: formatCompact(stats.value?.users) },
 	{ label: t("home.stats.uptime"), value: formatDuration(stats.value?.uptime) },
-	{ label: t("home.stats.ping"), value: stats.value ? `${stats.value.ping}ms` : "-" },
+	{ label: t("home.stats.ping"), value: stats.value ? formatPing(stats.value.ping) : "-" },
 ]);
 </script>
 

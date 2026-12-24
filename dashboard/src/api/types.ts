@@ -179,6 +179,9 @@ export type AuditEntry = {
 	createdAt: number;
 };
 
+/** `actors` is everyone who ever changed something, whatever the filters are */
+export type GuildAudit = Paginated<AuditEntry> & { actors: { id: string; name: string }[] };
+
 export type MusicTrack = {
 	title: string;
 	author: string;
@@ -732,7 +735,7 @@ export type GreetingMessage = {
 
 export type GreetingSettings = Record<GreetingKind, GreetingMessage> & { autoroles: string[] };
 
-export type GuildGreetings = GreetingSettings & { roles: GuildRole[] };
+export type GuildGreetings = GreetingSettings & { roles: (GuildRole & { dangerous: boolean })[] };
 
 export type Giveaway = {
 	id: string;

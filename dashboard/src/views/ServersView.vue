@@ -42,8 +42,12 @@ const guilds = useQuery({ queryKey: ["guilds"], queryFn: getGuilds });
 					:class="cn('size-12', !guild.botPresent && 'opacity-60')"
 				/>
 				<span
+					:title="guild.name"
 					:class="
-						cn('min-w-0 flex-1 truncate font-hud text-lg', !guild.botPresent && 'text-muted-foreground')
+						cn(
+							'line-clamp-2 min-w-0 flex-1 font-hud leading-tight wrap-anywhere',
+							!guild.botPresent && 'text-muted-foreground',
+						)
 					"
 				>
 					{{ guild.name }}

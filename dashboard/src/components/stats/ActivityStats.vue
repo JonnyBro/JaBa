@@ -5,7 +5,7 @@ import ErrorState from "@/components/common/ErrorState.vue";
 import StatTile from "@/components/common/StatTile.vue";
 import DailyChart from "@/components/stats/DailyChart.vue";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCompact, formatMinutes, formatNumber, formatSigned } from "@/lib/format";
+import { formatAverage, formatCompact, formatMinutes, formatNumber, formatSigned } from "@/lib/format";
 import { keepPreviousData, useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 
@@ -39,7 +39,7 @@ const topCount = computed(() => data.value?.channels[0]?.count || 1);
 			<StatTile
 				:label="$t('activityStats.messages')"
 				:value="formatCompact(data.messages)"
-				:hint="$t('activityStats.average', { n: formatCompact(Math.round(data.messages / data.days)) })"
+				:hint="$t('activityStats.average', { n: formatAverage(data.messages / data.days) })"
 			/>
 			<StatTile
 				:label="$t('activityStats.voice')"

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { currentLocale } from "@/i18n";
-import { MessageSquare, Search, Server, User } from "@lucide/vue";
+import { Mail, MessageSquare, Search, User } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, ref } from "vue";
 
@@ -56,15 +56,13 @@ const lines = (text: string) => text.split("\n").filter(Boolean);
 
 		<div v-else class="space-y-8">
 			<div v-for="group in groups" :key="group.category" class="space-y-3">
-				<h2 class="hud-title capitalize">{{ group.category }}</h2>
+				<h2 class="hud-title">{{ group.category }}</h2>
 
-				<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+				<div class="grid grid-cols-1 items-start gap-3 md:grid-cols-2">
 					<article v-for="cmd in group.slash" :key="cmd.name" class="hud-panel space-y-2 p-3">
 						<div class="flex flex-wrap items-center gap-2">
 							<span class="font-hud text-lg">{{ cmd.displayName }}</span>
-							<Badge v-if="cmd.guildOnly" variant="secondary"
-								><Server /> {{ $t("commands.guildOnly") }}</Badge
-							>
+							<Badge v-if="!cmd.guildOnly" variant="secondary"><Mail /> {{ $t("commands.dm") }}</Badge>
 						</div>
 						<p class="text-muted-foreground">{{ cmd.description }}</p>
 						<div v-if="cmd.usage || cmd.examples" class="flex flex-wrap gap-1">
@@ -86,6 +84,7 @@ const lines = (text: string) => text.split("\n").filter(Boolean);
 								<MessageSquare v-else />
 								{{ $t(`commands.context.${cmd.type}`) }}
 							</Badge>
+							<Badge v-if="!cmd.guildOnly" variant="secondary"><Mail /> {{ $t("commands.dm") }}</Badge>
 						</div>
 						<p class="text-muted-foreground">{{ cmd.description }}</p>
 					</article>

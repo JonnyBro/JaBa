@@ -5,14 +5,7 @@ import {
 	getLocaleNamespace,
 	isContextCommand,
 } from "@/helpers/commands.js";
-import {
-	capitalizeString,
-	createT,
-	editReplyError,
-	getLocalizedDesc,
-	shortenString,
-	translateContext,
-} from "@/helpers/functions.js";
+import { createT, editReplyError, getLocalizedDesc, shortenString, translateContext } from "@/helpers/functions.js";
 import { AutocompleteProps, CommandData, SlashCommandProps } from "@/types.js";
 import { createContainer, createFooter, createSeparator, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
@@ -66,10 +59,16 @@ const getDisplayName = async (interaction: Interaction, cmd: Command) =>
 		? translateContext(interaction, `${getLocaleNamespace(cmd)}:CONTEXT_NAME`)
 		: `/${cmd.data.name}`;
 
-const groupByCategory = () => {
+const getVisibleCommands = (interaction: Interaction) => {
+	const isOwner = interaction.user.id === client.configService.get<string>("OWNER");
+
+	return client.commands.filter(cmd => isOwner || !cmd.options?.devOnly);
+};
+
+const groupByCategory = (interaction: Interaction) => {
 	const grouped = new Map<string, typeof client.commands>();
 
-	for (const cmd of client.commands) {
+	for (const cmd of getVisibleCommands(interaction)) {
 		const category = getCategoryFromPath(cmd.filePath);
 		if (!grouped.has(category)) grouped.set(category, []);
 		grouped.get(category)!.push(cmd);
@@ -91,7 +90,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const inputCommand = interaction.options.getString("command");
 
 	if (inputCommand) {
-		const cmd = client.commands.find(c => c.data.name === inputCommand);
+		const cmd = getVisibleCommands(interaction).find(c => c.data.name === inputCommand);
 		if (!cmd) return editReplyError(interaction, "general/help:NOT_FOUND", { command: inputCommand });
 
 		return interaction.editReply(await buildCommandHelp(interaction, cmd));
@@ -105,8 +104,8 @@ async function buildCategories(interaction: Interaction) {
 	const contextTitle = `**${await t("CONTEXT_MENU")}**`;
 
 	const categories = await Promise.all(
-		Array.from(groupByCategory(), async ([category, cmds]) => ({
-			label: `${capitalizeString(category)} (${cmds.length})`,
+		Array.from(groupByCategory(interaction), async ([category, cmds]) => ({
+			label: `${await t(`CATEGORIES:${category}`)} (${cmds.length})`,
 			commands: await Promise.all(
 				cmds.map(async cmd => ({
 					isContext: isContextCommand(cmd),
@@ -216,7 +215,7 @@ async function buildCommandHelp(interaction: Interaction, cmd: Command) {
 			createText(
 				[
 					`## ${displayName}`,
-					`-# ${capitalizeString(category)} | ${context}`,
+					`-# ${await t(`CATEGORIES:${category}`)} | ${context}`,
 					await getDescription(interaction, cmd),
 				].join("\n"),
 			),
@@ -241,7 +240,7 @@ export const autocompleteRun = async ({ interaction }: AutocompleteProps) => {
 	const query = interaction.options.getFocused().toLowerCase().trim();
 
 	const entries = await Promise.all(
-		client.commands
+		getVisibleCommands(interaction)
 			.filter(cmd => !isContextCommand(cmd))
 			.map(async cmd => ({ name: cmd.data.name, description: await getDescription(interaction, cmd) })),
 	);

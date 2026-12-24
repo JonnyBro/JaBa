@@ -6,50 +6,38 @@ import ErrorState from "@/components/common/ErrorState.vue";
 import Hint from "@/components/common/Hint.vue";
 import PaginationBar from "@/components/common/PaginationBar.vue";
 import UserAvatar from "@/components/common/UserAvatar.vue";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AUDIT_SECTIONS, auditChanges, auditChannel } from "@/lib/audit";
 import { formatDateTime, formatRelative } from "@/lib/format";
 import { ExternalLink } from "@lucide/vue";
 import { keepPreviousData, useQuery } from "@tanstack/vue-query";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 const PER_PAGE = 25;
+// reka-ui selects can't hold an empty value
+const ALL = "all";
 
 const props = defineProps<{ guild: GuildDetails }>();
 
 const page = ref(1);
-const params = computed(() => ({ page: page.value, limit: PER_PAGE }));
+const section = ref(ALL);
+const actor = ref(ALL);
+watch([section, actor], () => (page.value = 1));
+
+const params = computed(() => ({
+	page: page.value,
+	limit: PER_PAGE,
+	types: AUDIT_SECTIONS.find(s => s.label === section.value)?.types.join(","),
+	actor: actor.value === ALL ? undefined : actor.value,
+}));
 const audit = useQuery({
 	queryKey: ["guild", props.guild.id, "audit", params],
 	queryFn: () => getAudit(props.guild.id, params.value),
 	placeholderData: keepPreviousData,
 });
 
-type Details = Record<string, unknown>;
-
-const isObject = (value: unknown): value is Details =>
-	typeof value === "object" && value !== null && !Array.isArray(value);
-
-// Nested settings like the mod log events become "events.ban" so only the changed ones show up
-const flatten = (details: Details, prefix = ""): Details =>
-	Object.fromEntries(
-		Object.entries(details).flatMap(([key, value]) =>
-			isObject(value) ? Object.entries(flatten(value, `${prefix}${key}.`)) : [[`${prefix}${key}`, value]],
-		),
-	);
-
-const show = (value: unknown) => (Array.isArray(value) ? value.join(", ") || "-" : (value ?? "-"));
-
-const diff = (entry: AuditEntry) => {
-	const { before, after } = entry.details ?? {};
-	if (!isObject(before) || !isObject(after)) return [];
-
-	const from = flatten(before);
-	const to = flatten(after);
-
-	return Object.keys(to)
-		.filter(key => JSON.stringify(from[key]) !== JSON.stringify(to[key]))
-		.map(key => ({ key, from: show(from[key]), to: show(to[key]) }));
-};
+const filtered = computed(() => section.value !== ALL || actor.value !== ALL);
 
 const messageUrl = (entry: AuditEntry) => entry.details?.messageUrl as string | undefined;
 const reason = (entry: AuditEntry) => entry.details?.reason as string | null | undefined;
@@ -57,14 +45,39 @@ const reason = (entry: AuditEntry) => entry.details?.reason as string | null | u
 
 <template>
 	<div class="space-y-4">
+		<div class="flex flex-col gap-2 sm:flex-row">
+			<Select v-model="section">
+				<SelectTrigger class="w-full sm:w-56" :aria-label="$t('audit.section')">
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent>
+					<SelectItem :value="ALL">{{ $t("audit.allSections") }}</SelectItem>
+					<SelectItem v-for="item in AUDIT_SECTIONS" :key="item.label" :value="item.label">
+						{{ $t(item.label) }}
+					</SelectItem>
+				</SelectContent>
+			</Select>
+			<Select v-model="actor">
+				<SelectTrigger class="w-full sm:w-56" :aria-label="$t('audit.actor')">
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent>
+					<SelectItem :value="ALL">{{ $t("audit.allActors") }}</SelectItem>
+					<SelectItem v-for="item in audit.data.value?.actors" :key="item.id" :value="item.id">
+						{{ item.name }}
+					</SelectItem>
+				</SelectContent>
+			</Select>
+		</div>
+
 		<ErrorState v-if="audit.isError.value" :error="audit.error.value" @retry="audit.refetch()" />
 		<div v-else-if="audit.isPending.value" class="space-y-2">
 			<Skeleton v-for="i in 6" :key="i" class="h-14 w-full" />
 		</div>
 		<EmptyState
 			v-else-if="!audit.data.value?.items.length"
-			:title="$t('audit.empty')"
-			:description="$t('audit.emptyText')"
+			:title="$t(filtered ? 'audit.notFound' : 'audit.empty')"
+			:description="filtered ? undefined : $t('audit.emptyText')"
 		/>
 		<template v-else>
 			<ul class="hud-panel divide-y" :class="audit.isPlaceholderData.value && 'opacity-60'">
@@ -79,10 +92,18 @@ const reason = (entry: AuditEntry) => entry.details?.reason as string | null | u
 								{{ " " }}
 								<span class="font-medium">{{ entry.targetName }}</span>
 							</template>
+							<template v-else-if="auditChannel(guild, entry)">
+								{{ " " }}
+								<span class="font-medium">{{ auditChannel(guild, entry) }}</span>
+							</template>
 						</p>
-						<ul v-if="diff(entry).length" class="font-hud text-sm text-muted-foreground">
-							<li v-for="change in diff(entry)" :key="change.key">
-								{{ change.key }}: {{ change.from }} ->
+						<ul
+							v-if="auditChanges(guild, entry).length"
+							class="text-sm wrap-anywhere text-muted-foreground"
+						>
+							<li v-for="change in auditChanges(guild, entry)" :key="change.label ?? ''">
+								<template v-if="change.label">{{ change.label }}: </template>
+								{{ change.from }} ->
 								<span class="text-foreground">{{ change.to }}</span>
 							</li>
 						</ul>

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import SectionTitle from "@/components/common/SectionTitle.vue";
 import TabMenu from "@/components/common/TabMenu.vue";
+import { usePageTitle } from "@/composables/usePageTitle";
 import { cn } from "@/lib/utils";
 import { Ban, ChartColumn, LayoutDashboard, Music, ScrollText, Server } from "@lucide/vue";
+import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
+const { t } = useI18n();
 const route = useRoute();
 
 const tabs = [
@@ -15,6 +18,11 @@ const tabs = [
 	{ name: "owner-blacklist", label: "owner.tabs.blacklist", icon: Ban },
 	{ name: "owner-logs", label: "owner.tabs.logs", icon: ScrollText },
 ];
+
+usePageTitle(() => {
+	const tab = tabs.find(({ name }) => name === route.name);
+	return tab ? [t(tab.label), t("header.owner")] : null;
+});
 </script>
 
 <template>

@@ -14,7 +14,7 @@ import { cleanBlocks, fillBlocks } from "@/lib/blocks";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getErrorMessage } from "@/plugins/axios";
-import { FlaskConical, LoaderCircle } from "@lucide/vue";
+import { FlaskConical, LoaderCircle, TriangleAlert } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, reactive, ref, toRaw, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -83,6 +83,13 @@ const toMessage = (k: GreetingKind): GreetingMessage => {
 		avatar: message.avatar,
 	};
 };
+
+const dangerousRoles = computed(() =>
+	greetings.data.value?.roles
+		.filter(role => role.dangerous && form.autoroles.includes(role.id))
+		.map(role => role.name)
+		.join(", "),
+);
 
 const payload = computed<GreetingSettings>(() => ({
 	welcome: toMessage("welcome"),
@@ -253,6 +260,10 @@ const toggleRole = (id: string, on: boolean) => {
 					<span class="truncate">{{ role.name }}</span>
 				</Label>
 			</div>
+			<p v-if="dangerousRoles" class="flex items-start gap-2 text-sm text-amber-600 dark:text-amber-400">
+				<TriangleAlert class="mt-0.5 size-4 shrink-0" />
+				{{ $t("greetings.dangerousRoles", { roles: dangerousRoles }) }}
+			</p>
 		</section>
 
 		<FormActions :dirty="isDirty" :saving="save.isPending.value" @reset="reset(greetings.data.value)" />

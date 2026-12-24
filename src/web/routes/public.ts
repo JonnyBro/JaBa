@@ -50,7 +50,7 @@ export default async function publicRoutes(fastify: FastifyInstance) {
 				return {
 					name: cmd.data.name,
 					displayName: context ? t(`${namespace}:CONTEXT_NAME`) : `/${cmd.data.name}`,
-					category: getCategoryFromPath(cmd.filePath),
+					category: t(`general/help:CATEGORIES:${getCategoryFromPath(cmd.filePath)}`),
 					description: t(getDescriptionKey(cmd)),
 					type: context
 						? getCommandType(cmd) === ApplicationCommandType.User

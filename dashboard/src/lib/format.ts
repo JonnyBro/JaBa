@@ -44,7 +44,13 @@ export const formatSigned = (n: number) => (n > 0 ? `+${formatNumber(n)}` : form
 export const formatCompact = (n: number | null | undefined) =>
 	n === null || n === undefined ? "-" : n < 10000 ? numberFormat().format(n) : compactFormat().format(n);
 
-const formatUnit = (n: number, unit: "hour" | "minute") =>
+/** Small averages keep one digit after the point, otherwise 5 messages in a month look like 0 a day */
+export const formatAverage = (n: number) =>
+	n < 10
+		? cached("average", l => new Intl.NumberFormat(l, { maximumFractionDigits: 1 })).format(n)
+		: formatCompact(Math.round(n));
+
+const formatUnit = (n: number, unit: "day" | "hour" | "minute" | "millisecond") =>
 	cached(unit, l => new Intl.NumberFormat(l, { style: "unit", unit, unitDisplay: "short" })).format(n);
 
 export const formatMinutes = (minutes: number) => {
@@ -94,23 +100,27 @@ export const formatTrackTime = (ms: number) => {
 	return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 };
 
+/** The two biggest units are enough: "2 days 4 hr" */
 export const formatDuration = (ms: number | null | undefined) => {
 	if (!ms) return "-";
 
 	const minutes = Math.floor(ms / 60_000);
 	const parts = [
-		[Math.floor(minutes / 1440), "d"],
-		[Math.floor(minutes / 60) % 24, "h"],
-		[minutes % 60, "m"],
+		[Math.floor(minutes / 1440), "day"],
+		[Math.floor(minutes / 60) % 24, "hour"],
+		[minutes % 60, "minute"],
 	] as const;
 
 	return (
 		parts
 			.filter(([value]) => value)
-			.map(([value, unit]) => `${value}${unit}`)
-			.join(" ") || "0m"
+			.slice(0, 2)
+			.map(([value, unit]) => formatUnit(value, unit))
+			.join(" ") || formatUnit(0, "minute")
 	);
 };
+
+export const formatPing = (ms: number) => formatUnit(ms, "millisecond");
 
 export const formatRelative = (timestamp: number | null | undefined) => {
 	if (!timestamp) return "-";

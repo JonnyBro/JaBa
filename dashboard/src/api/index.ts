@@ -1,7 +1,6 @@
 import { api, type Response } from "@/plugins/axios";
 import type {
 	ActivityStats,
-	AuditEntry,
 	BankAction,
 	BlacklistEntry,
 	BotCommand,
@@ -25,6 +24,7 @@ import type {
 	GuildDetails,
 	GuildEconomySettings,
 	GuildGiveaways,
+	GuildAudit,
 	GuildGreetings,
 	GuildLevels,
 	GuildInfo,
@@ -326,8 +326,8 @@ export const deleteShopItem = async (id: string, itemId: string) =>
 	(await api.delete<Response<{ ok: true }>>(guildUrl(id, `/shop/${encodeURIComponent(itemId)}`))).data.data;
 
 // Audit log
-export const getAudit = (id: string, params: { page?: number; limit?: number }) =>
-	get<Paginated<AuditEntry>>(guildUrl(id, "/audit"), params);
+export const getAudit = (id: string, params: { page?: number; limit?: number; types?: string; actor?: string }) =>
+	get<GuildAudit>(guildUrl(id, "/audit"), params);
 
 // Music, the state itself comes over the websocket
 export const musicSocketUrl = (id: string) =>

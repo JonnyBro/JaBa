@@ -18,5 +18,15 @@
 
 	"CONTEXT_MENU": "Контекстное меню",
 	"CONTEXT_USAGE_USER": "ПКМ по пользователю -> Приложения -> **{{name}}**",
-	"CONTEXT_USAGE_MESSAGE": "ПКМ по сообщению -> Приложения -> **{{name}}**"
+	"CONTEXT_USAGE_MESSAGE": "ПКМ по сообщению -> Приложения -> **{{name}}**",
+
+	"CATEGORIES": {
+		"administration": "Администрирование",
+		"dev": "Разработка",
+		"economy": "Экономика",
+		"fun": "Развлечения",
+		"general": "Общее",
+		"music": "Музыка",
+		"tickets": "Тикеты"
+	}
 }

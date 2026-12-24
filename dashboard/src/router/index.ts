@@ -11,6 +11,8 @@ declare module "vue-router" {
 		requiresAuth?: boolean;
 		requiresOwner?: boolean;
 		section?: string;
+		/** The view sets the title itself with usePageTitle */
+		ownTitle?: boolean;
 	}
 }
 
@@ -61,7 +63,7 @@ const router = createRouter({
 		{
 			path: "/servers/:id",
 			component: () => import("@/views/ServerView.vue"),
-			meta: { requiresAuth: true, section: "servers" },
+			meta: { requiresAuth: true, section: "servers", ownTitle: true },
 			children: [
 				{ path: "", name: "server", component: () => import("@/views/server/SettingsTab.vue") },
 				{
@@ -172,7 +174,7 @@ const router = createRouter({
 		{
 			path: "/owner",
 			component: () => import("@/views/OwnerView.vue"),
-			meta: { title: "header.owner", requiresAuth: true, requiresOwner: true, section: "owner" },
+			meta: { requiresAuth: true, requiresOwner: true, section: "owner", ownTitle: true },
 			children: [
 				{ path: "", name: "owner", component: () => import("@/views/owner/OverviewTab.vue") },
 				{ path: "servers", name: "owner-servers", component: () => import("@/views/owner/ServersTab.vue") },
@@ -212,7 +214,9 @@ router.beforeEach(async to => {
 });
 
 const updateTitle = () => {
-	const title = router.currentRoute.value.meta.title;
+	const { title, ownTitle } = router.currentRoute.value.meta;
+	if (ownTitle) return;
+
 	document.title = title ? `${i18n.global.t(title)} | JaBa` : "JaBa";
 };
 

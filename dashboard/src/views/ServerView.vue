@@ -5,6 +5,7 @@ import UserAvatar from "@/components/common/UserAvatar.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGuild } from "@/composables/useGuild";
+import { usePageTitle } from "@/composables/usePageTitle";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -35,6 +36,7 @@ import {
 	Volume2,
 } from "@lucide/vue";
 import { type Component, computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
 type Tab = { name: string; label: string; icon: Component };
@@ -60,12 +62,17 @@ const MANAGE_GROUPS: TabGroup[] = [
 		],
 	},
 	{
+		label: "server.groups.economy",
+		tabs: [
+			{ name: "server-economy-settings", label: "server.tabs.economySettings", icon: HandCoins },
+			{ name: "server-shop", label: "server.tabs.shop", icon: ShoppingBag },
+		],
+	},
+	{
 		label: "server.groups.community",
 		tabs: [
 			{ name: "server-greetings", label: "server.tabs.greetings", icon: Hand },
 			{ name: "server-levels", label: "server.tabs.levels", icon: TrendingUp },
-			{ name: "server-economy-settings", label: "server.tabs.economySettings", icon: HandCoins },
-			{ name: "server-shop", label: "server.tabs.shop", icon: ShoppingBag },
 			{ name: "server-temp-voice", label: "server.tabs.tempVoice", icon: Volume2 },
 			{ name: "server-starboard", label: "server.tabs.starboard", icon: Star },
 			{ name: "server-suggestions", label: "server.tabs.suggestions", icon: Lightbulb },
@@ -76,25 +83,42 @@ const MANAGE_GROUPS: TabGroup[] = [
 		],
 	},
 ];
-const MUSIC_TAB: Tab = { name: "server-music", label: "server.tabs.music", icon: Music };
 const MEMBER_GROUP: TabGroup = {
 	label: "server.groups.general",
 	tabs: [
 		{ name: "server-profile", label: "server.tabs.profile", icon: UserRound },
 		{ name: "server-economy", label: "server.tabs.economy", icon: Coins },
 		{ name: "server-giveaways", label: "server.tabs.giveaways", icon: Gift },
-		MUSIC_TAB,
+		{ name: "server-music", label: "server.tabs.music", icon: Music },
 		{ name: "server-leaderboard", label: "server.tabs.leaderboard", icon: Trophy },
 	],
 };
 
+// These start with a heading of their own
+const TITLED_TABS = [
+	"server-profile",
+	"server-economy-settings",
+	"server-gameservers",
+	"server-honeypot",
+	"server-modlog",
+	"server-starboard",
+	"server-stats",
+	"server-suggestions",
+	"server-temp-voice",
+	"server-tickets",
+];
+
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const guild = useGuild();
 
 const canManage = computed(() => Boolean(guild.data.value?.canManage));
 const groups = computed(() => (canManage.value ? [MEMBER_GROUP, ...MANAGE_GROUPS] : [MEMBER_GROUP]));
+const current = computed(() => groups.value.flatMap(group => group.tabs).find(tab => tab.name === route.name));
 const isMemberTab = computed(() => MEMBER_GROUP.tabs.some(tab => tab.name === route.name));
+
+usePageTitle(() => (guild.data.value && current.value ? [t(current.value.label), guild.data.value.name] : null));
 
 watch(
 	() => guild.data.value,
@@ -156,6 +180,9 @@ watch(
 				</nav>
 
 				<div class="mt-6 min-w-0 lg:mt-0">
+					<h2 v-if="current && !TITLED_TABS.includes(current.name)" class="mb-4 hidden hud-title lg:block">
+						{{ $t(current.label) }}
+					</h2>
 					<RouterView v-if="canManage || isMemberTab" :guild="guild.data.value" />
 				</div>
 			</div>

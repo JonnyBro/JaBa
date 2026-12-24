@@ -6,7 +6,7 @@ import Hint from "@/components/common/Hint.vue";
 import StatTile from "@/components/common/StatTile.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, formatAverage, formatDay } from "@/lib/format";
 import { keepPreviousData, useQuery } from "@tanstack/vue-query";
 import { computed, ref } from "vue";
 
@@ -21,10 +21,13 @@ const stats = useQuery({
 
 const dailyMax = computed(() => Math.max(1, ...(stats.data.value?.daily.map(d => d.count) ?? [])));
 const topMax = computed(() => Math.max(1, stats.data.value?.commands[0]?.count ?? 0));
-const average = computed(() => (stats.data.value ? Math.round(stats.data.value.total / stats.data.value.days) : 0));
+const average = computed(() => (stats.data.value ? stats.data.value.total / stats.data.value.days : 0));
 
 // Days are UTC dates, noon keeps them on the same date in every timezone
-const dayLabel = (day: string) => formatDate(new Date(`${day}T12:00:00Z`).getTime());
+const toNoon = (day: string) => new Date(`${day}T12:00:00Z`).getTime();
+
+// Only context menu commands can have capital letters and spaces
+const commandLabel = (name: string) => (/^[^\sA-Z]+$/.test(name) ? `/${name}` : name);
 </script>
 
 <template>
@@ -47,11 +50,11 @@ const dayLabel = (day: string) => formatDate(new Date(`${day}T12:00:00Z`).getTim
 		<template v-else-if="stats.data.value">
 			<div class="grid grid-cols-2 gap-4 sm:grid-cols-3" :class="stats.isPlaceholderData.value && 'opacity-60'">
 				<StatTile :label="$t('owner.stats.total')" :value="formatNumber(stats.data.value.total)" />
-				<StatTile :label="$t('owner.stats.average')" :value="formatNumber(average)" />
+				<StatTile :label="$t('owner.stats.average')" :value="formatAverage(average)" />
 				<StatTile
 					class="max-sm:col-span-2"
 					:label="$t('owner.stats.top')"
-					:value="stats.data.value.commands[0] ? `/${stats.data.value.commands[0].command}` : '-'"
+					:value="stats.data.value.commands[0] ? commandLabel(stats.data.value.commands[0].command) : '-'"
 				/>
 			</div>
 
@@ -65,7 +68,9 @@ const dayLabel = (day: string) => formatDate(new Date(`${day}T12:00:00Z`).getTim
 				<section class="hud-panel space-y-2 p-4">
 					<div class="flex items-baseline justify-between">
 						<h3 class="hud-title text-lg">{{ $t("owner.stats.perDay") }}</h3>
-						<span class="font-hud text-sm text-muted-foreground">max {{ formatNumber(dailyMax) }}</span>
+						<span class="font-hud text-sm text-muted-foreground">{{
+							$t("owner.stats.peak", { n: formatNumber(dailyMax) })
+						}}</span>
 					</div>
 
 					<div
@@ -76,7 +81,7 @@ const dayLabel = (day: string) => formatDate(new Date(`${day}T12:00:00Z`).getTim
 						<Hint
 							v-for="point in stats.data.value.daily"
 							:key="point.day"
-							:text="`${dayLabel(point.day)}: ${formatNumber(point.count)}`"
+							:text="`${formatDate(toNoon(point.day))}: ${formatNumber(point.count)}`"
 						>
 							<div class="group flex h-full min-w-0 flex-1 cursor-default items-end" tabindex="0">
 								<div
@@ -91,8 +96,10 @@ const dayLabel = (day: string) => formatDate(new Date(`${day}T12:00:00Z`).getTim
 					</div>
 
 					<div class="flex justify-between font-hud text-xs text-muted-foreground">
-						<span>{{ dayLabel(stats.data.value.daily[0].day) }}</span>
-						<span>{{ dayLabel(stats.data.value.daily[stats.data.value.daily.length - 1].day) }}</span>
+						<span>{{ formatDay(toNoon(stats.data.value.daily[0].day)) }}</span>
+						<span>{{
+							formatDay(toNoon(stats.data.value.daily[stats.data.value.daily.length - 1].day))
+						}}</span>
 					</div>
 				</section>
 
@@ -104,7 +111,7 @@ const dayLabel = (day: string) => formatDate(new Date(`${day}T12:00:00Z`).getTim
 							:key="item.command"
 							class="grid grid-cols-[8rem_1fr_4rem] items-center gap-3"
 						>
-							<span class="truncate font-hud">/{{ item.command }}</span>
+							<span class="truncate font-hud">{{ commandLabel(item.command) }}</span>
 							<div class="hud-bar">
 								<span class="bg-hl!" :style="{ width: `${(item.count / topMax) * 100}%` }" />
 							</div>

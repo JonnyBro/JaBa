@@ -2,7 +2,7 @@ import { buildGreeting, GreetingKind } from "@/helpers/messages/greetings.js";
 import { parseBlocks } from "@/helpers/messages/message-blocks.js";
 import { GreetingMessage, GreetingSettings } from "@/models/GuildModel.js";
 import useClient from "@/utils/use-client.js";
-import { Guild } from "discord.js";
+import { Guild, PermissionFlagsBits } from "discord.js";
 import { FastifyInstance } from "fastify";
 import { logAction } from "../../audit.js";
 import { getSendableChannel } from "../../channels.js";
@@ -11,6 +11,18 @@ import { fail, send } from "../../utils.js";
 
 const KINDS: GreetingKind[] = ["welcome", "goodbye", "dm"];
 const MAX_AUTOROLES = 10;
+const DANGEROUS_PERMISSIONS = [
+	PermissionFlagsBits.Administrator,
+	PermissionFlagsBits.ManageGuild,
+	PermissionFlagsBits.ManageRoles,
+	PermissionFlagsBits.ManageChannels,
+	PermissionFlagsBits.ManageMessages,
+	PermissionFlagsBits.ManageWebhooks,
+	PermissionFlagsBits.KickMembers,
+	PermissionFlagsBits.BanMembers,
+	PermissionFlagsBits.ModerateMembers,
+	PermissionFlagsBits.MentionEveryone,
+];
 
 const serializeMessage = (message: GreetingMessage) => ({
 	enabled: message.enabled,
@@ -52,7 +64,13 @@ export default async function greetingsRoutes(fastify: FastifyInstance) {
 	fastify.get("/greetings", async (req, reply) => {
 		const guildData = await useClient().getGuildSettings(req.guild.id);
 
-		return send(reply, { ...serialize(guildData.plugins.greetings), roles: getAssignableRoles(req.guild) });
+		return send(reply, {
+			...serialize(guildData.plugins.greetings),
+			roles: getAssignableRoles(req.guild).map(role => ({
+				...role,
+				dangerous: !!req.guild.roles.cache.get(role.id)?.permissions.any(DANGEROUS_PERMISSIONS),
+			})),
+		});
 	});
 
 	fastify.put("/greetings", async (req, reply) => {
