@@ -9,12 +9,9 @@
 	"NEXT": "Далі",
 	"TOTAL": "Треків: {{count}}, загальний час: {{time}}",
 
-	"SETTINGS": "Налаштування",
 	"SETTINGS_VALUE": "Гучність: **{{volume}}** | Повтор: **{{loop}}** | Автоплей: **{{autoplay}}**",
 	"VOICE_STATUS": "Статус каналу: **{{status}}**",
 
-	"DURATION": "Тривалість",
-	"SOURCE": "Джерело",
 	"ADDED": "Додав",
 	"PAUSED": "На паузі",
 	"PLAYING": "Зараз грає"

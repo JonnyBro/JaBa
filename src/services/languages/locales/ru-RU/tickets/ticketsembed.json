@@ -18,6 +18,5 @@
 	"ADD_USER": "Добавить участника в тикет",
 	"ADD_USER_RES": "Выбери, кого добавить",
 	"CLOSE_TICKET": "Закрыть тикет",
-	"CLOSE_TICKET_CONFIRM": "Закрыть тикет?",
-	"CLOSE_DONE": "Тикет закрыт"
+	"CLOSE_TICKET_CONFIRM": "Закрыть тикет?"
 }

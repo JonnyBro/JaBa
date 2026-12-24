@@ -6,10 +6,8 @@
 	"NOT_FOUND": "Команду `{{command}}` не знайдено",
 
 	"FIELD_USAGE": "Використання",
-	"FIELD_DESCRIPTION": "Опис",
 	"FIELD_EXAMPLES": "Приклади",
 
-	"CMD_TITLE": "Довідка по {{cmd}}",
 	"DASHBOARD": "Усі команди в панелі",
 	"INFO": "- Довідка по команді: `/help [command]`",
 	"FIELD_PERMISSIONS": "Потрібні права",

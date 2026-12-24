@@ -9,12 +9,9 @@
 	"NEXT": "Дальше",
 	"TOTAL": "Треков: {{count}}, общее время: {{time}}",
 
-	"SETTINGS": "Настройки",
 	"SETTINGS_VALUE": "Громкость: **{{volume}}** | Повтор: **{{loop}}** | Автоплей: **{{autoplay}}**",
 	"VOICE_STATUS": "Статус канала: **{{status}}**",
 
-	"DURATION": "Длительность",
-	"SOURCE": "Источник",
 	"ADDED": "Добавил",
 	"PAUSED": "На паузе",
 	"PLAYING": "Сейчас играет"

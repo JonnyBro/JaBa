@@ -26,7 +26,6 @@
 	"NO_TRANSACTIONS": "You have no transactions",
 	"EMBED_TRANSACTIONS": "Your transactions",
 	"BANK": "Bank",
-	"NUMBERS": "Guess the Number",
 	"TRANSFER_TO": "Transfer to {{user}}",
 	"TRANSFER_FROM": "Transfer from {{user}}"
 }

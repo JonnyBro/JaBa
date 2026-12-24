@@ -4,7 +4,6 @@
 	},
 	"common": {
 		"unknown": "Unknown",
-		"loading": "Loading...",
 		"somethingWrong": "Something went wrong",
 		"loadError": "Couldn't load this",
 		"tryAgain": "Try again",
@@ -14,7 +13,6 @@
 		"delete": "Delete",
 		"open": "Open",
 		"edit": "Edit",
-		"actions": "Actions",
 		"copied": "Copied to clipboard",
 		"copyFailed": "Couldn't copy to clipboard",
 		"previous": "Previous",
@@ -76,7 +74,6 @@
 	"server": {
 		"back": "All servers",
 		"members": "{n} members",
-		"settings": "Settings",
 		"language": "Bot language",
 		"birthdays": "Birthday channel",
 		"disabled": "Disabled",
@@ -860,7 +857,6 @@
 		"clear": "Clear",
 		"emptyQueue": "The queue is empty",
 		"more": "And {n} more",
-		"playlist": "Playlist",
 		"pickPlaylist": "Pick a playlist",
 		"playPlaylist": "Play",
 		"shufflePlaylist": "Shuffle",

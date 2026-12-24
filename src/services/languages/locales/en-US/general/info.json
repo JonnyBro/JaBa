@@ -3,15 +3,10 @@
 	"USAGE": "[user/server] (@user)",
 	"EXAMPLES": "info server\ninfo user\ninfo user user:@jonny_bro",
 	"USER": "User info",
-	"CUSTOM": "Custom status",
-	"NO_ACTIVITY": "Not playing",
 	"NO_ROLE": "No role",
-	"ROLE": "Top role",
 	"NO_NICKNAME": "No nickname",
 	"MORE_ROLES": "and {{count}} more",
 	"SERVER": "Server info",
 	"AFK_CHANNEL": "AFK channel",
-	"BOOSTS": "Boosts",
-	"LINK": "Server stats",
-	"LINK_TEXT": "Open server stats in the dashboard"
+	"BOOSTS": "Boosts"
 }

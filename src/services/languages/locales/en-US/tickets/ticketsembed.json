@@ -18,6 +18,5 @@
 	"ADD_USER": "Add a member to the ticket",
 	"ADD_USER_RES": "Pick who to add",
 	"CLOSE_TICKET": "Close the ticket",
-	"CLOSE_TICKET_CONFIRM": "Close the ticket?",
-	"CLOSE_DONE": "Ticket closed"
+	"CLOSE_TICKET_CONFIRM": "Close the ticket?"
 }

@@ -37,10 +37,6 @@ export const formatReply = (message: string, prefixEmoji?: string) => {
 export const getDevGuildIds = () =>
 	(useClient().configService.get<string>("DEV_GUILDS_IDS") ?? "").split(" ").filter(Boolean);
 
-export const asyncForEach = async <T>(collection: T[], callback: (item: T) => Promise<void>) => {
-	for (const item of collection) await callback(item);
-};
-
 export const translateContext = async <T extends CacheType = CacheType>(
 	context: string | Interaction<T> | Message | Guild,
 	key: string,
@@ -183,9 +179,6 @@ export const getUsername = (arg: User | GuildMember): string => {
 };
 
 export const getXpForNextLevel = (level: number): number => 5 * level * level + 80 * level + 100;
-
-export const printDate = (date: Date | number, locale: Intl.LocalesArgument = "en-US") =>
-	new Intl.DateTimeFormat(locale).format(date);
 
 export const randomNum = (min: number = 0, max: number = 100) => Math.floor(Math.random() * (max - min + 1)) + min;
 

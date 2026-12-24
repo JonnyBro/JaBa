@@ -4,7 +4,6 @@
 	},
 	"common": {
 		"unknown": "Невідомо",
-		"loading": "Завантаження...",
 		"somethingWrong": "Щось пішло не так",
 		"loadError": "Не вдалося завантажити",
 		"tryAgain": "Повторити",
@@ -14,7 +13,6 @@
 		"delete": "Видалити",
 		"open": "Відкрити",
 		"edit": "Змінити",
-		"actions": "Дії",
 		"copied": "Скопійовано в буфер обміну",
 		"copyFailed": "Не вдалося скопіювати",
 		"previous": "Назад",
@@ -76,7 +74,6 @@
 	"server": {
 		"back": "Усі сервери",
 		"members": "Учасників: {n}",
-		"settings": "Налаштування",
 		"language": "Мова бота",
 		"birthdays": "Канал для привітань",
 		"disabled": "Вимкнено",
@@ -860,7 +857,6 @@
 		"clear": "Очистити",
 		"emptyQueue": "Черга порожня",
 		"more": "І ще {n}",
-		"playlist": "Плейлист",
 		"pickPlaylist": "Обери плейлист",
 		"playPlaylist": "Увімкнути",
 		"shufflePlaylist": "Перемішати",

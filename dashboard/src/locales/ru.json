@@ -4,7 +4,6 @@
 	},
 	"common": {
 		"unknown": "Неизвестно",
-		"loading": "Загрузка...",
 		"somethingWrong": "Что-то пошло не так",
 		"loadError": "Не удалось загрузить",
 		"tryAgain": "Повторить",
@@ -14,7 +13,6 @@
 		"delete": "Удалить",
 		"open": "Открыть",
 		"edit": "Изменить",
-		"actions": "Действия",
 		"copied": "Скопировано в буфер обмена",
 		"copyFailed": "Не удалось скопировать",
 		"previous": "Назад",
@@ -76,7 +74,6 @@
 	"server": {
 		"back": "Все серверы",
 		"members": "Участников: {n}",
-		"settings": "Настройки",
 		"language": "Язык бота",
 		"birthdays": "Канал для поздравлений",
 		"disabled": "Выключено",
@@ -860,7 +857,6 @@
 		"clear": "Очистить",
 		"emptyQueue": "Очередь пуста",
 		"more": "И ещё {n}",
-		"playlist": "Плейлист",
 		"pickPlaylist": "Выбери плейлист",
 		"playPlaylist": "Включить",
 		"shufflePlaylist": "Перемешать",

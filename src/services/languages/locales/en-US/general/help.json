@@ -6,10 +6,8 @@
 	"NOT_FOUND": "Command `{{command}}` not found",
 
 	"FIELD_USAGE": "Usage",
-	"FIELD_DESCRIPTION": "Description",
 	"FIELD_EXAMPLES": "Examples",
 
-	"CMD_TITLE": "Help for {{cmd}}",
 	"DASHBOARD": "All commands in the dashboard",
 	"INFO": "- Use `/help [command]` to see help for a command",
 	"FIELD_PERMISSIONS": "Required permissions",

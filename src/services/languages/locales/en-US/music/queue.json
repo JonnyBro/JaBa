@@ -9,12 +9,9 @@
 	"NEXT": "Up next",
 	"TOTAL": "Tracks: {{count}}, total time: {{time}}",
 
-	"SETTINGS": "Settings",
 	"SETTINGS_VALUE": "Volume: **{{volume}}** | Repeat: **{{loop}}** | Autoplay: **{{autoplay}}**",
 	"VOICE_STATUS": "Channel status: **{{status}}**",
 
-	"DURATION": "Duration",
-	"SOURCE": "Source",
 	"ADDED": "Added by",
 	"PAUSED": "Paused",
 	"PLAYING": "Now playing"

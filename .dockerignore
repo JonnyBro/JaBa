@@ -1,8 +1,11 @@
 **/node_modules
 **/dist
 Dockerfile
-docker-compose.yml
+docker-compose.yaml
 .git
 .vscode
 *.log
 *.tsbuildinfo
+.env
+uploads
+lavalink

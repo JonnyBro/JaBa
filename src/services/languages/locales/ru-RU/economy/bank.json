@@ -26,7 +26,6 @@
 	"NO_TRANSACTIONS": "У тебя нет переводов",
 	"EMBED_TRANSACTIONS": "Твои переводы",
 	"BANK": "Банк",
-	"NUMBERS": "Угадай число",
 	"TRANSFER_TO": "Перевод для {{user}}",
 	"TRANSFER_FROM": "Перевод от {{user}}"
 }
