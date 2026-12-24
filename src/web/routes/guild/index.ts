@@ -10,6 +10,7 @@ import economyStatsRoutes from "./economy-stats.js";
 import emojisRoutes from "./emojis.js";
 import gameServersRoutes from "./gameservers.js";
 import giveawaysRoutes, { manageGiveawaysRoutes } from "./giveaways.js";
+import goalRoutes from "./goal.js";
 import greetingsRoutes from "./greetings.js";
 import honeypotRoutes from "./honeypot.js";
 import infoRoutes from "./info.js";
@@ -71,6 +72,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 		await manage.register(shopRoutes);
 		await manage.register(economySettingsRoutes);
 		await manage.register(lotteryRoutes);
+		await manage.register(goalRoutes);
 		await manage.register(economyStatsRoutes);
 		await manage.register(activityRoutes);
 		await manage.register(tempVoiceRoutes);

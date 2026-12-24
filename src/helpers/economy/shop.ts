@@ -5,7 +5,7 @@ import ShopItemModel, { IShopItemSchema, ShopEffect } from "@/models/ShopItemMod
 import TempRoleModel from "@/models/TempRoleModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import useClient from "@/utils/use-client.js";
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, GuildMember, Interaction } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, Guild, GuildMember, Interaction } from "discord.js";
 import { QueryFilter, Types } from "mongoose";
 
 export const MAX_SHOP_ITEMS = 100;
@@ -228,7 +228,7 @@ export const hasEffect = (memberData: Pick<IMemberSchema, "effects">, effect: Sh
 const HOUR = 60 * 60 * 1000;
 export const DAY = 24 * HOUR;
 
-export const formatDuration = async (context: Interaction, ms: number) => {
+export const formatDuration = async (context: Interaction | Guild, ms: number) => {
 	const days = ms % DAY === 0;
 	const count = days ? ms / DAY : Math.round(ms / HOUR);
 	const forms = await Promise.all(

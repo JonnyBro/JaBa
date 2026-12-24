@@ -1,4 +1,5 @@
 import { BOT_PERMISSIONS } from "@/constants/index.js";
+import { getGoal } from "@/helpers/economy/goal.js";
 import { TEMP_VOICE_PERMISSIONS } from "@/helpers/voice/temp-voice.js";
 import GameServerModel from "@/models/GameServerModel.js";
 import ShopItemModel from "@/models/ShopItemModel.js";
@@ -29,10 +30,11 @@ export const checkGuild = async (guild: Guild) => {
 	const { plugins } = await useClient().getGuildSettings(guild.id);
 	const { birthdays, music, warns, modlog, honeypot, tickets, greetings, levels, tempVoice, starboard, suggestions } =
 		plugins;
-	const [gameServers, shopItems, hasTickets] = await Promise.all([
+	const [gameServers, shopItems, hasTickets, goal] = await Promise.all([
 		GameServerModel.find({ guildId: guild.id }, { channelId: 1 }).lean(),
 		ShopItemModel.find({ guildId: guild.id, enabled: true }, { roleId: 1 }).lean(),
 		TicketModel.exists({ guildId: guild.id }),
+		getGoal(guild.id),
 	]);
 
 	const me = guild.members.me ?? (await guild.members.fetchMe());
@@ -131,6 +133,11 @@ export const checkGuild = async (guild: Guild) => {
 			id: "customRoles",
 			enabled: plugins.economy.role.enabled,
 			problems: plugins.economy.role.enabled ? checkServer([P.ManageRoles]) : [],
+		},
+		{
+			id: "goal",
+			enabled: !!goal,
+			problems: goal ? [...checkChannels([goal.channelId]), ...checkRoles([goal.reward.roleId])] : [],
 		},
 		{
 			id: "greetings",

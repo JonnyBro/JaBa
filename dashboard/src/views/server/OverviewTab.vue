@@ -32,6 +32,7 @@ const FEATURES: Record<GuildFeatureId, { tab: string; label: string }> = {
 	tickets: { tab: "server-tickets", label: "server.tabs.tickets" },
 	shop: { tab: "server-shop", label: "server.tabs.shop" },
 	customRoles: { tab: "server-economy-settings", label: "economyStats.sources.role" },
+	goal: { tab: "server-economy", label: "economy.goal.title" },
 	greetings: { tab: "server-greetings", label: "server.tabs.greetings" },
 	autoroles: { tab: "server-greetings", label: "greetings.autorolesTitle" },
 	levels: { tab: "server-levels", label: "server.tabs.levels" },

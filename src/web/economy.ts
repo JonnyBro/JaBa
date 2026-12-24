@@ -1,5 +1,6 @@
 import { findCustomRole } from "@/helpers/economy/custom-role.js";
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
+import { getGoal, getGoalBonus, givenBy, maxPerMember, topEntries } from "@/helpers/economy/goal.js";
 import { currentJob, JOB_IDS, JOBS, knowsJob, shiftPay } from "@/helpers/economy/jobs.js";
 import { countTickets, getLastLottery, getLottery, getPrize } from "@/helpers/economy/lottery.js";
 import { currentPet, feedPrice, findPet, isFull, PET_IDS, petBonuses, PETS, satiety } from "@/helpers/economy/pets.js";
@@ -19,6 +20,7 @@ import { FastifyRequest } from "fastify";
 import { getSendableChannel } from "./channels.js";
 import { getActor } from "./member.js";
 
+const GOAL_TOP = 5;
 const HOUR = 60 * 60 * 1000;
 
 const serializeItem = (item: ShopItem, member: GuildMember) => {
@@ -102,6 +104,43 @@ const serializeLottery = async ({ guild, id }: GuildMember, settings: EconomySet
 	};
 };
 
+const serializeGoal = async ({ guild, id }: GuildMember) => {
+	const [goal, bonus] = await Promise.all([getGoal(guild.id), getGoalBonus(guild.id)]);
+	const active = bonus && { percent: bonus.reward.percent, until: bonus.bonusUntil!.getTime() };
+	if (!goal) return { current: null, bonus: active };
+
+	const { percent, days, roleId, text } = goal.reward;
+	const role = roleId ? guild.roles.cache.get(roleId) : null;
+	const top = await Promise.all(
+		topEntries(goal, GOAL_TOP).map(async ({ userId, amount }) => {
+			const member = await guild.members.fetch(userId).catch(() => null);
+
+			return {
+				id: userId,
+				name: member?.displayName ?? userId,
+				avatar: member?.displayAvatarURL({ size: 64 }) ?? null,
+				amount,
+			};
+		}),
+	);
+
+	return {
+		bonus: active,
+		current: {
+			title: goal.title,
+			channelId: goal.channelId,
+			target: goal.target,
+			collected: goal.collected,
+			max: maxPerMember(goal),
+			mine: givenBy(goal, id),
+			endsAt: goal.endsAt?.getTime() ?? null,
+			members: goal.entries.length,
+			reward: { percent, days, role: role ? { name: role.name, color: role.hexColor } : null, text },
+			top,
+		},
+	};
+};
+
 /** Everything the economy tab shows. Every action there answers with it, so the page updates at once */
 export const getEconomy = async (req: FastifyRequest) => {
 	const member = (await getActor(req))!;
@@ -110,9 +149,10 @@ export const getEconomy = async (req: FastifyRequest) => {
 		getShopItems(req.guild.id),
 		getEconomySettings(req.guild.id),
 	]);
-	const [role, lottery] = await Promise.all([
+	const [role, lottery, goal] = await Promise.all([
 		serializeRole(member, memberData, settings.role),
 		serializeLottery(member, settings.lottery),
+		serializeGoal(member),
 	]);
 	const job = currentJob(memberData);
 	const activePet = currentPet(memberData)?.kind;
@@ -160,5 +200,6 @@ export const getEconomy = async (req: FastifyRequest) => {
 		/** Null when the server turned them off */
 		role,
 		lottery,
+		goal,
 	};
 };

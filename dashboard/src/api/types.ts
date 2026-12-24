@@ -188,6 +188,7 @@ export type GuildFeatureId =
 	| "tickets"
 	| "shop"
 	| "customRoles"
+	| "goal"
 	| "greetings"
 	| "autoroles"
 	| "levels"
@@ -439,6 +440,38 @@ export type EconomyRole = {
 	last: { name: string; color: string } | null;
 };
 
+export type EconomyGoal = {
+	current: {
+		title: string;
+		channelId: string;
+		target: number;
+		collected: number;
+		/** How much one member can give, the same as target without a limit */
+		max: number;
+		mine: number;
+		endsAt: number | null;
+		members: number;
+		reward: { percent: number; days: number; role: { name: string; color: string } | null; text: string | null };
+		top: { id: string; name: string; avatar: string | null; amount: number }[];
+	} | null;
+	/** From a goal that was reached before */
+	bonus: { percent: number; until: number } | null;
+};
+
+export type GoalInput = {
+	title: string;
+	target: number;
+	channelId: string;
+	/** Null has no deadline */
+	days: number | null;
+	/** Percent of the target one member can give */
+	share: number;
+	percent: number;
+	rewardDays: number;
+	roleId: string | null;
+	text: string;
+};
+
 export type EconomyLottery = {
 	ticketPrice: number;
 	/** Percent of the pot that burns */
@@ -466,6 +499,7 @@ export type GuildEconomy = {
 	/** These two are null when the server turned them off */
 	role: EconomyRole | null;
 	lottery: EconomyLottery | null;
+	goal: EconomyGoal;
 };
 
 export type BankAction = "deposit" | "withdraw" | "transfer";
@@ -728,6 +762,7 @@ export type CreditSource =
 	| "slots"
 	| "coinflip"
 	| "lottery"
+	| "goal"
 	| "shop"
 	| "jobs"
 	| "pets"

@@ -1,6 +1,7 @@
 import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy/economy.js";
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { createT, editReplyError, formatReply, getLocalizedDesc } from "@/helpers/functions.js";
+import { applyGoalBonus } from "@/helpers/economy/goal.js";
 import { getPetBonus } from "@/helpers/economy/pets.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
@@ -32,18 +33,20 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const streak = nextClaim && Date.now() - nextClaim < DAY ? memberData.dailyStreak + 1 : 1;
 	const reward = daily.reward + daily.streakBonus * (Math.min(streak, MAX_STREAK) - 1);
 	const pet = await getPetBonus(interaction, memberData, "daily", reward);
+	const goal = await applyGoalBonus(interaction, reward);
+	const total = reward + pet.bonus + goal.bonus;
 	const t = createT(interaction, "economy/daily");
 	const label = await t("TRANSACTION");
 
 	const claimed = await claimCooldown(memberData, "daily", Date.now() + DAY, {
 		$set: { dailyStreak: streak },
-		$inc: { money: reward + pet.bonus },
-		$push: { transactions: { user: label, amount: reward + pet.bonus, date: Date.now(), type: "got" } },
+		$inc: { money: total },
+		$push: { transactions: { user: label, amount: total, date: Date.now(), type: "got" } },
 	});
 
 	if (!claimed) return editReplyError(interaction, "economy/daily:COOLDOWN", { time: cooldownTime(nextClaim) });
 
-	recordCredits(interaction.guildId!, "daily", reward + pet.bonus);
+	recordCredits(interaction.guildId!, "daily", total);
 
 	const key = streak >= MAX_STREAK ? "economy/daily:SUCCESS_MAX" : "economy/daily:SUCCESS";
 	const content = await t(key, {
@@ -54,6 +57,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	const lines = [formatReply(content, "success")];
 	if (pet.line) lines.push(`-# ${pet.line}`);
+	if (goal.line) lines.push(`-# ${goal.line}`);
 
 	await interaction.editReply({ content: lines.join("\n") });
 };

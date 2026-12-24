@@ -3,6 +3,7 @@ import { buyCustomRole, editCustomRole, extendCustomRole, RoleResult } from "@/h
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { formatCredits } from "@/helpers/economy/economy.js";
 import { translateContext } from "@/helpers/functions.js";
+import { contribute } from "@/helpers/economy/goal.js";
 import { isJob, knowsJob, learnJob, switchJob } from "@/helpers/economy/jobs.js";
 import { buyTickets, getLottery } from "@/helpers/economy/lottery.js";
 import { ensureMembers } from "@/helpers/members-cache.js";
@@ -279,6 +280,19 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 			return failWith(req, reply, `economy/lottery:ERRORS:${result.error}`, {
 				credits: await formatPlainCredits(req, tickets * ticketPrice),
 				limit: maxTickets,
+			});
+
+		return send(reply, await getEconomy(req));
+	});
+
+	fastify.post("/economy/goal/contribute", async (req, reply) => {
+		const credits = parseCredits(req);
+		if (!credits) return failWith(req, reply, "misc:MORE_THAN_ZERO");
+
+		const result = await contribute((await getActor(req))!, credits);
+		if (!result.ok)
+			return failWith(req, reply, `economy/goal:ERRORS:${result.error}`, {
+				credits: await formatPlainCredits(req, credits),
 			});
 
 		return send(reply, await getEconomy(req));

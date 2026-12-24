@@ -24,6 +24,7 @@ import type {
 	GuildDetails,
 	GuildEconomySettings,
 	GuildGiveaways,
+	GoalInput,
 	GuildAudit,
 	GuildGreetings,
 	GuildLevels,
@@ -45,6 +46,7 @@ import type {
 	GuildStarboard,
 	GuildTempVoice,
 	GuildWarns,
+	GuildRole,
 	GuildShop,
 	GuildTickets,
 	GuildStanding,
@@ -454,6 +456,13 @@ export const endLottery = (id: string, action: "draw" | "cancel") =>
 	post<GuildEconomy>(guildUrl(id, `/economy/lottery/${action}`));
 export const moveLottery = async (id: string, channelId: string) =>
 	(await api.put<Response<GuildEconomy>>(guildUrl(id, "/economy/lottery/channel"), { channelId })).data.data;
+export const contributeToGoal = (id: string, amount: number) =>
+	post<GuildEconomy>(guildUrl(id, "/economy/goal/contribute"), { amount });
+export const getGoalRoles = (id: string) => get<GuildRole[]>(guildUrl(id, "/economy/goal/roles"));
+export const createGoal = (id: string, body: GoalInput) => post<GuildEconomy>(guildUrl(id, "/economy/goal"), body);
+export const cancelGoal = (id: string) => post<GuildEconomy>(guildUrl(id, "/economy/goal/cancel"));
+export const moveGoal = async (id: string, channelId: string) =>
+	(await api.put<Response<GuildEconomy>>(guildUrl(id, "/economy/goal/channel"), { channelId })).data.data;
 export const getRecipients = (id: string, q: string) => get<Recipient[]>(guildUrl(id, "/economy/recipients"), { q });
 
 export const getGuildLeaderboard = (id: string, type: GuildLeaderboardType) =>

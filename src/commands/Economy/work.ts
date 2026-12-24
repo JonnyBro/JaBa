@@ -2,6 +2,7 @@ import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy/ec
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { PROJECT_ROOT } from "@/constants/index.js";
 import { createT, editReplyError, formatReply, getLocalizedDesc } from "@/helpers/functions.js";
+import { applyGoalBonus } from "@/helpers/economy/goal.js";
 import { currentJob, rollShift } from "@/helpers/economy/jobs.js";
 import { getPetBonus } from "@/helpers/economy/pets.js";
 import { hasEffect } from "@/helpers/economy/shop.js";
@@ -48,7 +49,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const job = currentJob(memberData);
 	const { earned, fee, message } = rollShift(job, work.pay, boosted ? BOOST_MULTIPLIER : 1);
 	const pet = await getPetBonus(interaction, memberData, "work", earned);
-	const pay = earned - fee + pet.bonus;
+	const goal = await applyGoalBonus(interaction, earned);
+	const pay = earned - fee + pet.bonus + goal.bonus;
 	const label = await t("TRANSACTION");
 
 	const claimed = await claimCooldown(memberData, "work", Date.now() + work.cooldown * MINUTE, {
@@ -70,6 +72,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const lines = [formatReply(content, "success")];
 	if (boosted) lines.push(`-# ⚡ ${await t("BOOSTED")}`);
 	if (pet.line) lines.push(`-# ${pet.line}`);
+	if (goal.line) lines.push(`-# ${goal.line}`);
 	if (fee) {
 		const name = await t(`economy/jobs:FEES:${job}`);
 		const credits = await formatCredits(interaction, pay);

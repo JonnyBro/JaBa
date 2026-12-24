@@ -7,6 +7,7 @@ export const CREDIT_SOURCES = [
 	"slots",
 	"coinflip",
 	"lottery",
+	"goal",
 	"shop",
 	"jobs",
 	"pets",

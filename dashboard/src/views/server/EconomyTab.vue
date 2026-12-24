@@ -3,6 +3,7 @@ import type { GuildInfo } from "@/api/types";
 import ErrorState from "@/components/common/ErrorState.vue";
 import StatTile from "@/components/common/StatTile.vue";
 import BankPanel from "@/components/economy/BankPanel.vue";
+import GoalPanel from "@/components/economy/GoalPanel.vue";
 import InventoryPanel from "@/components/economy/InventoryPanel.vue";
 import JobsPanel from "@/components/economy/JobsPanel.vue";
 import LotteryPanel from "@/components/economy/LotteryPanel.vue";
@@ -24,9 +25,12 @@ const PANELS = {
 	pets: PetsPanel,
 	role: RolePanel,
 	lottery: LotteryPanel,
+	goal: GoalPanel,
 };
 type Section = keyof typeof PANELS;
 const SECTIONS = Object.keys(PANELS) as Section[];
+// These keep all their texts together, so the name is inside too
+const NESTED = new Set<Section>(["role", "lottery", "goal"]);
 
 const props = defineProps<{ guild: GuildInfo }>();
 
@@ -58,7 +62,7 @@ const section = computed<Section>(() => sections.value.find(name => name === que
 				:variant="section === name ? 'default' : 'outline'"
 				@click="query = name"
 			>
-				{{ $t(name === "role" || name === "lottery" ? `economy.${name}.title` : `economy.${name}`) }}
+				{{ $t(NESTED.has(name) ? `economy.${name}.title` : `economy.${name}`) }}
 			</Button>
 		</div>
 
