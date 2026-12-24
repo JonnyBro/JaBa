@@ -97,6 +97,8 @@ export default class InternationalizationService {
 			ns: namespaces,
 			defaultNS: namespaces[0],
 			initAsync: false,
+			// Commands without arguments have an empty USAGE
+			returnEmptyString: true,
 			saveMissing: true,
 			missingKeyHandler: (_languages, namespace, key) =>
 				logger.warn(`[Locales] Missing key "${namespace}:${key}"`),

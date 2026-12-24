@@ -242,8 +242,7 @@ const typeDetails = (item: ShopItem) => {
 						<TableRow v-for="item in filtered" :key="item.id" :class="!item.enabled && 'opacity-60'">
 							<TableCell class="max-w-64">
 								<p class="truncate font-medium">
-									<span v-if="item.emoji" class="mr-1">{{ item.emoji }}</span
-									>{{ item.name }}
+									<span v-if="item.emoji" class="mr-1">{{ item.emoji }}</span>{{ item.name }}
 								</p>
 								<p v-if="item.description" class="truncate text-xs text-muted-foreground">
 									{{ item.description }}

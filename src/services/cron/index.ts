@@ -34,9 +34,11 @@ export class CronManager {
 				continue;
 			}
 
-			const job = new CronJob(task.schedule, () => void this.execute(task.name), null, false, "Europe/Moscow");
-
-			job.start();
+			const job = CronJob.from({
+				cronTime: task.schedule,
+				onTick: () => void this.execute(task.name),
+				start: true,
+			});
 
 			this.jobs.set(task.name, {
 				job,
