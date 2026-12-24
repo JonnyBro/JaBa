@@ -1,3 +1,4 @@
+import { restoreCustomRole } from "@/helpers/economy/custom-role.js";
 import { giveAutoroles } from "@/helpers/messages/greetings.js";
 import { GuildMember, PartialGuildMember } from "discord.js";
 
@@ -11,4 +12,5 @@ export async function run(oldMember: GuildMember | PartialGuildMember, member: G
 	if (member.user.bot || member.pending || oldMember.pending !== true) return;
 
 	await giveAutoroles(member);
+	await restoreCustomRole(member);
 }

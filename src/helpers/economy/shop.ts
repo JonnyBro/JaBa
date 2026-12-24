@@ -37,7 +37,7 @@ export const heldQuantity = (memberData: Pick<IMemberSchema, "inventory">, itemI
 
 const locks = new Set<string>();
 
-const withLock = async <T>(key: string, fn: () => Promise<T>): Promise<T | "BUSY"> => {
+export const withLock = async <T>(key: string, fn: () => Promise<T>): Promise<T | "BUSY"> => {
 	if (locks.has(key)) return "BUSY";
 
 	locks.add(key);
@@ -226,7 +226,7 @@ export const hasEffect = (memberData: Pick<IMemberSchema, "effects">, effect: Sh
 	(memberData.effects?.[effect] ?? 0) > Date.now();
 
 const HOUR = 60 * 60 * 1000;
-const DAY = 24 * HOUR;
+export const DAY = 24 * HOUR;
 
 export const formatDuration = async (context: Interaction, ms: number) => {
 	const days = ms % DAY === 0;

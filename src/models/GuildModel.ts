@@ -196,6 +196,8 @@ export interface EconomySettings {
 	rob: { enabled: boolean; cooldown: number; chance: number; fine: number };
 	slots: BetSettings;
 	coinflip: BetSettings;
+	/** Roles with their own name and color, limit is how many of them a server can have at once */
+	role: { enabled: boolean; price: number; days: number; limit: number };
 }
 
 export const ECONOMY_DEFAULTS: EconomySettings = {
@@ -204,6 +206,7 @@ export const ECONOMY_DEFAULTS: EconomySettings = {
 	rob: { enabled: true, cooldown: 120, chance: 40, fine: 15 },
 	slots: { enabled: true, minBet: 10, maxBet: 100_000 },
 	coinflip: { enabled: true, minBet: 10, maxBet: 100_000 },
+	role: { enabled: false, price: 10_000, days: 30, limit: 50 },
 };
 
 /** Slash command options are the same on all servers, so a server can only narrow this range */
@@ -216,6 +219,7 @@ export const ECONOMY_LIMITS: Record<keyof EconomySettings, Record<string, [min: 
 	rob: { cooldown: COOLDOWN_LIMITS, chance: [1, 100], fine: [1, 100] },
 	slots: { minBet: BET_LIMITS, maxBet: BET_LIMITS },
 	coinflip: { minBet: BET_LIMITS, maxBet: BET_LIMITS },
+	role: { price: [1, 10_000_000], days: [1, 365], limit: [1, 100] },
 };
 
 export interface GuildPlugins {

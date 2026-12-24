@@ -26,8 +26,10 @@ const STAFF_PERMISSIONS = [
 	PermissionFlagsBits.ViewAuditLog,
 ];
 
+export const isStaffRole = (role: Role) => role.permissions.any(STAFF_PERMISSIONS);
+
 export const isSelfRole = (role: Role | undefined) =>
-	!!role && role.id !== role.guild.id && !role.managed && role.editable && !role.permissions.any(STAFF_PERMISSIONS);
+	!!role && role.id !== role.guild.id && !role.managed && role.editable && !isStaffRole(role);
 
 componentRouter.register(ROLE_BUTTON_ID, async interaction => {
 	if (!interaction.isButton() || !interaction.inCachedGuild()) return;

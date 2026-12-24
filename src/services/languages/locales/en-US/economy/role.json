@@ -1,0 +1,30 @@
+{
+	"DESCRIPTION": "Buy a role with your own name and color",
+	"USAGE": "",
+	"EXAMPLES": "role",
+	"TITLE": "Your own role",
+	"ABOUT": "Pick a name and a color, and the role is yours. You can change them for free while it lasts",
+	"PRICE": "Price: {{credits}} for {{duration}}",
+	"EXPIRES": "Expires {{time}}",
+	"CASH": "Cash on hand: {{credits}}",
+	"CREATE": "Create",
+	"EDIT": "Change",
+	"EXTEND": "Extend for {{duration}}",
+	"NAME": "Name",
+	"COLOR": "Color",
+	"COLOR_HINT": "Your nickname gets it too, unless you have a higher role with a color",
+	"CREATED": "The role is yours",
+	"EDITED": "The role has been changed",
+	"EXTENDED": "The role has been extended",
+	"TRANSACTION": "Custom role",
+	"ERRORS": {
+		"BUSY": "Wait for the previous action to finish",
+		"BAD_NAME": "This name won't work, use letters, numbers or emojis",
+		"NAME_TAKEN": "There's already a role with this name",
+		"HAS_ROLE": "You already have your own role",
+		"NOT_FOUND": "You don't have your own role anymore",
+		"LIMIT": "There's no room for new roles on this server",
+		"UNAVAILABLE": "I can't do that with roles here, ask an admin to check my permissions",
+		"NOT_ENOUGH": "You don't have {{credits}} on hand"
+	}
+}

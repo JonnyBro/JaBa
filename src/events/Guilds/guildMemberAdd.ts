@@ -1,3 +1,4 @@
+import { restoreCustomRole } from "@/helpers/economy/custom-role.js";
 import { giveAutoroles, sendGreeting } from "@/helpers/messages/greetings.js";
 import { recordActivity } from "@/services/activity-stats/index.js";
 import { GuildMember } from "discord.js";
@@ -15,5 +16,8 @@ export async function run(member: GuildMember) {
 	await Promise.all([sendGreeting(member, "welcome"), sendGreeting(member, "dm")]);
 
 	// Roles can't be given before the member accepts the server rules, guildMemberUpdate handles that
-	if (!member.pending) await giveAutoroles(member);
+	if (member.pending) return;
+
+	await giveAutoroles(member);
+	await restoreCustomRole(member);
 }

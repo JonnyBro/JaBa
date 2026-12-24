@@ -1106,14 +1106,18 @@
 			"chance": "Chance of success, %",
 			"fine": "Fine if caught, % of cash",
 			"minBet": "Lowest bet",
-			"maxBet": "Highest bet"
+			"maxBet": "Highest bet",
+			"price": "Price",
+			"days": "How long it lasts, days",
+			"limit": "Roles on the server at once"
 		},
 		"hints": {
 			"work": "Pay changes for all jobs at once. A new cooldown applies from the next shift.",
 			"daily": "The bonus grows for the first 10 days in a row, then the reward stays the same.",
 			"rob": "The fine is at least 50 credits and goes to the victim. A new cooldown applies from the next robbery.",
 			"slots": "The buttons under the slots also stay within these bets.",
-			"coinflip": "Applies to games against the bot and against other members."
+			"coinflip": "Applies to games against the bot and against other members.",
+			"role": "Members pick the name and color themselves, so keep an eye on the names. To take a role away, delete it in the server settings. The bot needs the Manage Roles permission. A new price and duration apply to new purchases and extensions."
 		}
 	},
 	"activityStats": {
@@ -1171,6 +1175,7 @@
 			"shop": "Shop",
 			"jobs": "Job training",
 			"pets": "Pets",
+			"role": "Custom roles",
 			"levels": "Level rewards",
 			"giveaways": "Giveaways",
 			"admin": "Changed by admins"

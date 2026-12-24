@@ -650,6 +650,7 @@ export type EconomySettings = {
 	rob: { enabled: boolean; cooldown: number; chance: number; fine: number };
 	slots: BetSettings;
 	coinflip: BetSettings;
+	role: { enabled: boolean; price: number; days: number; limit: number };
 };
 
 export type GuildEconomySettings = {
@@ -661,7 +662,7 @@ export type GuildEconomySettings = {
 type CreditFlow = { earned: number; spent: number };
 
 export type CreditSource =
-	"work" | "daily" | "slots" | "coinflip" | "shop" | "jobs" | "pets" | "levels" | "giveaways" | "admin";
+	"work" | "daily" | "slots" | "coinflip" | "shop" | "jobs" | "pets" | "role" | "levels" | "giveaways" | "admin";
 
 export type ActivityStats = {
 	days: number;

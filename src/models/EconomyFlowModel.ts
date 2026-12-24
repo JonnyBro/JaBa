@@ -9,6 +9,7 @@ export const CREDIT_SOURCES = [
 	"shop",
 	"jobs",
 	"pets",
+	"role",
 	"levels",
 	"giveaways",
 	"admin",
