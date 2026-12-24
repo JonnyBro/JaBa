@@ -10,7 +10,7 @@
 		"lint": "pnpm run --stream \"/^(bot|dashboard):lint$/\" && pnpm format:check",
 		"format": "prettier --write --cache .",
 		"format:check": "prettier --check --cache .",
-		"bot:dev": "NODE_ENV=dev tsx src/index.ts",
+		"bot:dev": "NODE_ENV=dev tsx watch --clear-screen=false --include \"src/**/*\" src/index.ts",
 		"bot:build": "rm -rf tsconfig.tsbuildinfo dist && tsc && tsc-alias && cp -r src/assets dist",
 		"bot:lint": "eslint --fix src",
 		"dashboard:dev": "pnpm --filter @jaba/dashboard dev",
