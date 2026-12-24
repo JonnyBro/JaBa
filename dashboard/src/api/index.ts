@@ -81,6 +81,9 @@ import type {
 	ShopItemInput,
 	Ticket,
 	StarboardSettings,
+	Suggestion,
+	SuggestionSettings,
+	SuggestionStatus,
 	TempVoiceSettings,
 	TicketSettings,
 } from "./types";
@@ -182,6 +185,22 @@ export const updateTempVoice = async (id: string, body: TempVoiceSettings) =>
 export const getStarboard = (id: string) => get<GuildStarboard>(guildUrl(id, "/starboard"));
 export const updateStarboard = async (id: string, body: StarboardSettings) =>
 	(await api.put<Response<StarboardSettings>>(guildUrl(id, "/starboard"), body)).data.data;
+
+// Suggestions
+const suggestionUrl = (id: string, suggestionId: string) =>
+	guildUrl(id, `/suggestions/${encodeURIComponent(suggestionId)}`);
+export const getSuggestionSettings = (id: string) => get<SuggestionSettings>(guildUrl(id, "/suggestions/settings"));
+export const updateSuggestionSettings = async (id: string, body: SuggestionSettings) =>
+	(await api.put<Response<SuggestionSettings>>(guildUrl(id, "/suggestions/settings"), body)).data.data;
+export const getSuggestions = (id: string, params: { page: number; status?: SuggestionStatus }) =>
+	get<Paginated<Suggestion>>(guildUrl(id, "/suggestions"), params);
+export const answerSuggestion = (
+	id: string,
+	suggestionId: string,
+	body: { status: SuggestionStatus; response: string },
+) => post<{ ok: true }>(`${suggestionUrl(id, suggestionId)}/answer`, body);
+export const deleteSuggestion = async (id: string, suggestionId: string) =>
+	(await api.delete<Response<{ ok: true }>>(suggestionUrl(id, suggestionId))).data.data;
 
 // Tickets
 export const getTickets = (id: string) => get<GuildTickets>(guildUrl(id, "/tickets"));

@@ -174,6 +174,17 @@ export interface StarboardSettings {
 	ignoredChannels: string[];
 }
 
+export interface SuggestionSettings {
+	/** Null turns suggestions off */
+	channel: string | null;
+	/** Start a thread for discussion under every suggestion */
+	threads: boolean;
+	/** Tell the author about a new status */
+	dm: boolean;
+	/** Minutes between suggestions of one member, 0 is no limit */
+	cooldown: number;
+}
+
 type BetSettings = { enabled: boolean; minBet: number; maxBet: number };
 
 export interface EconomySettings {
@@ -218,6 +229,7 @@ export interface GuildPlugins {
 	economy: EconomySettings;
 	tempVoice: TempVoiceSettings;
 	starboard: StarboardSettings;
+	suggestions: SuggestionSettings;
 }
 
 export interface IGuildSchema {
@@ -391,6 +403,16 @@ const starboardSchema = new Schema<StarboardSettings>(
 	{ _id: false },
 );
 
+const suggestionsSchema = new Schema<SuggestionSettings>(
+	{
+		channel: { type: String, default: null },
+		threads: { type: Boolean, default: false },
+		dm: { type: Boolean, default: true },
+		cooldown: { type: Number, default: 10, min: 0 },
+	},
+	{ _id: false },
+);
+
 const economySchema = new Schema<EconomySettings>(
 	Object.fromEntries(
 		Object.entries(ECONOMY_DEFAULTS).map(([name, defaults]) => {
@@ -418,6 +440,7 @@ const pluginsSchema = new Schema(
 		economy: { type: economySchema, default: () => ({}) },
 		tempVoice: { type: tempVoiceSchema, default: () => ({}) },
 		starboard: { type: starboardSchema, default: () => ({}) },
+		suggestions: { type: suggestionsSchema, default: () => ({}) },
 	},
 	{ _id: false },
 );

@@ -5,6 +5,7 @@ import {
 	getLevels,
 	getModLog,
 	getStarboard,
+	getSuggestionSettings,
 	getTempVoice,
 	getTickets,
 	getWarns,
@@ -15,6 +16,7 @@ import {
 	updateLevels,
 	updateModLog,
 	updateStarboard,
+	updateSuggestionSettings,
 	updateTempVoice,
 	updateTicketSettings,
 	updateWarnSettings,
@@ -29,6 +31,7 @@ import type {
 	LevelSettings,
 	ModLogSettings,
 	StarboardSettings,
+	SuggestionSettings,
 	TempVoiceSettings,
 	TicketSettings,
 	WarnSettings,
@@ -48,6 +51,7 @@ type Sections = {
 	economy: EconomySettings;
 	tempVoice: TempVoiceSettings;
 	starboard: StarboardSettings;
+	suggestions: SuggestionSettings;
 };
 
 export type SectionName = keyof Sections;
@@ -91,6 +95,7 @@ const SAVE: { [K in SectionName]: (guildId: string, body: Sections[K]) => Promis
 	economy: updateEconomySettings,
 	tempVoice: updateTempVoice,
 	starboard: updateStarboard,
+	suggestions: updateSuggestionSettings,
 };
 
 const SECTION_NAMES = Object.keys(SAVE) as SectionName[];
@@ -137,23 +142,26 @@ const ADAPT: { [K in SectionName]: (settings: Sections[K], resolver: Resolver) =
 	economy: s => s,
 	tempVoice: (s, r) => ({ ...s, channels: r.channels(s.channels) }),
 	starboard: (s, r) => ({ ...s, channel: r.channel(s.channel), ignoredChannels: r.channels(s.ignoredChannels) }),
+	suggestions: (s, r) => ({ ...s, channel: r.channel(s.channel) }),
 };
 
 const toNames = (items: { id: string; name: string }[]): Names =>
 	Object.fromEntries(items.map(({ id, name }) => [id, name]));
 
 const readSettings = async (guild: GuildDetails) => {
-	const [warns, modlog, honeypot, tickets, greetings, levels, economy, tempVoice, starboard] = await Promise.all([
-		getWarns(guild.id),
-		getModLog(guild.id),
-		getHoneypot(guild.id),
-		getTickets(guild.id),
-		getGreetings(guild.id),
-		getLevels(guild.id),
-		getEconomySettings(guild.id),
-		getTempVoice(guild.id),
-		getStarboard(guild.id),
-	]);
+	const [warns, modlog, honeypot, tickets, greetings, levels, economy, tempVoice, starboard, suggestions] =
+		await Promise.all([
+			getWarns(guild.id),
+			getModLog(guild.id),
+			getHoneypot(guild.id),
+			getTickets(guild.id),
+			getGreetings(guild.id),
+			getLevels(guild.id),
+			getEconomySettings(guild.id),
+			getTempVoice(guild.id),
+			getStarboard(guild.id),
+			getSuggestionSettings(guild.id),
+		]);
 
 	const sections: Sections = {
 		general: guild.settings,
@@ -177,6 +185,7 @@ const readSettings = async (guild: GuildDetails) => {
 		economy: economy.settings,
 		tempVoice: tempVoice.settings,
 		starboard: starboard.settings,
+		suggestions,
 	};
 	const known: Known = {
 		channels: toNames([...guild.channels, ...guild.voiceChannels]),

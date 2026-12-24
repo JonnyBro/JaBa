@@ -1,0 +1,32 @@
+{
+	"DESCRIPTION": "Suggest an idea for the server",
+	"USAGE": "",
+	"EXAMPLES": "suggest",
+	"MODAL_TITLE": "New suggestion",
+	"TEXT": "What's your idea?",
+	"TEXT_PLACEHOLDER": "Let's add a channel for screenshots",
+	"SENT": "Suggestion sent: {{url}}",
+	"OFF": "Suggestions are turned off on this server",
+	"COOLDOWN": "You can send your next suggestion {{time}}",
+	"EMPTY": "The suggestion can't be empty",
+	"FAILED": "I couldn't post the suggestion, tell the server admins",
+	"TITLE": "Suggestion #{{number}}",
+	"AUTHOR": "By {{user}}",
+	"RESPONSE": "Response from {{user}}",
+	"STATUS": {
+		"open": "Open for votes",
+		"considered": "Under review",
+		"approved": "Approved",
+		"denied": "Denied",
+		"done": "Done"
+	},
+	"MENU_STATUS": "Status, for admins",
+	"DELETE": "Delete",
+	"RESPONSE_LABEL": "Response (optional)",
+	"NOT_FOUND": "This suggestion is gone",
+	"CLOSED": "Voting is over",
+	"ONLY_STAFF": "Only members who can manage the server can change the status",
+	"CANT_DELETE": "Only the author can delete a suggestion while it's open for votes, or members who can manage the server",
+	"DELETED": "Suggestion #{{number}} deleted",
+	"DM": "Your suggestion #{{number}} on **{{guild}}** has a new status or response: **{{status}}**"
+}

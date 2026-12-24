@@ -104,7 +104,8 @@
 			"economySettings": "Economy settings",
 			"stats": "Statistics",
 			"tempVoice": "Temporary channels",
-			"starboard": "Starboard"
+			"starboard": "Starboard",
+			"suggestions": "Suggestions"
 		},
 		"groups": {
 			"server": "Server",
@@ -124,7 +125,7 @@
 	},
 	"settingsFile": {
 		"title": "Export and import",
-		"hint": "Save the settings to a file to keep a copy or move them to another server. Includes everything on this page, warns, mod log, honeypot, tickets, greetings, levels, temporary channels, starboard and economy settings. The shop, game servers and scheduled messages aren't included.",
+		"hint": "Save the settings to a file to keep a copy or move them to another server. Includes everything on this page, warns, mod log, honeypot, tickets, greetings, levels, temporary channels, starboard, suggestions and economy settings. The shop, game servers and scheduled messages aren't included.",
 		"export": "Export",
 		"import": "Import",
 		"importFrom": "Settings from {name}",
@@ -678,6 +679,38 @@
 		"ignoredHint": "Messages from these channels and their threads don't get on the board. Private threads never do, channels hidden from everyone don't if the board is public, and age-restricted ones don't if the board isn't age-restricted.",
 		"saved": "Starboard saved"
 	},
+	"suggestions": {
+		"listTitle": "Suggestions",
+		"all": "All",
+		"status": {
+			"open": "Open for votes",
+			"considered": "Under review",
+			"approved": "Approved",
+			"denied": "Denied",
+			"done": "Done"
+		},
+		"empty": "No suggestions here yet",
+		"votesFor": "In favor",
+		"votesAgainst": "Against",
+		"responseBy": "Response from {name}",
+		"answer": "Answer",
+		"answerTitle": "Answer suggestion #{number}",
+		"answerText": "Voting stays open for suggestions that are open or under review. The author gets a DM if that's turned on.",
+		"statusLabel": "Status",
+		"response": "Response (optional)",
+		"answered": "Suggestion updated",
+		"deleteTitle": "Delete suggestion #{number}?",
+		"deleteText": "Its message, votes and thread in Discord get deleted too. This can't be undone.",
+		"deleted": "Suggestion deleted",
+		"settingsTitle": "Settings",
+		"hint": "Members send ideas with /suggest, and the bot posts them to a channel with vote buttons.",
+		"channel": "Suggestion channel",
+		"cooldown": "Minutes between suggestions of one member",
+		"cooldownHint": "Up to a week, 0 is no limit.",
+		"threads": "Start a thread for discussion under every suggestion",
+		"dm": "DM the author about a new status or response",
+		"saved": "Suggestion settings saved"
+	},
 	"messages": {
 		"channel": "Channel",
 		"color": "Color strip",
@@ -780,7 +813,10 @@
 			"emoji.delete": "deleted an emoji",
 			"economy.settings": "changed the economy settings",
 			"tempvoice.settings": "changed the temporary channels",
-			"starboard.settings": "changed the starboard"
+			"starboard.settings": "changed the starboard",
+			"suggestions.settings": "changed the suggestion settings",
+			"suggestion.answer": "answered a suggestion",
+			"suggestion.delete": "deleted a suggestion"
 		}
 	},
 	"music": {

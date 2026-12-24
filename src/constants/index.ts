@@ -35,6 +35,7 @@ export const BOT_PERMISSIONS = [
 	PermissionsBitField.Flags.UseExternalEmojis,
 	PermissionsBitField.Flags.MentionEveryone,
 	PermissionsBitField.Flags.ManageMessages,
+	PermissionsBitField.Flags.CreatePublicThreads,
 	PermissionsBitField.Flags.CreatePrivateThreads,
 	PermissionsBitField.Flags.ManageThreads,
 	PermissionsBitField.Flags.ManageRoles,

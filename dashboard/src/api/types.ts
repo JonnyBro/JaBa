@@ -559,6 +559,24 @@ export type GuildTempVoice = {
 	hasPermissions: boolean;
 };
 
+export type SuggestionSettings = { channel: string | null; threads: boolean; dm: boolean; cooldown: number };
+
+export type SuggestionStatus = "open" | "considered" | "approved" | "denied" | "done";
+
+export type Suggestion = {
+	id: string;
+	number: number;
+	text: string;
+	author: { id: string; name: string; avatar: string | null };
+	up: number;
+	down: number;
+	status: SuggestionStatus;
+	response: string | null;
+	respondedBy: string | null;
+	createdAt: number;
+	url: string | null;
+};
+
 export type Ticket = {
 	id: string;
 	subject: string;

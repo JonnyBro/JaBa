@@ -184,7 +184,8 @@ export default async function musicRoutes(fastify: FastifyInstance) {
 		if (![fromIndex, toIndex].every(i => Number.isInteger(i) && i >= 0 && i < length))
 			return fail(reply, 400, "No track at this position");
 
-		const [track] = await player.queue.splice(fromIndex, 1);
+		const track = player.queue.tracks[fromIndex];
+		await player.queue.splice(fromIndex, 1);
 		await player.queue.splice(toIndex, 0, track);
 
 		return done(reply, player);

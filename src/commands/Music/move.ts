@@ -41,7 +41,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const to = Math.min(interaction.options.getInteger("to", true), length);
 	if (from > length) return editReplyError(interaction, "music/remove:NO_TRACK", { count: length });
 
-	const [track] = (await player.queue.splice(from - 1, 1)) as Track[];
+	const track = player.queue.tracks[from - 1] as Track;
+	await player.queue.splice(from - 1, 1);
 	await player.queue.splice(to - 1, 0, track);
 	await updateNowPlaying(player);
 
