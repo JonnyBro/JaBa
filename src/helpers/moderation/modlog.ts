@@ -1,4 +1,4 @@
-import { shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, shortenString, Translate } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { ModLogEvent } from "@/models/GuildModel.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
@@ -28,7 +28,6 @@ export const COLORS = {
 	gray: "#99AAB5",
 } satisfies Record<string, ColorResolvable>;
 
-export type Translate = (key: string, args?: Record<string, unknown>) => Promise<string>;
 type Line = string | null | undefined | false;
 
 interface LogOptions {
@@ -65,7 +64,7 @@ export const postModLog = async (
 		const channel = await getModLogChannel(guild, event, options.source);
 		if (!channel) return;
 
-		const t: Translate = (key, args) => translateContext(guild, `modlog:${key}`, args);
+		const t = createT(guild, "modlog");
 		const content = (await build(t)).filter(Boolean).join("\n");
 		if (!content) return;
 

@@ -1,4 +1,4 @@
-import { getUsername, translateContext } from "@/helpers/functions.js";
+import { createT, getUsername } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { addMessageContent } from "@/helpers/messages/message-copy.js";
 import { StarboardSettings } from "@/models/GuildModel.js";
@@ -69,7 +69,7 @@ const countStars = async (message: Message, { emoji, selfStar }: StarboardSettin
 };
 
 const buildPost = async (message: Message, emoji: string, count: number) => {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(message, `misc:${key}`, args);
+	const t = createT(message, "misc");
 	const sentAt = Math.floor(message.createdTimestamp / 1000);
 	const title = await t("QUOTE_TITLE", { user: getUsername(message.author) });
 	const container = addTextWithThumbnail(

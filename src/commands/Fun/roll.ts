@@ -1,4 +1,4 @@
-import { editReplyError, getLocalizedDesc, randomNum, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, getLocalizedDesc, randomNum } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import {
 	ApplicationCommandOptionType,
@@ -64,8 +64,9 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const modifier = dice.modifier ? ` ${sign} ${Math.abs(dice.modifier)}` : "";
 	const notation = `${dice.count}d${dice.sides}${dice.modifier ? sign + Math.abs(dice.modifier) : ""}`;
 
+	const t = createT(interaction, "fun/roll");
 	await interaction.editReply({
-		content: await translateContext(interaction, "fun/roll:RESULT", {
+		content: await t("RESULT", {
 			notation,
 			rolls: dice.count > 1 || dice.modifier ? `[${shown}]${modifier} = ` : "",
 			total,

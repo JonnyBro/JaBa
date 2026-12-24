@@ -1,5 +1,5 @@
 import { cooldownTime, formatCredits } from "@/helpers/economy/economy.js";
-import { getLocalizedDesc, shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc, shortenString, translateContext } from "@/helpers/functions.js";
 import {
 	activeEffects,
 	describeType,
@@ -49,9 +49,6 @@ export const data: CommandData = {
 	options: [],
 };
 
-const t = (interaction: Interaction, key: string, args?: Record<string, unknown>) =>
-	translateContext(interaction, key, args);
-
 /** Inventory entries joined with their shop items, ones deleted from the shop are dropped */
 const getHeld = async (interaction: Interaction) => {
 	const [memberData, items] = await Promise.all([
@@ -73,15 +70,14 @@ const renderInventory = async (interaction: Interaction, requestedPage = 0, stat
 	const { memberData, held: allHeld } = await getHeld(interaction);
 	const { page, pages, slice: held } = paginate(allHeld, requestedPage);
 
-	const container = createContainer().addTextDisplayComponents(
-		createText(`## 🎒 ${await t(interaction, "economy/inventory:TITLE")}`),
-	);
+	const t = createT(interaction, "economy/inventory");
+	const container = createContainer().addTextDisplayComponents(createText(`## 🎒 ${await t("TITLE")}`));
 
 	const effects = await Promise.all(
 		activeEffects(memberData).map(
 			async ({ effect, until }) =>
-				`${EFFECT_EMOJI[effect]} ${await t(interaction, "economy/inventory:EFFECT_UNTIL", {
-					effect: await t(interaction, `economy/shop:EFFECTS:${effect}`),
+				`${EFFECT_EMOJI[effect]} ${await t("EFFECT_UNTIL", {
+					effect: await t(`economy/shop:EFFECTS:${effect}`),
 					time: cooldownTime(until),
 				})}`,
 		),
@@ -89,13 +85,11 @@ const renderInventory = async (interaction: Interaction, requestedPage = 0, stat
 	if (effects.length)
 		container
 			.addSeparatorComponents(createSeparator())
-			.addTextDisplayComponents(
-				createText(`**${await t(interaction, "economy/inventory:EFFECTS")}**\n${effects.join("\n")}`),
-			);
+			.addTextDisplayComponents(createText(`**${await t("EFFECTS")}**\n${effects.join("\n")}`));
 
 	container.addSeparatorComponents(createSeparator());
 
-	if (!held.length) container.addTextDisplayComponents(createText(await t(interaction, "economy/inventory:EMPTY")));
+	if (!held.length) container.addTextDisplayComponents(createText(await t("EMPTY")));
 	else {
 		const lines = held.map(({ item, quantity }) => `**${itemLabel(item)}** x${quantity}`);
 
@@ -103,7 +97,7 @@ const renderInventory = async (interaction: Interaction, requestedPage = 0, stat
 			new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
 				new StringSelectMenuBuilder()
 					.setCustomId(`${INVENTORY_SELECT_ID}:${page}`)
-					.setPlaceholder(await t(interaction, "economy/inventory:SELECT"))
+					.setPlaceholder(await t("SELECT"))
 					.addOptions(
 						held.map(({ item, quantity }) => ({
 							label: shortenString(`${item.name} x${quantity}`, 100),
@@ -128,11 +122,12 @@ const renderEntry = async (interaction: Interaction, itemId: string, page: numbe
 	if (!entry) return renderInventory(interaction, page, status);
 
 	const { item, quantity } = entry;
+	const t = createT(interaction, "economy/inventory");
 	const buttons = [
 		item.type === "consumable" &&
 			new ButtonBuilder()
 				.setCustomId(`${INVENTORY_ID}:use:${itemId}:${page}`)
-				.setLabel(await t(interaction, "economy/inventory:USE"))
+				.setLabel(await t("USE"))
 				.setEmoji("✨")
 				.setStyle(ButtonStyle.Success),
 		item.sellable &&
@@ -140,7 +135,7 @@ const renderEntry = async (interaction: Interaction, itemId: string, page: numbe
 				.setCustomId(`${INVENTORY_ID}:sell:${itemId}:${page}`)
 				.setLabel(
 					(
-						await t(interaction, "economy/inventory:SELL", {
+						await t("SELL", {
 							credits: await formatCredits(interaction, sellPrice(item)),
 						})
 					).replace(/\*/g, ""),
@@ -149,12 +144,12 @@ const renderEntry = async (interaction: Interaction, itemId: string, page: numbe
 				.setStyle(ButtonStyle.Primary),
 		new ButtonBuilder()
 			.setCustomId(`${INVENTORY_ID}:gift:${itemId}:${page}`)
-			.setLabel(await t(interaction, "economy/inventory:GIFT"))
+			.setLabel(await t("GIFT"))
 			.setEmoji("🎁")
 			.setStyle(ButtonStyle.Secondary),
 		new ButtonBuilder()
 			.setCustomId(`${INVENTORY_ID}:back:${page}`)
-			.setLabel(await t(interaction, "economy/shop:BACK"))
+			.setLabel(await t("economy/shop:BACK"))
 			.setEmoji("⬅️")
 			.setStyle(ButtonStyle.Secondary),
 	].filter((button): button is ButtonBuilder => !!button);
@@ -173,7 +168,7 @@ const renderEntry = async (interaction: Interaction, itemId: string, page: numbe
 };
 
 const errorStatus = async (interaction: Interaction, key: string, args?: Record<string, unknown>) =>
-	`❌ ${await t(interaction, key, args)}`;
+	`❌ ${await translateContext(interaction, key, args)}`;
 
 const use = async (interaction: ButtonInteraction, itemId: string) => {
 	const result = await useItem(interaction.member as GuildMember, itemId);
@@ -182,22 +177,24 @@ const use = async (interaction: ButtonInteraction, itemId: string) => {
 	if (result === "NOT_USABLE") return errorStatus(interaction, "economy/inventory:NOT_USABLE");
 	if (result === "NOT_HELD") return errorStatus(interaction, "economy/inventory:NOT_HELD");
 
-	return `✅ ${await t(interaction, "economy/inventory:USED", {
+	const t = createT(interaction, "economy/inventory");
+	return `✅ ${await t("USED", {
 		item: itemLabel(result.item),
-		effect: await t(interaction, `economy/shop:EFFECTS:${result.item.effect}`),
+		effect: await t(`economy/shop:EFFECTS:${result.item.effect}`),
 		time: cooldownTime(result.until),
 	})}`;
 };
 
 const sell = async (interaction: ButtonInteraction, itemId: string, item: ShopItem | undefined) => {
-	const label = await t(interaction, "economy/inventory:TRANSACTION_SELL", { item: item?.name ?? "?" });
+	const t = createT(interaction, "economy/inventory");
+	const label = await t("TRANSACTION_SELL", { item: item?.name ?? "?" });
 	const result = await sellItem(interaction.member as GuildMember, itemId, label);
 
 	if (result === "BUSY") return errorStatus(interaction, "economy/shop:ERRORS:BUSY");
 	if (result === "NOT_SELLABLE") return errorStatus(interaction, "economy/inventory:NOT_SELLABLE");
 	if (result === "NOT_HELD") return errorStatus(interaction, "economy/inventory:NOT_HELD");
 
-	return `✅ ${await t(interaction, "economy/inventory:SOLD", {
+	return `✅ ${await t("SOLD", {
 		item: itemLabel(result.item),
 		credits: await formatCredits(interaction, result.price),
 	})}`;
@@ -207,13 +204,14 @@ const gift = async (interaction: ButtonInteraction, itemId: string, page: number
 	// Each click gets its own modal id, so an older modal can't pick up this one's submit
 	const modalId = `${INVENTORY_ID}_MODAL:${interaction.id}`;
 
+	const t = createT(interaction, "economy/inventory");
 	await interaction.showModal(
 		new ModalBuilder()
 			.setCustomId(modalId)
-			.setTitle(await t(interaction, "economy/inventory:GIFT"))
+			.setTitle(await t("GIFT"))
 			.addLabelComponents(
 				new LabelBuilder()
-					.setLabel(await t(interaction, "economy/inventory:RECIPIENT"))
+					.setLabel(await t("RECIPIENT"))
 					.setUserSelectMenuComponent(new UserSelectMenuBuilder().setCustomId("user").setRequired(true)),
 			),
 	);
@@ -239,7 +237,7 @@ const gift = async (interaction: ButtonInteraction, itemId: string, page: number
 		else if (result === "LIMIT")
 			status = await errorStatus(interaction, "economy/inventory:RECEIVER_LIMIT", { user: target.toString() });
 		else
-			status = `✅ ${await t(interaction, "economy/inventory:GIFTED", {
+			status = `✅ ${await t("GIFTED", {
 				item: itemLabel(result.item),
 				user: target.toString(),
 			})}`;

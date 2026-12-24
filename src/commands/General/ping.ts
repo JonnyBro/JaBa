@@ -1,4 +1,4 @@
-import { getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
@@ -31,8 +31,9 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		flags: interaction.options.getBoolean("ephemeral") ? MessageFlags.Ephemeral : undefined,
 	});
 
-	const pong = await translateContext(interaction, "general/ping:PONG");
-	const ping = await translateContext(interaction, "general/ping:PING", { ping: Math.round(client.ws.ping) });
+	const t = createT(interaction, "general/ping");
+	const pong = await t("PONG");
+	const ping = await t("PING", { ping: Math.round(client.ws.ping) });
 
 	const container = createContainer().addTextDisplayComponents(createText(`## 🏓 ${pong}\n${ping}`));
 

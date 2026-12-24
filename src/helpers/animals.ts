@@ -1,4 +1,4 @@
-import { translateContext } from "@/helpers/functions.js";
+import { createT } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { createContainer, createSeparator } from "@/utils/create-container.js";
@@ -66,9 +66,10 @@ export const buildAnimalPanel = async (animal: Animal) => {
 componentRouter.register(ANIMAL_REROLL_ID, async interaction => {
 	if (!interaction.isButton()) return;
 
+	const t = createT(interaction, "misc");
 	if (interaction.message.interactionMetadata?.user.id !== interaction.user.id) {
 		await interaction.reply({
-			content: await translateContext(interaction, "misc:CANT_YOU"),
+			content: await t("CANT_YOU"),
 			flags: MessageFlags.Ephemeral,
 		});
 
@@ -82,7 +83,7 @@ componentRouter.register(ANIMAL_REROLL_ID, async interaction => {
 	if (panel) await interaction.editReply(panel);
 	else
 		await interaction.followUp({
-			content: await translateContext(interaction, "misc:UNKNOWN_ERROR"),
+			content: await t("UNKNOWN_ERROR"),
 			flags: MessageFlags.Ephemeral,
 		});
 });

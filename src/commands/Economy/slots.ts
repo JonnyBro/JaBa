@@ -1,6 +1,6 @@
 import { formatCredits, giveCredits, takeCredits } from "@/helpers/economy/economy.js";
 import { checkBet, getEconomySettings } from "@/helpers/economy/economy-settings.js";
-import { editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, getLocalizedDesc, Translate } from "@/helpers/functions.js";
 import {
 	evaluate,
 	FREE_SPIN_MULTIPLIER,
@@ -57,7 +57,7 @@ const WIN_TIERS = [
 ] as const;
 
 type Context = {
-	t: (key: string, args?: Record<string, unknown>) => Promise<string>;
+	t: Translate;
 	/** Numbers in the format of the server language, the same as in formatCredits */
 	num: (n: number) => string;
 };
@@ -105,9 +105,9 @@ const lineSummary = async (spin: SpinResult, bet: number, { t, num }: Context) =
 	(
 		await Promise.all(
 			spin.lines.map(async line =>
-				t("economy/slots:LINE", {
+				t("LINE", {
 					line: line.line,
-					name: await t(`economy/slots:LINE_NAMES:${line.line}`),
+					name: await t(`LINE_NAMES:${line.line}`),
 					symbol: SYMBOLS[line.symbol],
 					count: line.count,
 					win: num(toCredits(line.win, bet)),
@@ -135,8 +135,8 @@ const buildMessage = async (
 ) => {
 	const container = createContainer()
 		.addTextDisplayComponents(
-			createText(`## 🎰 ${await t("economy/slots:TITLE")}`),
-			createText(`-# ${await t("economy/slots:BET_INFO", { bet: num(bet), lines: PAYLINES.length })}`),
+			createText(`## 🎰 ${await t("TITLE")}`),
+			createText(`-# ${await t("BET_INFO", { bet: num(bet), lines: PAYLINES.length })}`),
 		)
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(createText(renderGrid(grid, win)));
@@ -160,7 +160,7 @@ const buildMessage = async (
 				new ButtonBuilder()
 					.setCustomId(`${PAYTABLE_ID}:${bet}`)
 					.setEmoji("📜")
-					.setLabel(await t("economy/slots:PAYTABLE"))
+					.setLabel(await t("PAYTABLE"))
 					.setStyle(ButtonStyle.Secondary),
 			),
 		);
@@ -177,24 +177,24 @@ const resultText = async (
 	{ t }: Context,
 	interaction: ButtonInteraction | ChatInputCommandInteraction,
 ) => {
-	if (!credits) return `### ${await t("economy/slots:NO_WIN")}`;
+	if (!credits) return `### ${await t("NO_WIN")}`;
 
 	const tier = WIN_TIERS.find(([multiplier]) => credits >= bet * multiplier);
 	const banner = tier ? `🔥 **${tier[1]} WIN** 🔥\n` : "";
 
-	return `${banner}### ${await t("economy/slots:WIN", { credits: await formatCredits(interaction, credits) })}`;
+	return `${banner}### ${await t("WIN", { credits: await formatCredits(interaction, credits) })}`;
 };
 
 const bonusText = async (bonus: FreeSpinsResult, bet: number, { t, num }: Context) => {
 	const best = bonus.spins.reduce((a, b) => (b.win > a.win ? b : a));
 
 	return [
-		`**${await t("economy/slots:BONUS_RESULT", {
+		`**${await t("BONUS_RESULT", {
 			spins: bonus.spins.length,
 			multiplier: FREE_SPIN_MULTIPLIER,
 			win: num(toCredits(bonus.win, bet)),
 		})}**`,
-		best.win ? `${await t("economy/slots:BEST_SPIN")}\n${renderGrid(best.grid, best)}` : "",
+		best.win ? `${await t("BEST_SPIN")}\n${renderGrid(best.grid, best)}` : "",
 	]
 		.filter(Boolean)
 		.join("\n");
@@ -202,7 +202,7 @@ const bonusText = async (bonus: FreeSpinsResult, bet: number, { t, num }: Contex
 
 const play = async (interaction: ButtonInteraction | ChatInputCommandInteraction, bet: number) => {
 	const ctx: Context = {
-		t: (key, args) => translateContext(interaction, key, args),
+		t: createT(interaction, "economy/slots"),
 		num: n => n.toLocaleString(interaction.guildLocale ?? "en-US"),
 	};
 	const { t, num } = ctx;
@@ -225,7 +225,7 @@ const play = async (interaction: ButtonInteraction | ChatInputCommandInteraction
 
 		if (interaction.isButton())
 			await interaction.reply({
-				content: await t("economy/slots:NOT_ENOUGH", args),
+				content: await t("NOT_ENOUGH", args),
 				flags: MessageFlags.Ephemeral,
 			});
 		else await editReplyError(interaction, "economy/slots:NOT_ENOUGH", args);
@@ -247,18 +247,18 @@ const play = async (interaction: ButtonInteraction | ChatInputCommandInteraction
 		else await interaction.editReply(message);
 	};
 
-	await show(await frame(spinningGrid(spin.grid, 0), { footer: await t("economy/slots:SPINNING") }), true);
+	await show(await frame(spinningGrid(spin.grid, 0), { footer: await t("SPINNING") }), true);
 
 	for (const stopped of [2, 4]) {
 		await sleep(FRAME_DELAY);
-		await show(await frame(spinningGrid(spin.grid, stopped), { footer: await t("economy/slots:SPINNING") }));
+		await show(await frame(spinningGrid(spin.grid, stopped), { footer: await t("SPINNING") }));
 	}
 
 	await sleep(FRAME_DELAY);
 
 	const lines = await lineSummary(spin, bet, ctx);
 	const scatterArgs = { count: spin.scatters, win: num(toCredits(spin.scatterWin, bet)) };
-	const scatter = spin.scatters >= 3 ? await t("economy/slots:SCATTER", scatterArgs) : "";
+	const scatter = spin.scatters >= 3 ? await t("SCATTER", scatterArgs) : "";
 	const baseBody = [lines, scatter].filter(Boolean).join("\n");
 
 	if (bonus) {
@@ -267,8 +267,8 @@ const play = async (interaction: ButtonInteraction | ChatInputCommandInteraction
 		await show(
 			await frame(spin.grid, {
 				body: baseBody,
-				result: `## ⭐ ${await t("economy/slots:BONUS", bonusArgs)} ⭐`,
-				footer: await t("economy/slots:SPINNING"),
+				result: `## ⭐ ${await t("BONUS", bonusArgs)} ⭐`,
+				footer: await t("SPINNING"),
 			}),
 		);
 		await sleep(BONUS_DELAY);
@@ -284,7 +284,7 @@ const play = async (interaction: ButtonInteraction | ChatInputCommandInteraction
 			win: spin.win ? spin : undefined,
 			body: [baseBody, bonus ? await bonusText(bonus, bet, ctx) : ""].filter(Boolean).join("\n\n") || undefined,
 			result: await resultText(credits, bet, ctx, interaction),
-			footer: await t("economy/slots:BALANCE", { credits: num(balance) }),
+			footer: await t("BALANCE", { credits: num(balance) }),
 			bets: [minBet, maxBet],
 		}),
 	);
@@ -305,7 +305,7 @@ const buildPaytable = async (bet: number, { t, num }: Context) => {
 	for (let i = 0; i < PAYLINES.length; i += 2) {
 		const pair = PAYLINES.slice(i, i + 2);
 		const names = await Promise.all(
-			pair.map(async (_, j) => `**${i + j + 1}** ${await t(`economy/slots:LINE_NAMES:${i + j + 1}`)}`),
+			pair.map(async (_, j) => `**${i + j + 1}** ${await t(`LINE_NAMES:${i + j + 1}`)}`),
 		);
 		const diagrams = pair.map(lineDiagram);
 
@@ -320,7 +320,7 @@ const buildPaytable = async (bet: number, { t, num }: Context) => {
 			`${SYMBOLS[symbol]} ${multipliers.map(multiplier => num(toCredits(multiplier, bet))).join(" | ")}`,
 	);
 
-	const scatter = await t("economy/slots:PAYTABLE_SCATTER", {
+	const scatter = await t("PAYTABLE_SCATTER", {
 		three: num(bet * SCATTER_PAYS[0]),
 		four: num(bet * SCATTER_PAYS[1]),
 		five: num(bet * SCATTER_PAYS[2]),
@@ -330,14 +330,14 @@ const buildPaytable = async (bet: number, { t, num }: Context) => {
 
 	const container = createContainer()
 		.addTextDisplayComponents(
-			createText(`## 📜 ${await t("economy/slots:PAYTABLE_TITLE")}`),
-			createText(`-# ${await t("economy/slots:PAYTABLE_RULE")}`),
+			createText(`## 📜 ${await t("PAYTABLE_TITLE")}`),
+			createText(`-# ${await t("PAYTABLE_RULE")}`),
 		)
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(createText(lines.join("\n")))
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(
-			createText(`**${await t("economy/slots:PAYTABLE_SYMBOLS", { bet: num(bet) })}**\n${pays.join("\n")}`),
+			createText(`**${await t("PAYTABLE_SYMBOLS", { bet: num(bet) })}**\n${pays.join("\n")}`),
 			createText(scatter),
 		);
 
@@ -352,7 +352,7 @@ componentRouter.register(PAYTABLE_ID, async interaction => {
 	if (!interaction.isButton()) return;
 
 	const ctx: Context = {
-		t: (key, args) => translateContext(interaction, key, args),
+		t: createT(interaction, "economy/slots"),
 		num: n => n.toLocaleString(interaction.guildLocale ?? "en-US"),
 	};
 
@@ -364,9 +364,10 @@ componentRouter.register(SLOTS_ID, async interaction => {
 
 	const [, userId, betText] = interaction.customId.split(":");
 
+	const t = createT(interaction, "economy/slots");
 	if (interaction.user.id !== userId) {
 		await interaction.reply({
-			content: await translateContext(interaction, "economy/slots:NOT_YOURS"),
+			content: await t("NOT_YOURS"),
 			flags: MessageFlags.Ephemeral,
 		});
 		return;

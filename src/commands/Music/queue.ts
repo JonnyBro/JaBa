@@ -1,5 +1,5 @@
-import { convertTime, editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
-import { formatDuration, formatPlayerSettings, formatTrack, Translate } from "@/helpers/music/music.js";
+import { convertTime, createT, editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { formatDuration, formatPlayerSettings, formatTrack } from "@/helpers/music/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import {
@@ -76,7 +76,7 @@ const buildNotPlaying = async (interaction: Interaction) => ({
 });
 
 async function buildQueuePage(interaction: Interaction, player: Player, page: number) {
-	const t: Translate = (key, args) => translateContext(interaction, key, args);
+	const t = createT(interaction, "music/queue");
 
 	const current = player.queue.current!;
 	const tracks = player.queue.tracks as Track[];
@@ -95,11 +95,9 @@ async function buildQueuePage(interaction: Interaction, player: Player, page: nu
 		? formatDuration(current)
 		: `${progressBar(player.position, current.info.duration)} \`${convertTime(player.position)} / ${duration}\``;
 
-	const status = player.paused
-		? `⏸️ ${await t("music/queue:PAUSED")}`
-		: `▶️ ${await t("music/queue:CURRENTLY_PLAYING")}`;
+	const status = player.paused ? `⏸️ ${await t("PAUSED")}` : `▶️ ${await t("CURRENTLY_PLAYING")}`;
 
-	const container = createContainer().addTextDisplayComponents(createText(`## ${await t("music/queue:QUEUE")}`));
+	const container = createContainer().addTextDisplayComponents(createText(`## ${await t("QUEUE")}`));
 
 	addTextWithThumbnail(
 		container,
@@ -112,9 +110,7 @@ async function buildQueuePage(interaction: Interaction, player: Player, page: nu
 
 	container
 		.addSeparatorComponents(createSeparator())
-		.addTextDisplayComponents(
-			createText(`**${await t("music/queue:NEXT")}:**\n${lines.join("\n") || (await t("music/queue:NO_QUEUE"))}`),
-		)
+		.addTextDisplayComponents(createText(`**${await t("NEXT")}:**\n${lines.join("\n") || (await t("NO_QUEUE"))}`))
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(createText(await formatPlayerSettings(player, t)))
 		.addActionRowComponents(
@@ -126,7 +122,7 @@ async function buildQueuePage(interaction: Interaction, player: Player, page: nu
 		)
 		.addTextDisplayComponents(
 			createFooter(
-				`${await t("common:PAGE")} ${page + 1}/${pages} | ${await t("music/queue:TOTAL", {
+				`${await t("common:PAGE")} ${page + 1}/${pages} | ${await t("TOTAL", {
 					count: tracks.length,
 					time: convertTime(totalDuration),
 				})}`,

@@ -1,5 +1,5 @@
 import { giveCredits, takeCredits, updateMember } from "@/helpers/economy/economy.js";
-import { getNoun, translateContext } from "@/helpers/functions.js";
+import { createT, getNoun, translateContext } from "@/helpers/functions.js";
 import { IMemberSchema } from "@/models/MemberModel.js";
 import ShopItemModel, { IShopItemSchema, ShopEffect } from "@/models/ShopItemModel.js";
 import TempRoleModel from "@/models/TempRoleModel.js";
@@ -239,16 +239,16 @@ export const formatDuration = async (context: Interaction, ms: number) => {
 };
 
 export const describeType = async (context: Interaction, item: ShopItem) => {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(context, key, args);
+	const t = createT(context, "economy/shop");
 	const role = item.roleId ? `<@&${item.roleId}>` : "?";
 	const duration = item.duration ? await formatDuration(context, item.duration) : "";
 
-	if (item.type === "role") return t("economy/shop:TYPE_ROLE", { role });
-	if (item.type === "temp_role") return t("economy/shop:TYPE_TEMP_ROLE", { role, duration });
-	if (item.type === "item") return t("economy/shop:TYPE_ITEM");
+	if (item.type === "role") return t("TYPE_ROLE", { role });
+	if (item.type === "temp_role") return t("TYPE_TEMP_ROLE", { role, duration });
+	if (item.type === "item") return t("TYPE_ITEM");
 
-	return t("economy/shop:TYPE_CONSUMABLE", {
-		effect: await t(`economy/shop:EFFECTS:${item.effect}`),
+	return t("TYPE_CONSUMABLE", {
+		effect: await t(`EFFECTS:${item.effect}`),
 		duration,
 	});
 };

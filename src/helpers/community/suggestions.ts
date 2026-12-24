@@ -1,4 +1,4 @@
-import { replyError, replySuccess, translateContext } from "@/helpers/functions.js";
+import { createT, replyError, replySuccess, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import SuggestionModel, { ISuggestionSchema, SUGGESTION_STATUSES, SuggestionStatus } from "@/models/SuggestionModel.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -51,9 +51,6 @@ const VOTING: SuggestionStatus[] = ["open", "considered"];
 
 type Suggestion = Pick<ISuggestionSchema, Exclude<keyof ISuggestionSchema, "createdAt">>;
 
-const t = ({ guildId }: Pick<Suggestion, "guildId">, key: string, args?: Record<string, unknown>) =>
-	translateContext(guildId, `general/suggest:${key}`, args);
-
 const getSettings = async (guildId: string) => (await useClient().getGuildSettings(guildId)).plugins.suggestions;
 
 export const countVotes = ({ votes }: Pick<Suggestion, "votes">) => {
@@ -64,14 +61,17 @@ export const countVotes = ({ votes }: Pick<Suggestion, "votes">) => {
 };
 
 const statusLabel = async (suggestion: Suggestion, status = suggestion.status) =>
-	`${STATUSES[status].emoji} ${await t(suggestion, `STATUS:${status}`)}`;
+	`${STATUSES[status].emoji} ${await translateContext(suggestion.guildId, `general/suggest:STATUS:${status}`)}`;
 
-const responseText = async (suggestion: Suggestion) =>
-	`**${await t(suggestion, "RESPONSE", { user: `<@${suggestion.respondedBy}>` })}**\n${suggestion.response}`;
+const responseText = async (suggestion: Suggestion) => {
+	const t = createT(suggestion.guildId, "general/suggest");
+	return `**${await t("RESPONSE", { user: `<@${suggestion.respondedBy}>` })}**\n${suggestion.response}`;
+};
 
 const renderSuggestion = async (suggestion: Suggestion) => {
 	const { up, down } = countVotes(suggestion);
-	const byline = await t(suggestion, "AUTHOR", { user: `<@${suggestion.authorId}>` });
+	const t = createT(suggestion.guildId, "general/suggest");
+	const byline = await t("AUTHOR", { user: `<@${suggestion.authorId}>` });
 	const canVote = VOTING.includes(suggestion.status);
 	const id = `${SUGGESTION_ID}:${suggestion._id.toString()}`;
 	const author = await useClient()
@@ -81,7 +81,7 @@ const renderSuggestion = async (suggestion: Suggestion) => {
 	const container = addTextWithThumbnail(
 		createContainer(STATUSES[suggestion.status].color),
 		[
-			`### 💡 ${await t(suggestion, "TITLE", { number: suggestion.number })}`,
+			`### 💡 ${await t("TITLE", { number: suggestion.number })}`,
 			`-# ${byline} | ${await statusLabel(suggestion)}`,
 		].join("\n"),
 		author?.displayAvatarURL(),
@@ -105,15 +105,15 @@ const renderSuggestion = async (suggestion: Suggestion) => {
 			new MenuActionItemBuilder()
 				.setCustomId(`${id}:${status}`)
 				.setEmoji({ name: STATUSES[status].emoji })
-				.setLabel(await t(suggestion, `STATUS:${status}`)),
+				.setLabel(await t(`STATUS:${status}`)),
 		),
 	);
 	const deleteItem = new MenuActionItemBuilder()
 		.setCustomId(`${id}:delete`)
 		.setEmoji({ name: "🗑️" })
-		.setLabel(await t(suggestion, "DELETE"))
+		.setLabel(await t("DELETE"))
 		.setStyle(MenuActionItemStyle.Danger);
-	const staffLabel = await t(suggestion, "MENU_STATUS");
+	const staffLabel = await t("MENU_STATUS");
 
 	container.addSeparatorComponents(createSeparator()).addActionRowComponents(
 		new ActionRowBuilder<ButtonBuilder | OverflowMenuBuilder>().addComponents(
@@ -178,6 +178,7 @@ export const createSuggestion = async (guild: Guild, authorId: string, text: str
 
 	const suggestion = await saveSuggestion({ guildId: guild.id, channelId: channel.id, authorId, text });
 
+	const t = createT(suggestion.guildId, "general/suggest");
 	try {
 		const message = await channel.send(await renderSuggestion(suggestion));
 		await SuggestionModel.updateOne({ _id: suggestion._id }, { messageId: message.id });
@@ -185,7 +186,7 @@ export const createSuggestion = async (guild: Guild, authorId: string, text: str
 		if (settings.threads)
 			await message
 				.startThread({
-					name: await t(suggestion, "TITLE", { number: suggestion.number }),
+					name: await t("TITLE", { number: suggestion.number }),
 					autoArchiveDuration: ThreadAutoArchiveDuration.OneWeek,
 				})
 				.catch(error => logger.warn(`[Suggestions] Can't start a thread in ${guild.id}:`, error.message));
@@ -199,7 +200,8 @@ export const createSuggestion = async (guild: Guild, authorId: string, text: str
 
 const notifyAuthor = async (guild: Guild, suggestion: Suggestion) => {
 	const status = await statusLabel(suggestion);
-	const text = await t(suggestion, "DM", { number: suggestion.number, guild: guild.name, status });
+	const t = createT(suggestion.guildId, "general/suggest");
+	const text = await t("DM", { number: suggestion.number, guild: guild.name, status });
 	const lines = [text, suggestion.response && (await responseText(suggestion)), suggestionUrl(suggestion)];
 	const container = createContainer(STATUSES[suggestion.status].color).addTextDisplayComponents(
 		createText(lines.filter(Boolean).join("\n\n")),
@@ -275,13 +277,12 @@ const askResponse = async (interaction: Click, suggestion: Suggestion, status: S
 		.setRequired(false);
 	if (suggestion.response) input.setValue(suggestion.response);
 
+	const t = createT(suggestion.guildId, "general/suggest");
 	await interaction.showModal(
 		new ModalBuilder()
 			.setCustomId(modalId)
-			.setTitle(await t(suggestion, `STATUS:${status}`))
-			.addLabelComponents(
-				new LabelBuilder().setLabel(await t(suggestion, "RESPONSE_LABEL")).setTextInputComponent(input),
-			),
+			.setTitle(await t(`STATUS:${status}`))
+			.addLabelComponents(new LabelBuilder().setLabel(await t("RESPONSE_LABEL")).setTextInputComponent(input)),
 	);
 
 	const submitted = await interaction

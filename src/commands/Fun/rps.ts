@@ -1,10 +1,4 @@
-import {
-	editReplyError,
-	getLocalizations,
-	getLocalizedDesc,
-	randomNum,
-	translateContext,
-} from "@/helpers/functions.js";
+import { createT, editReplyError, getLocalizations, getLocalizedDesc, randomNum } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import useClient from "@/utils/use-client.js";
@@ -68,14 +62,14 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	const move = interaction.options.getString("move", true) as Move;
 	const opponent = interaction.options.getUser("user");
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
-	const moveName = async (m: Move) => `${EMOJI[m]} ${await t(`fun/rps:MOVES:${m}`)}`;
+	const t = createT(interaction, "fun/rps");
+	const moveName = async (m: Move) => `${EMOJI[m]} ${await t(`MOVES:${m}`)}`;
 
 	if (!opponent) {
 		const botMove = MOVES[randomNum(0, 2)];
 
 		await interaction.editReply(
-			await t(`fun/rps:BOT_${outcome(move, botMove).toUpperCase()}`, {
+			await t(`BOT_${outcome(move, botMove).toUpperCase()}`, {
 				move: await moveName(move),
 				bot: await moveName(botMove),
 			}),
@@ -91,19 +85,19 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 			new ButtonBuilder()
 				.setCustomId(`${RPS_ID}:${m}`)
 				.setEmoji(EMOJI[m])
-				.setLabel(await t(`fun/rps:MOVES:${m}`))
+				.setLabel(await t(`MOVES:${m}`))
 				.setStyle(ButtonStyle.Secondary),
 		),
 	);
 	buttons.push(
 		new ButtonBuilder()
 			.setCustomId(`${RPS_ID}:decline`)
-			.setLabel(await t("fun/rps:DECLINE"))
+			.setLabel(await t("DECLINE"))
 			.setStyle(ButtonStyle.Danger),
 	);
 
 	const message = await interaction.editReply({
-		content: await t("fun/rps:CHALLENGE", { user: interaction.user.toString(), opponent: opponent.toString() }),
+		content: await t("CHALLENGE", { user: interaction.user.toString(), opponent: opponent.toString() }),
 		components: [new ActionRowBuilder<ButtonBuilder>().addComponents(buttons)],
 		allowedMentions: { users: [opponent.id] },
 	});
@@ -112,18 +106,18 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	setTimeout(async () => {
 		if (!challenges.delete(message.id)) return;
 
-		await interaction.editReply({ content: await t("fun/rps:EXPIRED"), components: [] }).catch(() => {});
+		await interaction.editReply({ content: await t("EXPIRED"), components: [] }).catch(() => {});
 	}, CHALLENGE_TIMEOUT);
 };
 
 componentRouter.register(RPS_ID, async interaction => {
 	if (!interaction.isButton()) return;
 
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "fun/rps");
 	const challenge = challenges.get(interaction.message.id);
 
 	if (!challenge) {
-		await interaction.update({ content: await t("fun/rps:EXPIRED"), components: [] });
+		await interaction.update({ content: await t("EXPIRED"), components: [] });
 		return;
 	}
 
@@ -133,7 +127,7 @@ componentRouter.register(RPS_ID, async interaction => {
 	if (action === "decline" && (interaction.user.id === opponentId || interaction.user.id === challengerId)) {
 		challenges.delete(interaction.message.id);
 		await interaction.update({
-			content: await t(interaction.user.id === challengerId ? "fun/rps:CANCELLED" : "fun/rps:DECLINED", {
+			content: await t(interaction.user.id === challengerId ? "CANCELLED" : "DECLINED", {
 				user: interaction.user.toString(),
 			}),
 			components: [],
@@ -143,7 +137,7 @@ componentRouter.register(RPS_ID, async interaction => {
 	}
 
 	if (interaction.user.id !== opponentId) {
-		await interaction.reply({ content: await t("fun/rps:NOT_YOURS"), flags: MessageFlags.Ephemeral });
+		await interaction.reply({ content: await t("NOT_YOURS"), flags: MessageFlags.Ephemeral });
 		return;
 	}
 
@@ -151,10 +145,10 @@ componentRouter.register(RPS_ID, async interaction => {
 
 	const move = action as Move;
 	const result = outcome(challenge.move, move);
-	const moveName = async (m: Move) => `${EMOJI[m]} ${await t(`fun/rps:MOVES:${m}`)}`;
+	const moveName = async (m: Move) => `${EMOJI[m]} ${await t(`MOVES:${m}`)}`;
 
 	await interaction.update({
-		content: await t(result === "draw" ? "fun/rps:PVP_DRAW" : "fun/rps:PVP_RESULT", {
+		content: await t(result === "draw" ? "PVP_DRAW" : "PVP_RESULT", {
 			challenger: `<@${challengerId}>`,
 			opponent: `<@${opponentId}>`,
 			challengerMove: await moveName(challenge.move),

@@ -1,4 +1,4 @@
-import { getUsername, shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, getUsername, shortenString, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import {
 	canCloseTicket,
@@ -12,7 +12,7 @@ import TicketModel from "@/models/TicketModel.js";
 import { createContainer, createSeparator, createText } from "@/utils/create-container.js";
 import {
 	ActionRowBuilder,
-	BaseInteraction,
+	Interaction,
 	ButtonBuilder,
 	ButtonStyle,
 	ChannelType,
@@ -32,9 +32,10 @@ export const data = {
 	once: false,
 };
 
-export async function run(interaction: BaseInteraction) {
+export async function run(interaction: Interaction) {
 	if (!interaction.guild) return;
 
+	const t = createT(interaction, "tickets/ticketsembed");
 	if (interaction.isUserSelectMenu() && interaction.customId === ADD_USER_SELECT_ID) {
 		const ticket = await getTicket(interaction.channel);
 		if (!ticket) return;
@@ -47,10 +48,8 @@ export async function run(interaction: BaseInteraction) {
 		}
 
 		const lines = [
-			added.length &&
-				(await translateContext(interaction, "tickets/ticket:ADD_DONE", { user: added.join(", ") })),
-			failed.length &&
-				(await translateContext(interaction, "tickets/ticket:ADD_FAILED", { user: failed.join(", ") })),
+			added.length && (await t("tickets/ticket:ADD_DONE", { user: added.join(", ") })),
+			failed.length && (await t("tickets/ticket:ADD_FAILED", { user: failed.join(", ") })),
 		];
 
 		await interaction.update({ content: lines.filter(Boolean).join("\n"), components: [] });
@@ -73,14 +72,14 @@ export async function run(interaction: BaseInteraction) {
 
 			const modalSubject = new TextInputBuilder()
 				.setCustomId("tickets_modal_subject")
-				.setLabel(await translateContext(interaction, "tickets/ticketsembed:MODAL_SUBJECT_TITLE"))
+				.setLabel(await t("MODAL_SUBJECT_TITLE"))
 				.setStyle(TextInputStyle.Short)
 				.setRequired(true)
 				.setMinLength(3)
 				.setMaxLength(100);
 			const modalInput = new TextInputBuilder()
 				.setCustomId("tickets_modal_input")
-				.setLabel(await translateContext(interaction, "tickets/ticketsembed:MODAL_INPUT_TITLE"))
+				.setLabel(await t("MODAL_INPUT_TITLE"))
 				.setStyle(TextInputStyle.Paragraph)
 				.setRequired(true)
 				.setMinLength(3)
@@ -91,7 +90,7 @@ export async function run(interaction: BaseInteraction) {
 
 			const modal = new ModalBuilder()
 				.setCustomId("tickets_modal")
-				.setTitle(await translateContext(interaction, "tickets/ticketsembed:MODAL_TITLE"))
+				.setTitle(await t("MODAL_TITLE"))
 				.addComponents(modalRow1, modalRow2);
 
 			await interaction.showModal(modal);
@@ -106,7 +105,7 @@ export async function run(interaction: BaseInteraction) {
 				const desc = submitted.fields.getTextInputValue("tickets_modal_input");
 
 				submitted.reply({
-					content: await translateContext(interaction, "tickets/ticketsembed:SUCCESS_TICKET"),
+					content: await t("SUCCESS_TICKET"),
 					flags: MessageFlags.Ephemeral,
 				});
 
@@ -132,14 +131,14 @@ export async function run(interaction: BaseInteraction) {
 					new ButtonBuilder()
 						.setCustomId("tickets_adduser")
 						.setStyle(ButtonStyle.Primary)
-						.setLabel(await translateContext(interaction, "tickets/ticketsembed:ADD_USER")),
+						.setLabel(await t("ADD_USER")),
 					new ButtonBuilder()
 						.setCustomId("tickets_closeticket")
 						.setStyle(ButtonStyle.Danger)
-						.setLabel(await translateContext(interaction, "tickets/ticketsembed:CLOSE_TICKET")),
+						.setLabel(await t("CLOSE_TICKET")),
 				];
 
-				const author = await translateContext(interaction, "tickets/ticketsembed:TICKET_AUTHOR", {
+				const author = await t("TICKET_AUTHOR", {
 					user: interaction.user.toString(),
 					time: Math.floor(Date.now() / 1_000),
 				});
@@ -185,14 +184,14 @@ export async function run(interaction: BaseInteraction) {
 
 			if (member.id !== ticket.authorId && !(await isTicketStaff(member))) {
 				await interaction.reply({
-					content: await translateContext(interaction, "tickets/ticket:NO_PERMISSION"),
+					content: await t("tickets/ticket:NO_PERMISSION"),
 					flags: MessageFlags.Ephemeral,
 				});
 				break;
 			}
 
 			await interaction.reply({
-				content: await translateContext(interaction, "tickets/ticketsembed:ADD_USER_RES"),
+				content: await t("ADD_USER_RES"),
 				components: [
 					new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(
 						new UserSelectMenuBuilder().setCustomId(ADD_USER_SELECT_ID).setMinValues(1).setMaxValues(5),
@@ -210,24 +209,24 @@ export async function run(interaction: BaseInteraction) {
 
 			if (!(await canCloseTicket(interaction.member as GuildMember, ticket))) {
 				await interaction.reply({
-					content: await translateContext(interaction, "tickets/ticket:NO_PERMISSION"),
+					content: await t("tickets/ticket:NO_PERMISSION"),
 					flags: MessageFlags.Ephemeral,
 				});
 				break;
 			}
 
 			const confirm = await interaction.reply({
-				content: await translateContext(interaction, "tickets/ticketsembed:CLOSE_TICKET_CONFIRM"),
+				content: await t("CLOSE_TICKET_CONFIRM"),
 				components: [
 					new ActionRowBuilder<ButtonBuilder>().addComponents(
 						new ButtonBuilder()
 							.setCustomId("tickets_close_yes")
 							.setStyle(ButtonStyle.Danger)
-							.setLabel(await translateContext(interaction, "common:YES")),
+							.setLabel(await t("common:YES")),
 						new ButtonBuilder()
 							.setCustomId("tickets_close_no")
 							.setStyle(ButtonStyle.Secondary)
-							.setLabel(await translateContext(interaction, "common:NO")),
+							.setLabel(await t("common:NO")),
 					),
 				],
 				flags: MessageFlags.Ephemeral,
@@ -244,7 +243,7 @@ export async function run(interaction: BaseInteraction) {
 			}
 
 			await button.update({
-				content: await translateContext(interaction, "tickets/ticket:CLOSE_DONE"),
+				content: await t("tickets/ticket:CLOSE_DONE"),
 				components: [],
 			});
 			await closeTicket(ticket.thread, interaction.user);

@@ -7,6 +7,7 @@ import {
 } from "@/helpers/commands.js";
 import {
 	capitalizeString,
+	createT,
 	editReplyError,
 	getLocalizedDesc,
 	shortenString,
@@ -101,7 +102,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 };
 
 async function buildCategories(interaction: Interaction) {
-	const contextTitle = `**${await translateContext(interaction, "general/help:CONTEXT_MENU")}**`;
+	const t = createT(interaction, "general/help");
+	const contextTitle = `**${await t("CONTEXT_MENU")}**`;
 
 	const categories = await Promise.all(
 		Array.from(groupByCategory(), async ([category, cmds]) => ({
@@ -139,14 +141,14 @@ async function buildCategories(interaction: Interaction) {
 }
 
 async function buildCategoryPanel(interaction: Interaction) {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "general/help");
 
 	const items = (await buildCategories(interaction)).map(({ label, text }) =>
 		new CollapsibleItemBuilder().setLabel(label).addTextDisplayComponents(createText(text)),
 	);
 
 	const container = createContainer()
-		.addTextDisplayComponents(createText(`## ${await t("general/help:TITLE", { name: client.user.username })}`))
+		.addTextDisplayComponents(createText(`## ${await t("TITLE", { name: client.user.username })}`))
 		.addCollapsibleComponents(new CollapsibleBuilder().addItems(items));
 
 	const dashboardUrl = client.configService.get<string>("DASHBOARD_URL");
@@ -154,14 +156,14 @@ async function buildCategoryPanel(interaction: Interaction) {
 		container.addActionRowComponents(
 			new ActionRowBuilder<ButtonBuilder>().addComponents(
 				new ButtonBuilder()
-					.setLabel(await t("general/help:DASHBOARD"))
+					.setLabel(await t("DASHBOARD"))
 					.setEmoji("🌐")
 					.setStyle(ButtonStyle.Link)
 					.setURL(`${dashboardUrl.replace(/\/$/, "")}/commands`),
 			),
 		);
 
-	container.addTextDisplayComponents(createFooter(await t("general/help:INFO")));
+	container.addTextDisplayComponents(createFooter(await t("INFO")));
 
 	return toV2(container);
 }
@@ -174,8 +176,8 @@ const toCodeLines = (text: string, prefix: string) =>
 		.join("\n");
 
 async function getUsageLines(interaction: Interaction, cmd: Command, displayName: string) {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
-	const title = `**${await t("general/help:FIELD_USAGE")}**`;
+	const t = createT(interaction, "general/help");
+	const title = `**${await t("FIELD_USAGE")}**`;
 
 	if (isContextCommand(cmd)) {
 		const key =
@@ -193,13 +195,13 @@ async function getUsageLines(interaction: Interaction, cmd: Command, displayName
 		title,
 		toCodeLines(await t(`${namespace}:USAGE`), `/${name} `) || (await t("misc:NO_ARGS")),
 		"",
-		`**${await t("general/help:FIELD_EXAMPLES")}**`,
+		`**${await t("FIELD_EXAMPLES")}**`,
 		toCodeLines(await t(`${namespace}:EXAMPLES`), "/") || `\`/${name}\``,
 	];
 }
 
 async function buildCommandHelp(interaction: Interaction, cmd: Command) {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "general/help");
 	const category = getCategoryFromPath(cmd.filePath);
 	const displayName = await getDisplayName(interaction, cmd);
 
@@ -207,7 +209,7 @@ async function buildCommandHelp(interaction: Interaction, cmd: Command) {
 	const permissions = cmd.data.default_member_permissions
 		? new PermissionsBitField(BigInt(cmd.data.default_member_permissions)).toArray()
 		: [];
-	const context = await t(guildOnly ? "general/help:GUILD_ONLY" : "general/help:NOT_GUILD_ONLY");
+	const context = await t(guildOnly ? "GUILD_ONLY" : "NOT_GUILD_ONLY");
 	const usageLines = await getUsageLines(interaction, cmd, displayName);
 
 	const container = createContainer()
@@ -226,8 +228,8 @@ async function buildCommandHelp(interaction: Interaction, cmd: Command) {
 				[
 					...usageLines,
 					"",
-					`**${await t("general/help:FIELD_PERMISSIONS")}**`,
-					permissions.map(p => `\`${p}\``).join(", ") || (await t("general/help:NO_REQUIRED_PERMISSION")),
+					`**${await t("FIELD_PERMISSIONS")}**`,
+					permissions.map(p => `\`${p}\``).join(", ") || (await t("NO_REQUIRED_PERMISSION")),
 				].join("\n"),
 			),
 		)

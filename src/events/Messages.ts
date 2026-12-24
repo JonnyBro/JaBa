@@ -1,4 +1,4 @@
-import { getUsername, replyError, translateContext } from "@/helpers/functions.js";
+import { createT, getUsername, replyError } from "@/helpers/functions.js";
 import { addXp, handleLevelUp, rollXp } from "@/helpers/community/levels.js";
 import logger from "@/helpers/logger.js";
 import { addMessageContent } from "@/helpers/messages/message-copy.js";
@@ -80,6 +80,7 @@ const handleLinkQuote = async (message: Message) => {
 	const { guildId, channelId, messageId } = matches[0].groups || {};
 	if (!guildId || !channelId || !messageId) return;
 
+	const t = createT(message, "misc");
 	try {
 		const guild = client.guilds.cache.get(guildId) || (await client.guilds.fetch(guildId).catch(() => null));
 		if (!guild) return;
@@ -93,8 +94,8 @@ const handleLinkQuote = async (message: Message) => {
 		if (!msg) return;
 
 		const sentAt = Math.floor(msg.createdTimestamp / 1000);
-		const title = await translateContext(message, "misc:QUOTE_TITLE", { user: getUsername(msg.author) });
-		const sent = await translateContext(message, "misc:QUOTE_FOOTER");
+		const title = await t("QUOTE_TITLE", { user: getUsername(msg.author) });
+		const sent = await t("QUOTE_FOOTER");
 		const header = `### ${title}\n-# ${sent} <t:${sentAt}:f> | ${msg.channel}`;
 
 		const container = addTextWithThumbnail(createContainer(), header, msg.author.displayAvatarURL());
@@ -104,7 +105,7 @@ const handleLinkQuote = async (message: Message) => {
 		container.addActionRowComponents(
 			new ActionRowBuilder<ButtonBuilder>().addComponents(
 				new ButtonBuilder()
-					.setLabel(await translateContext(message, "misc:QUOTE_JUMP"))
+					.setLabel(await t("QUOTE_JUMP"))
 					.setStyle(ButtonStyle.Link)
 					.setURL(msg.url),
 				new ButtonBuilder()

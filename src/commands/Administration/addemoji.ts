@@ -1,4 +1,4 @@
-import { editReplyError, editReplySuccess, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import {
 	ApplicationCommandOptionType,
@@ -55,13 +55,14 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	)
 		return await editReplyError(interaction, "administration/addemoji:INVALID_LINK");
 
+	const t = createT(interaction, "administration/addemoji");
 	try {
 		const emoji = await interaction.guild?.emojis.create({ name, attachment });
 
 		if (!emoji)
 			return await editReplyError(interaction, "administration/addemoji:ERROR", {
 				name,
-				error: await translateContext(interaction, "misc:NO_BOT_PERMS"),
+				error: await t("misc:NO_BOT_PERMS"),
 			});
 
 		return await editReplySuccess(interaction, "administration/addemoji:SUCCESS", {

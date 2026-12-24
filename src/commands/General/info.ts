@@ -1,4 +1,4 @@
-import { formatReply, getLocalizedDesc, getNoun, getUsername, translateContext } from "@/helpers/functions.js";
+import { createT, formatReply, getLocalizedDesc, getNoun, getUsername } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import {
 	addTextWithThumbnail,
@@ -66,7 +66,7 @@ const MAX_ROLES = 10;
 const timestamp = (ms: number) => `<t:${Math.floor(ms / 1000)}:D> (<t:${Math.floor(ms / 1000)}:R>)`;
 
 async function getUserInfo(interaction: ChatInputCommandInteraction, member: GuildMember) {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "general/info");
 	const line = async (key: string, emoji: string, value: string) =>
 		`${formatReply(`**${await t(key)}:**`, emoji)} ${value}`;
 
@@ -76,8 +76,8 @@ async function getUserInfo(interaction: ChatInputCommandInteraction, member: Gui
 
 	const rolesText = roles.size
 		? roles.first(MAX_ROLES).join(", ") +
-			(roles.size > MAX_ROLES ? ` ${await t("general/info:MORE_ROLES", { count: roles.size - MAX_ROLES })}` : "")
-		: await t("general/info:NO_ROLE");
+			(roles.size > MAX_ROLES ? ` ${await t("MORE_ROLES", { count: roles.size - MAX_ROLES })}` : "")
+		: await t("NO_ROLE");
 
 	const container = createContainer(member.displayColor || undefined);
 
@@ -92,7 +92,7 @@ async function getUserInfo(interaction: ChatInputCommandInteraction, member: Gui
 		.addTextDisplayComponents(
 			createText(
 				[
-					await line("common:NICKNAME", "pencil", member.nickname || (await t("general/info:NO_NICKNAME"))),
+					await line("common:NICKNAME", "pencil", member.nickname || (await t("NO_NICKNAME"))),
 					await line("common:BOT", "bot", await t(member.user.bot ? "common:YES" : "common:NO")),
 					await line("common:COLOR", "color", `\`${member.displayHexColor}\``),
 				].join("\n"),
@@ -116,7 +116,7 @@ async function getUserInfo(interaction: ChatInputCommandInteraction, member: Gui
 }
 
 async function getServerInfo(interaction: ChatInputCommandInteraction) {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "general/info");
 	const line = async (key: string, emoji: string, value: string) =>
 		`${formatReply(`**${await t(key)}:**`, emoji)} ${value}`;
 	const count = async (n: number, nounKey: string) =>
@@ -146,12 +146,8 @@ async function getServerInfo(interaction: ChatInputCommandInteraction) {
 				[
 					await line("common:OWNER", "crown", owner.toString()),
 					await line("common:CREATED", "calendar", timestamp(guild.createdTimestamp)),
-					await line("general/info:BOOSTS", "boost", String(guild.premiumSubscriptionCount || 0)),
-					await line(
-						"general/info:AFK_CHANNEL",
-						"afk",
-						guild.afkChannel?.toString() || (await t("common:MISSING")),
-					),
+					await line("BOOSTS", "boost", String(guild.premiumSubscriptionCount || 0)),
+					await line("AFK_CHANNEL", "afk", guild.afkChannel?.toString() || (await t("common:MISSING"))),
 				].join("\n"),
 			),
 		)

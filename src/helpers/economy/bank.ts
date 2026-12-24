@@ -1,5 +1,5 @@
 import { transaction, updateMember } from "@/helpers/economy/economy.js";
-import { getUsername, translateContext } from "@/helpers/functions.js";
+import { createT, getUsername, translateContext } from "@/helpers/functions.js";
 import useClient from "@/utils/use-client.js";
 import { Guild, User } from "discord.js";
 
@@ -24,9 +24,10 @@ export const transferCredits = async (guild: Guild, from: User, to: User, credit
 		client.getMemberData(guild.id, from.id),
 		client.getMemberData(guild.id, to.id),
 	]);
+	const t = createT(guild, "economy/bank");
 	const [sent, got] = await Promise.all([
-		translateContext(guild, "economy/bank:TRANSFER_TO", { user: getUsername(to) }),
-		translateContext(guild, "economy/bank:TRANSFER_FROM", { user: getUsername(from) }),
+		t("TRANSFER_TO", { user: getUsername(to) }),
+		t("TRANSFER_FROM", { user: getUsername(from) }),
 	]);
 
 	const result = await updateMember(

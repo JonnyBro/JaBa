@@ -1,5 +1,5 @@
 import { formatCredits, giveCredits, updateMember } from "@/helpers/economy/economy.js";
-import { getXpForNextLevel, randomNum, translateContext } from "@/helpers/functions.js";
+import { createT, getXpForNextLevel, randomNum } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { XpSettings } from "@/models/GuildModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
@@ -69,12 +69,12 @@ export const handleLevelUp = async (
 	const { guild } = member;
 	const { levels } = (await useClient().getGuildSettings(guild.id)).plugins;
 	const reward = levels.rewards.find(r => r.level === level);
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(guild, key, args);
+	const t = createT(guild, "misc");
 
 	const gained: string[] = [];
 
 	if (reward?.credits) {
-		await giveCredits(memberRef, reward.credits, await t("misc:LEVEL_REWARD_TRANSACTION", { level }));
+		await giveCredits(memberRef, reward.credits, await t("LEVEL_REWARD_TRANSACTION", { level }));
 		recordCredits(guild.id, "levels", reward.credits);
 		gained.push(await formatCredits(guild, reward.credits));
 	}
@@ -99,12 +99,12 @@ export const handleLevelUp = async (
 	if (levels.mode === "off") return;
 
 	const lines = [
-		await t(levels.mode === "reply" && message ? "misc:LEVEL_UP" : "misc:LEVEL_UP_USER", {
+		await t(levels.mode === "reply" && message ? "LEVEL_UP" : "LEVEL_UP_USER", {
 			level,
 			user: member.toString(),
 		}),
 	];
-	if (gained.length) lines.push(`🎁 ${await t("misc:LEVEL_REWARD", { rewards: gained.join(", ") })}`);
+	if (gained.length) lines.push(`🎁 ${await t("LEVEL_REWARD", { rewards: gained.join(", ") })}`);
 
 	const content = lines.join("\n");
 

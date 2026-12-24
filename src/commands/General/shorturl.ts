@@ -1,4 +1,4 @@
-import { editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, getLocalizedDesc } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
@@ -54,9 +54,10 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		body: JSON.stringify({ destination: url }),
 	}).then(res => res.json());
 
+	const t = createT(interaction, "general/shorturl");
 	const container = createContainer().addTextDisplayComponents(
 		createText(`### ${res.url}`),
-		createText(`-# ${await translateContext(interaction, "common:DESTINATION")}: ${res.destination}`),
+		createText(`-# ${await t("common:DESTINATION")}: ${res.destination}`),
 	);
 
 	await interaction.editReply(containerMessage(container));

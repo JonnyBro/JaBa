@@ -1,4 +1,4 @@
-import { translateContext } from "@/helpers/functions.js";
+import { createT, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { COLORS, formatUser, getModLogChannel, postModLog, quote, timestamp } from "@/helpers/moderation/modlog.js";
 import { HoneypotAction, HoneypotChannel, HoneypotSettings } from "@/models/GuildModel.js";
@@ -30,9 +30,6 @@ const handling = new Set<string>();
 
 type WarningSettings = Pick<HoneypotSettings, "action" | "warningText">;
 
-const t = (guild: Guild, key: string, args?: Record<string, unknown>) =>
-	translateContext(guild, `honeypot:${key}`, args);
-
 export const getHoneypotSettings = async (guildId: string) =>
 	(await useClient().getGuildSettings(guildId)).plugins.honeypot;
 
@@ -54,7 +51,8 @@ const isExempt = (member: GuildMember) =>
 
 // Warnings
 export const buildWarning = async (guild: Guild, settings: WarningSettings) => {
-	const text = settings.warningText?.trim() || (await t(guild, `WARNING_${settings.action.toUpperCase()}`));
+	const t = createT(guild, "honeypot");
+	const text = settings.warningText?.trim() || (await t(`WARNING_${settings.action.toUpperCase()}`));
 
 	return containerMessage(createContainer(COLORS.red).addTextDisplayComponents(createText(text)));
 };
@@ -163,7 +161,7 @@ const deleteRecentMessages = async (guild: Guild, userId: string, hours: number)
 };
 
 const sendDm = async (member: GuildMember, settings: HoneypotSettings) => {
-	const text = await t(member.guild, `DM_${settings.action.toUpperCase()}`, {
+	const text = await translateContext(member.guild, `honeypot:DM_${settings.action.toUpperCase()}`, {
 		guild: member.guild.name,
 		date: timestamp(Date.now() + settings.timeoutMinutes * 60_000),
 	});
@@ -201,7 +199,8 @@ export const handleHoneypotMessage = async (message: Message<true>) => {
 	const canPunish = settings.action === "timeout" ? member.moderatable : member.bannable;
 	if (settings.dm && canPunish) await sendDm(member, settings);
 
-	const punished = await punish(member, settings, await t(guild, "REASON", { channel: message.channel.name }));
+	const t = createT(guild, "honeypot");
+	const punished = await punish(member, settings, await t("REASON", { channel: message.channel.name }));
 	await deleteRecentMessages(guild, member.id, settings.deleteHours);
 
 	const ends = timestamp(Date.now() + settings.timeoutMinutes * 60_000);
@@ -238,16 +237,17 @@ componentRouter.register(UNDO_ID, async interaction => {
 	const permission =
 		action === "timeout" ? PermissionsBitField.Flags.ModerateMembers : PermissionsBitField.Flags.BanMembers;
 
+	const t = createT(interaction, "honeypot");
 	if (!member.permissions.has(permission))
 		return void (await interaction.reply({
-			content: await translateContext(interaction, "honeypot:UNDO_NO_PERMISSION"),
+			content: await t("UNDO_NO_PERMISSION"),
 			flags: MessageFlags.Ephemeral,
 		}));
 
-	const reason = await t(guild, "UNDO_REASON", { user: interaction.user.username });
+	const reason = await t("UNDO_REASON", { user: interaction.user.username });
 	if (!(await undo(guild, action, userId, reason)))
 		return void (await interaction.reply({
-			content: await translateContext(interaction, "honeypot:UNDO_FAILED"),
+			content: await t("UNDO_FAILED"),
 			flags: MessageFlags.Ephemeral,
 		}));
 
@@ -258,7 +258,7 @@ componentRouter.register(UNDO_ID, async interaction => {
 			: [];
 	const by = formatUser(interaction.user);
 	lines.push(
-		await translateContext(guild, action === "softban" ? "modlog:HONEYPOT_MISTAKE" : "modlog:HONEYPOT_UNDONE", {
+		await t(action === "softban" ? "modlog:HONEYPOT_MISTAKE" : "modlog:HONEYPOT_UNDONE", {
 			user: by,
 		}),
 	);

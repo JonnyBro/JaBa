@@ -1,4 +1,4 @@
-import { getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc } from "@/helpers/functions.js";
 import languageMeta from "@/services/languages/language-meta.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -45,7 +45,7 @@ const flagEmoji = (locale: string) =>
 	String.fromCodePoint(...[...locale.split("-")[1].toUpperCase()].map(c => 0x1f1a5 + c.charCodeAt(0)));
 
 async function buildConfigPanel(interaction: Interaction) {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "administration/config");
 	const guild = interaction.guild!;
 	const guildData = await client.getGuildSettings(guild.id);
 
@@ -54,7 +54,7 @@ async function buildConfigPanel(interaction: Interaction) {
 
 	const languageSelect = new StringSelectMenuBuilder()
 		.setCustomId(`${CONFIG_PANEL_ID}:language`)
-		.setPlaceholder(await t("administration/config:LANGUAGE_PLACEHOLDER"))
+		.setPlaceholder(await t("LANGUAGE_PLACEHOLDER"))
 		.addOptions(
 			client.i18n.SupportedLanguages.map(locale => {
 				const meta = languageMeta.find(l => l.locale === locale)!;
@@ -71,7 +71,7 @@ async function buildConfigPanel(interaction: Interaction) {
 
 	const birthdaysSelect = new ChannelSelectMenuBuilder()
 		.setCustomId(`${CONFIG_PANEL_ID}:birthdays`)
-		.setPlaceholder(await t("administration/config:BIRTHDAYS_PLACEHOLDER"))
+		.setPlaceholder(await t("BIRTHDAYS_PLACEHOLDER"))
 		.setChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
 		.setMinValues(0)
 		.setMaxValues(1);
@@ -80,17 +80,13 @@ async function buildConfigPanel(interaction: Interaction) {
 
 	const container = createContainer();
 
-	addTextWithThumbnail(
-		container,
-		`## ${guild.name}\n-# ${await t("administration/config:SETTINGS")}`,
-		guild.iconURL({ size: 256 }),
-	);
+	addTextWithThumbnail(container, `## ${guild.name}\n-# ${await t("SETTINGS")}`, guild.iconURL({ size: 256 }));
 
 	container
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(
 			createText(
-				`**${await t("administration/config:LANGUAGE")}**\n${
+				`**${await t("LANGUAGE")}**\n${
 					lang ? `${flagEmoji(lang.locale)} ${lang.nativeName}` : guildData.language
 				}`,
 			),
@@ -99,9 +95,7 @@ async function buildConfigPanel(interaction: Interaction) {
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(
 			createText(
-				`**${await t("administration/config:BIRTHDAYS")}**\n${
-					birthdays ? `<#${birthdays}>` : `*${await t("common:DISABLED")}*`
-				}`,
+				`**${await t("BIRTHDAYS")}**\n${birthdays ? `<#${birthdays}>` : `*${await t("common:DISABLED")}*`}`,
 			),
 		)
 		.addActionRowComponents(new ActionRowBuilder<ChannelSelectMenuBuilder>().addComponents(birthdaysSelect))
@@ -116,9 +110,10 @@ async function buildConfigPanel(interaction: Interaction) {
 componentRouter.register(CONFIG_PANEL_ID, async interaction => {
 	if (!interaction.isStringSelectMenu() && !interaction.isChannelSelectMenu()) return;
 
+	const t = createT(interaction, "administration/config");
 	if (!interaction.memberPermissions?.has(PermissionsBitField.Flags.ManageGuild)) {
 		await interaction.reply({
-			content: await translateContext(interaction, "misc:CANT_YOU"),
+			content: await t("misc:CANT_YOU"),
 			flags: MessageFlags.Ephemeral,
 		});
 

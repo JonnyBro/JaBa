@@ -1,5 +1,5 @@
 import { cooldownTime, formatCredits } from "@/helpers/economy/economy.js";
-import { getLocalizedDesc, progressBar, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc, progressBar, translateContext } from "@/helpers/functions.js";
 import {
 	buyPet,
 	cleanPetName,
@@ -55,15 +55,16 @@ export const data: CommandData = {
 	options: [],
 };
 
-const t = (interaction: Interaction, key: string, args?: Record<string, unknown>) =>
-	translateContext(interaction, `economy/pets:${key}`, args);
-
 const getMember = (interaction: Interaction) => client.getMemberData(interaction.guildId!, interaction.user.id);
 
 const describeBonuses = async (interaction: Interaction, id: PetId) =>
-	(await Promise.all(petBonuses(id).map(([type, percent]) => t(interaction, `BONUSES:${type}`, { percent })))).join(
-		", ",
-	);
+	(
+		await Promise.all(
+			petBonuses(id).map(([type, percent]) =>
+				translateContext(interaction, `economy/pets:BONUSES:${type}`, { percent }),
+			),
+		)
+	).join(", ");
 
 const finish = async (
 	interaction: Interaction,
@@ -73,7 +74,8 @@ const finish = async (
 ) => {
 	if (status) container.addSeparatorComponents(createSeparator()).addTextDisplayComponents(createText(status));
 
-	const cash = await t(interaction, "CASH", { credits: await formatCredits(interaction, money) });
+	const t = createT(interaction, "economy/pets");
+	const cash = await t("CASH", { credits: await formatCredits(interaction, money) });
 
 	return containerMessage(container.addTextDisplayComponents(createText(`-# ${cash}`)));
 };
@@ -82,19 +84,20 @@ const renderList = async (interaction: Interaction, status?: string) => {
 	const memberData = await getMember(interaction);
 	const active = currentPet(memberData)?.kind;
 
+	const t = createT(interaction, "economy/pets");
 	const pets = await Promise.all(
 		PET_IDS.map(async id => {
 			const { emoji, price, level } = PETS[id];
 			const owned = findPet(memberData, id);
 
-			let state = await t(interaction, id === active ? "ACTIVE" : "OWNED");
+			let state = await t(id === active ? "ACTIVE" : "OWNED");
 			if (!owned) state = await formatCredits(interaction, price);
-			if (!owned && memberData.level < level) state += `, ${await t(interaction, "LEVEL", { level })}`;
+			if (!owned && memberData.level < level) state += `, ${await t("LEVEL", { level })}`;
 
 			return {
 				id,
 				emoji,
-				name: owned?.name ?? (await t(interaction, `NAMES:${id}`)),
+				name: owned?.name ?? (await t(`NAMES:${id}`)),
 				bonuses: await describeBonuses(interaction, id),
 				state,
 			};
@@ -102,9 +105,7 @@ const renderList = async (interaction: Interaction, status?: string) => {
 	);
 
 	const container = createContainer()
-		.addTextDisplayComponents(
-			createText(`## 🐾 ${await t(interaction, "TITLE")}\n-# ${await t(interaction, "HINT")}`),
-		)
+		.addTextDisplayComponents(createText(`## 🐾 ${await t("TITLE")}\n-# ${await t("HINT")}`))
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(
 			createText(pets.map(pet => `${pet.emoji} **${pet.name}** | ${pet.state}\n-# ${pet.bonuses}`).join("\n")),
@@ -113,7 +114,7 @@ const renderList = async (interaction: Interaction, status?: string) => {
 			new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
 				new StringSelectMenuBuilder()
 					.setCustomId(PET_SELECT_ID)
-					.setPlaceholder(await t(interaction, "SELECT"))
+					.setPlaceholder(await t("SELECT"))
 					.addOptions(
 						pets.map(pet => ({
 							label: pet.name,
@@ -132,28 +133,29 @@ const renderOffer = async (interaction: Interaction, id: PetId, status?: string)
 	const memberData = await getMember(interaction);
 	const { emoji, price, level, food } = PETS[id];
 
+	const t = createT(interaction, "economy/pets");
 	const details = [
-		await t(interaction, "PRICE", { credits: await formatCredits(interaction, price) }),
-		await t(interaction, "BONUS", { bonus: await describeBonuses(interaction, id) }),
-		await t(interaction, "FOOD", { credits: await formatCredits(interaction, food) }),
-		level > 0 && (await t(interaction, "LEVEL_NOW", { level, current: memberData.level })),
+		await t("PRICE", { credits: await formatCredits(interaction, price) }),
+		await t("BONUS", { bonus: await describeBonuses(interaction, id) }),
+		await t("FOOD", { credits: await formatCredits(interaction, food) }),
+		level > 0 && (await t("LEVEL_NOW", { level, current: memberData.level })),
 	].filter(Boolean);
 
 	const container = createContainer()
-		.addTextDisplayComponents(createText(`## ${emoji} ${await t(interaction, `NAMES:${id}`)}`))
+		.addTextDisplayComponents(createText(`## ${emoji} ${await t(`NAMES:${id}`)}`))
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(createText(details.join("\n")))
 		.addActionRowComponents(
 			new ActionRowBuilder<ButtonBuilder>().addComponents(
 				new ButtonBuilder()
 					.setCustomId(`${PET_ID}:buy:${id}`)
-					.setLabel(await t(interaction, "BUY"))
+					.setLabel(await t("BUY"))
 					.setEmoji("🛒")
 					.setStyle(ButtonStyle.Success)
 					.setDisabled(memberData.level < level),
 				new ButtonBuilder()
 					.setCustomId(`${PET_ID}:list`)
-					.setLabel(await t(interaction, "BACK"))
+					.setLabel(await t("BACK"))
 					.setEmoji("⬅️")
 					.setStyle(ButtonStyle.Secondary),
 			),
@@ -165,16 +167,15 @@ const renderOffer = async (interaction: Interaction, id: PetId, status?: string)
 const renderPet = async (interaction: Interaction, pet: OwnedPet, money: number, status?: string) => {
 	const share = satiety(pet);
 
+	const t = createT(interaction, "economy/pets");
 	const details = [
-		`${progressBar(share)} ${await t(interaction, "SATIETY", { percent: Math.round(share * 100) })}`,
-		share
-			? await t(interaction, "HUNGRY_AT", { time: cooldownTime(pet.fedUntil) })
-			: await t(interaction, "HUNGRY_NOW"),
-		await t(interaction, "BONUS", { bonus: await describeBonuses(interaction, pet.kind) }),
+		`${progressBar(share)} ${await t("SATIETY", { percent: Math.round(share * 100) })}`,
+		share ? await t("HUNGRY_AT", { time: cooldownTime(pet.fedUntil) }) : await t("HUNGRY_NOW"),
+		await t("BONUS", { bonus: await describeBonuses(interaction, pet.kind) }),
 	];
 
 	const title = `## ${await petLabel(interaction, pet)}`;
-	const kind = pet.name && `-# ${await t(interaction, `NAMES:${pet.kind}`)}`;
+	const kind = pet.name && `-# ${await t(`NAMES:${pet.kind}`)}`;
 
 	const container = createContainer()
 		.addTextDisplayComponents(createText([title, kind].filter(Boolean).join("\n")))
@@ -184,22 +185,18 @@ const renderPet = async (interaction: Interaction, pet: OwnedPet, money: number,
 			new ActionRowBuilder<ButtonBuilder>().addComponents(
 				new ButtonBuilder()
 					.setCustomId(`${PET_ID}:feed:${pet.kind}`)
-					.setLabel(
-						isFull(pet)
-							? await t(interaction, "FULL")
-							: await t(interaction, "FEED", { price: feedPrice(pet) }),
-					)
+					.setLabel(isFull(pet) ? await t("FULL") : await t("FEED", { price: feedPrice(pet) }))
 					.setEmoji("🍖")
 					.setStyle(ButtonStyle.Success)
 					.setDisabled(isFull(pet)),
 				new ButtonBuilder()
 					.setCustomId(`${PET_ID}:rename:${pet.kind}`)
-					.setLabel(await t(interaction, "RENAME"))
+					.setLabel(await t("RENAME"))
 					.setEmoji("✏️")
 					.setStyle(ButtonStyle.Secondary),
 				new ButtonBuilder()
 					.setCustomId(`${PET_ID}:list`)
-					.setLabel(await t(interaction, "OTHERS"))
+					.setLabel(await t("OTHERS"))
 					.setEmoji("🐾")
 					.setStyle(ButtonStyle.Secondary),
 			),
@@ -220,12 +217,13 @@ const buy = async (interaction: ButtonInteraction, id: PetId) => {
 	// Already bought, for example in another copy of this message
 	if (findPet(memberData, id)) return renderList(interaction);
 
-	const pet = await t(interaction, `NAMES:${id}`);
-	if (await buyPet(memberData, id, await t(interaction, "TRANSACTION_BUY", { pet })))
-		return renderCurrent(interaction, `✅ ${await t(interaction, "BOUGHT")}`);
+	const t = createT(interaction, "economy/pets");
+	const pet = await t(`NAMES:${id}`);
+	if (await buyPet(memberData, id, await t("TRANSACTION_BUY", { pet })))
+		return renderCurrent(interaction, `✅ ${await t("BOUGHT")}`);
 
 	const credits = await formatCredits(interaction, PETS[id].price);
-	return renderOffer(interaction, id, `❌ ${await t(interaction, "NOT_ENOUGH", { credits })}`);
+	return renderOffer(interaction, id, `❌ ${await t("NOT_ENOUGH", { credits })}`);
 };
 
 const feed = async (interaction: ButtonInteraction, id: PetId) => {
@@ -234,15 +232,14 @@ const feed = async (interaction: ButtonInteraction, id: PetId) => {
 	if (!pet || isFull(pet)) return renderCurrent(interaction);
 
 	const price = feedPrice(pet);
-	const name = await t(interaction, `NAMES:${id}`);
-	const fed = await feedPet(memberData, pet, price, await t(interaction, "TRANSACTION_FEED", { pet: name }));
+	const t = createT(interaction, "economy/pets");
+	const name = await t(`NAMES:${id}`);
+	const fed = await feedPet(memberData, pet, price, await t("TRANSACTION_FEED", { pet: name }));
 
 	const credits = await formatCredits(interaction, price);
 	return renderCurrent(
 		interaction,
-		fed
-			? `✅ ${await t(interaction, "FED", { credits })}`
-			: `❌ ${await t(interaction, "NOT_ENOUGH", { credits })}`,
+		fed ? `✅ ${await t("FED", { credits })}` : `❌ ${await t("NOT_ENOUGH", { credits })}`,
 	);
 };
 
@@ -253,14 +250,15 @@ const rename = async (interaction: ButtonInteraction, id: PetId) => {
 	// Each click gets its own modal id, so an older modal can't pick up this one's submit
 	const modalId = `${PET_ID}_MODAL:${interaction.id}`;
 
+	const t = createT(interaction, "economy/pets");
 	await interaction.showModal(
 		new ModalBuilder()
 			.setCustomId(modalId)
-			.setTitle(await t(interaction, "RENAME"))
+			.setTitle(await t("RENAME"))
 			.addLabelComponents(
 				new LabelBuilder()
-					.setLabel(await t(interaction, "NAME"))
-					.setDescription(await t(interaction, "NAME_HINT"))
+					.setLabel(await t("NAME"))
+					.setDescription(await t("NAME_HINT"))
 					.setTextInputComponent(
 						new TextInputBuilder()
 							.setCustomId("name")

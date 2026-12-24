@@ -1,10 +1,4 @@
-import {
-	editReplyError,
-	editReplySuccess,
-	getLocalizations,
-	getLocalizedDesc,
-	translateContext,
-} from "@/helpers/functions.js";
+import { createT, editReplyError, editReplySuccess, getLocalizations, getLocalizedDesc } from "@/helpers/functions.js";
 import {
 	FILTERS,
 	FilterName,
@@ -50,7 +44,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	await toggleFilter(player, interaction.options.getString("name", true) as FilterName | "reset");
 	await updateNowPlaying(player);
 
-	const filters = await formatFilters(player, (key, args) => translateContext(interaction, key, args));
+	const t = createT(interaction, "music/filter");
+	const filters = await formatFilters(player, t);
 	if (!filters) return editReplySuccess(interaction, "music/filter:NONE");
 
 	await editReplySuccess(interaction, "music/filter:ACTIVE", { filters });

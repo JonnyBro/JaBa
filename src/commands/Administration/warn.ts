@@ -1,4 +1,4 @@
-import { editReplyError, getLocalizedDesc, shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, getLocalizedDesc, shortenString } from "@/helpers/functions.js";
 import {
 	addWarn,
 	canWarn,
@@ -81,7 +81,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const subcommand = interaction.options.getSubcommand();
 	await interaction.deferReply({ flags: subcommand === "add" ? undefined : MessageFlags.Ephemeral });
 
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "administration/warn");
 	const guild = interaction.guild!;
 	const user = interaction.options.getUser("user", true);
 
@@ -96,8 +96,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 		const outcomeKey = punished ? "administration/warn:LOG_PUNISHED" : "administration/warn:LOG_PUNISH_FAILED";
 		const lines = [
-			`⚠️ ${await t("administration/warn:ADDED", { user: target.toString(), count })}`,
-			`> ${reason ?? (await t("administration/warn:NO_REASON"))}`,
+			`⚠️ ${await t("ADDED", { user: target.toString(), count })}`,
+			`> ${reason ?? (await t("NO_REASON"))}`,
 			punishment && `-# ${await t(outcomeKey, { punishment })}`,
 		].filter(Boolean);
 
@@ -110,9 +110,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		const warn = await removeWarn(guild, interaction.options.getString("warn", true), interaction.user.id);
 		if (!warn || warn.userId !== user.id) return editReplyError(interaction, "administration/warn:NOT_FOUND");
 
-		return interaction.editReply(
-			`✅ ${await t("administration/warn:REMOVED", { id: shortId(warn), user: user.toString() })}`,
-		);
+		return interaction.editReply(`✅ ${await t("REMOVED", { id: shortId(warn), user: user.toString() })}`);
 	}
 
 	const [warns, settings] = await Promise.all([getWarns(guild.id, user.id), getWarnSettings(guild.id)]);
@@ -120,7 +118,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	const lines = await Promise.all(
 		warns.slice(0, LIST_SIZE).map(async warn => {
-			const reason = warn.reason ?? (await t("administration/warn:NO_REASON"));
+			const reason = warn.reason ?? (await t("NO_REASON"));
 			const time = `<t:${Math.floor(warn.createdAt.getTime() / 1000)}:R>`;
 			const line = `\`#${shortId(warn)}\` ${time} | ${shortenString(reason, 100)} | <@${warn.moderatorId}>`;
 
@@ -129,9 +127,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	);
 
 	const container = createContainer().addTextDisplayComponents(
-		createText(
-			`## ⚠️ ${user.username}\n-# ${await t("administration/warn:ACTIVE", { active, total: warns.length })}`,
-		),
+		createText(`## ⚠️ ${user.username}\n-# ${await t("ACTIVE", { active, total: warns.length })}`),
 	);
 	if (lines.length)
 		container.addSeparatorComponents(createSeparator()).addTextDisplayComponents(createText(lines.join("\n")));
@@ -148,7 +144,8 @@ export const autocompleteRun = async ({ interaction }: AutocompleteProps) => {
 		getWarnSettings(interaction.guildId!),
 	]);
 	const query = interaction.options.getFocused().toLowerCase();
-	const noReason = await translateContext(interaction, "administration/warn:NO_REASON");
+	const t = createT(interaction, "administration/warn");
+	const noReason = await t("NO_REASON");
 
 	await interaction.respond(
 		warns

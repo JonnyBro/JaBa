@@ -1,4 +1,4 @@
-import { getLocalizations, getNoun, replyError, shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizations, getNoun, replyError, shortenString } from "@/helpers/functions.js";
 import { parseDuration } from "@/helpers/duration.js";
 import { addRemind, isValidRemindDelay, MAX_REMINDS } from "@/helpers/reminds.js";
 import { REMIND_REPEATS } from "@/models/UserModel.js";
@@ -48,7 +48,7 @@ export const data = new ContextMenuCommandBuilder()
 
 export const run = async ({ interaction }: MessageContextCommandProps) => {
 	const locale = client.i18n.findLanguage(interaction.locale);
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args, { locale });
+	const t = createT(interaction, "general/remindme", { locale });
 	const target = interaction.targetMessage;
 
 	const presetLabel = async ({ amount, unit }: (typeof PRESETS)[number]) => {
@@ -68,9 +68,7 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 
 	const repeatOptions = await Promise.all(
 		REMIND_REPEATS.map(async repeat =>
-			new StringSelectMenuOptionBuilder()
-				.setLabel(await t(`general/remindme:REPEATS:${repeat}`))
-				.setValue(repeat),
+			new StringSelectMenuOptionBuilder().setLabel(await t(`REPEATS:${repeat}`)).setValue(repeat),
 		),
 	);
 
@@ -79,16 +77,16 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 	await interaction.showModal(
 		new ModalBuilder()
 			.setCustomId(modalId)
-			.setTitle(await t("general/remindme:CONTEXT_NAME"))
+			.setTitle(await t("CONTEXT_NAME"))
 			.addLabelComponents(
 				new LabelBuilder()
-					.setLabel(await t("general/remindme:MODAL_WHEN"))
+					.setLabel(await t("MODAL_WHEN"))
 					.setStringSelectMenuComponent(
 						new StringSelectMenuBuilder().setCustomId("preset").setOptions(options).setRequired(false),
 					),
 				new LabelBuilder()
-					.setLabel(await t("general/remindme:MODAL_CUSTOM"))
-					.setDescription(await t("general/remindme:MODAL_CUSTOM_HINT"))
+					.setLabel(await t("MODAL_CUSTOM"))
+					.setDescription(await t("MODAL_CUSTOM_HINT"))
 					.setTextInputComponent(
 						new TextInputBuilder()
 							.setCustomId("custom")
@@ -97,15 +95,15 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 							.setMaxLength(20)
 							.setRequired(false),
 					),
-				new LabelBuilder().setLabel(await t("general/remindme:MODAL_REPEAT")).setStringSelectMenuComponent(
+				new LabelBuilder().setLabel(await t("MODAL_REPEAT")).setStringSelectMenuComponent(
 					new StringSelectMenuBuilder()
 						.setCustomId("repeat")
-						.setPlaceholder(await t("general/remindme:NO_REPEAT"))
+						.setPlaceholder(await t("NO_REPEAT"))
 						.setOptions(repeatOptions)
 						.setRequired(false),
 				),
 				new LabelBuilder()
-					.setLabel(await t("general/remindme:MODAL_NOTE"))
+					.setLabel(await t("MODAL_NOTE"))
 					.setTextInputComponent(
 						new TextInputBuilder()
 							.setCustomId("note")
@@ -129,9 +127,7 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 		return replyError(submitted, "general/remindme:ERROR_TIME", null, { ephemeral: true, locale });
 
 	const note = submitted.fields.getTextInputValue("note").trim();
-	const quote = target.content.trim()
-		? shortenString(target.content.trim(), MAX_QUOTE)
-		: await t("general/remindme:NO_TEXT");
+	const quote = target.content.trim() ? shortenString(target.content.trim(), MAX_QUOTE) : await t("NO_TEXT");
 	const message = [note, `> **${escapeMarkdown(target.author.displayName)}:** ${quote.replace(/\n/g, "\n> ")}`]
 		.filter(Boolean)
 		.join("\n");
@@ -148,13 +144,13 @@ export const run = async ({ interaction }: MessageContextCommandProps) => {
 	if (!remind)
 		return replyError(submitted, "general/remindme:TOO_MANY", { max: MAX_REMINDS }, { ephemeral: true, locale });
 
-	const details = [`${await t("general/remindme:EMBED_TIME")} <t:${remind.sendAt}:R>`];
-	if (repeat) details.push(`🔁 ${await t(`general/remindme:REPEATS:${repeat}`)}`);
+	const details = [`${await t("EMBED_TIME")} <t:${remind.sendAt}:R>`];
+	if (repeat) details.push(`🔁 ${await t(`REPEATS:${repeat}`)}`);
 
 	await submitted.reply({
 		...containerMessage(
 			createContainer().addTextDisplayComponents(
-				createText(`## ⏰ ${await t("general/remindme:EMBED_SAVED")}`),
+				createText(`## ⏰ ${await t("EMBED_SAVED")}`),
 				createText(`-# ${details.join(" | ")}`),
 				createText(message),
 			),

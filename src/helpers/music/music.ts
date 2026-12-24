@@ -1,4 +1,11 @@
-import { capitalizeString, convertTime, shortenString, translateContext } from "@/helpers/functions.js";
+import {
+	capitalizeString,
+	convertTime,
+	createT,
+	shortenString,
+	translateContext,
+	Translate,
+} from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { notifyMusicChange } from "@/helpers/music/music-events.js";
 import { clearVoiceStatus, getVoiceStatusState, toggleVoiceStatus } from "@/helpers/music/voice-status.js";
@@ -38,8 +45,6 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 export const MUSIC_CONTROL_ID = "MUSIC_CTRL";
 export const MAX_VOLUME = 150;
-
-export type Translate = (key: string, args?: Record<string, unknown>) => Promise<string>;
 
 const NOW_PLAYING_KEY = "nowPlayingMessage";
 const AUTOPLAY_KEY = "autoplay";
@@ -488,7 +493,7 @@ export const formatPlayerSettings = async (player: Player, t: Translate) => {
 const buildNowPlaying = async (player: Player, track: Track) => {
 	const client = useClient();
 	const guild = client.guilds.cache.get(player.guildId)!;
-	const t: Translate = (key, args) => translateContext(guild, key, args);
+	const t = createT(guild, "music/play");
 
 	const requester = track.requester as User | { id?: string } | undefined;
 	const requesterMention =

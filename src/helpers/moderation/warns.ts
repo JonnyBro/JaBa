@@ -1,4 +1,4 @@
-import { translateContext } from "@/helpers/functions.js";
+import { createT, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { COLORS, postModLog } from "@/helpers/moderation/modlog.js";
 import { WarnRule, WarnSettings } from "@/models/GuildModel.js";
@@ -65,13 +65,13 @@ const punish = async (target: GuildMember, rule: WarnRule, reason: string) => {
 export const addWarn = async (target: GuildMember, moderatorId: string, reason: string | null) => {
 	const guild = target.guild;
 	const settings = await getWarnSettings(guild.id);
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(guild, key, args);
+	const t = createT(guild, "administration/warn");
 
 	const warn = (await WarnModel.create({ guildId: guild.id, userId: target.id, moderatorId, reason })).toObject();
 	const count = await WarnModel.countDocuments(activeFilter(guild.id, target.id, settings.expireDays));
 	const rule = settings.rules.find(r => r.count === count) ?? null;
 	const punishment = rule && (await describeRule(guild, rule));
-	const reasonText = reason ?? (await t("administration/warn:NO_REASON"));
+	const reasonText = reason ?? (await t("NO_REASON"));
 
 	// The DM goes first, after a kick or a ban the bot can't reach the member anymore
 	if (settings.dm)
@@ -79,9 +79,9 @@ export const addWarn = async (target: GuildMember, moderatorId: string, reason: 
 			.send(
 				message(
 					[
-						await t("administration/warn:DM", { server: guild.name, count }),
+						await t("DM", { server: guild.name, count }),
 						`> ${reasonText}`,
-						punishment && `-# ${await t("administration/warn:DM_PUNISHMENT", { punishment })}`,
+						punishment && `-# ${await t("DM_PUNISHMENT", { punishment })}`,
 					]
 						.filter(Boolean)
 						.join("\n"),
@@ -91,14 +91,14 @@ export const addWarn = async (target: GuildMember, moderatorId: string, reason: 
 
 	const punished = rule ? await punish(target, rule, `${count} warns: ${reasonText}`.slice(0, 512)) : false;
 
-	const added = await t("administration/warn:LOG_ADDED", {
+	const added = await t("LOG_ADDED", {
 		user: target.toString(),
 		moderator: `<@${moderatorId}>`,
 		count,
 	});
 	const outcome =
 		punishment &&
-		(await t(punished ? "administration/warn:LOG_PUNISHED" : "administration/warn:LOG_PUNISH_FAILED", {
+		(await t(punished ? "LOG_PUNISHED" : "LOG_PUNISH_FAILED", {
 			punishment,
 		}));
 

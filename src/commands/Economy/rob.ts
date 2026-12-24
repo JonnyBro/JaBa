@@ -1,12 +1,12 @@
 import { claimCooldown, cooldownTime, formatCredits, giveCredits, takeCredits } from "@/helpers/economy/economy.js";
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import {
+	createT,
 	editReplyError,
 	editReplySuccess,
 	getLocalizedDesc,
 	getUsername,
 	randomNum,
-	translateContext,
 } from "@/helpers/functions.js";
 import { petLabel, rollGuard } from "@/helpers/economy/pets.js";
 import { hasEffect } from "@/helpers/economy/shop.js";
@@ -71,7 +71,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	if (!(await claimCooldown(robber, "rob", Date.now() + cooldown)))
 		return editReplyError(interaction, "economy/rob:COOLDOWN", { time: cooldownTime(Date.now() + cooldown) });
 
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "economy/rob");
 
 	const guard = rollGuard(victim);
 	if (guard)
@@ -84,16 +84,10 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		const amount = Math.max(1, Math.floor((victim.money * randomNum(...STEAL_PERCENT)) / 100));
 
 		// The victim could have spent the money between the check and now
-		if (
-			!(await takeCredits(
-				victim,
-				amount,
-				await t("economy/rob:ROBBED_BY", { user: getUsername(interaction.user) }),
-			))
-		)
+		if (!(await takeCredits(victim, amount, await t("ROBBED_BY", { user: getUsername(interaction.user) }))))
 			return editReplyError(interaction, "economy/rob:ESCAPED", { user: target.toString() });
 
-		await giveCredits(robber, amount, await t("economy/rob:ROBBED_FROM", { user: getUsername(target) }));
+		await giveCredits(robber, amount, await t("ROBBED_FROM", { user: getUsername(target) }));
 
 		return editReplySuccess(interaction, "economy/rob:SUCCESS", {
 			user: target.toString(),
@@ -103,8 +97,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	const fine = Math.min(robber.money, Math.max(MIN_FINE, Math.floor((robber.money * rob.fine) / 100)));
 
-	if (await takeCredits(robber, fine, await t("economy/rob:FINE"))) {
-		await giveCredits(victim, fine, await t("economy/rob:COMPENSATION", { user: getUsername(interaction.user) }));
+	if (await takeCredits(robber, fine, await t("FINE"))) {
+		await giveCredits(victim, fine, await t("COMPENSATION", { user: getUsername(interaction.user) }));
 
 		return editReplyError(interaction, "economy/rob:CAUGHT", {
 			user: target.toString(),

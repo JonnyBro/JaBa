@@ -1,5 +1,5 @@
 import { formatCredits, giveCredits } from "@/helpers/economy/economy.js";
-import { getNoun, translateContext } from "@/helpers/functions.js";
+import { createT, getNoun, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { getShopItem, grantItem, itemLabel } from "@/helpers/economy/shop.js";
 import GiveawayModel, { IGiveawaySchema } from "@/models/GiveawayModel.js";
@@ -31,10 +31,11 @@ const MEMBERS_CHUNK = 100;
 
 type Giveaway = IGiveawaySchema;
 
-const t = (guildId: string, key: string, args?: Record<string, unknown>) => translateContext(guildId, key, args);
-
 const participantsWord = async (guildId: string, count: number) =>
-	getNoun(count, await Promise.all(["1", "2", "5"].map(form => t(guildId, `misc:NOUNS:MEMBERS:${form}`))));
+	getNoun(
+		count,
+		await Promise.all(["1", "2", "5"].map(form => translateContext(guildId, `misc:NOUNS:MEMBERS:${form}`))),
+	);
 
 const mentions = (ids: string[]) => ids.map(id => `<@${id}>`).join(", ");
 
@@ -43,20 +44,18 @@ export const renderGiveaway = async (giveaway: Giveaway, guild: Guild) => {
 	const endsAt = Math.floor(giveaway.endsAt.getTime() / 1000);
 	const item = giveaway.itemId ? await getShopItem(g, giveaway.itemId.toString()) : null;
 
-	const host = await t(g, "general/giveaway:HOST", { user: `<@${giveaway.hostId}>` });
-	const state = giveaway.ended
-		? await t(g, "general/giveaway:ENDED")
-		: await t(g, "general/giveaway:ENDS", { time: `<t:${endsAt}:R>` });
+	const t = createT(g, "general/giveaway");
+	const host = await t("HOST", { user: `<@${giveaway.hostId}>` });
+	const state = giveaway.ended ? await t("ENDED") : await t("ENDS", { time: `<t:${endsAt}:R>` });
 	const header = [`## 🎉 ${giveaway.prize}`, `-# ${host} | ${state}`];
 	const credits = await formatCredits(guild, giveaway.credits);
 
 	const details = [
-		`**${await t(g, "general/giveaway:WINNERS")}:** ${giveaway.winners}`,
-		giveaway.credits > 0 && `💰 ${await t(g, "general/giveaway:CREDITS_EACH", { credits })}`,
+		`**${await t("WINNERS")}:** ${giveaway.winners}`,
+		giveaway.credits > 0 && `💰 ${await t("CREDITS_EACH", { credits })}`,
 		item && `🎁 ${itemLabel(item)}`,
-		giveaway.requiredLevel > 0 && (await t(g, "general/giveaway:NEED_LEVEL", { level: giveaway.requiredLevel })),
-		giveaway.requiredRoleId &&
-			(await t(g, "general/giveaway:NEED_ROLE", { role: `<@&${giveaway.requiredRoleId}>` })),
+		giveaway.requiredLevel > 0 && (await t("NEED_LEVEL", { level: giveaway.requiredLevel })),
+		giveaway.requiredRoleId && (await t("NEED_ROLE", { role: `<@&${giveaway.requiredRoleId}>` })),
 	].filter(Boolean);
 
 	const container = createContainer()
@@ -68,11 +67,7 @@ export const renderGiveaway = async (giveaway: Giveaway, guild: Guild) => {
 		container
 			.addSeparatorComponents(createSeparator())
 			.addTextDisplayComponents(
-				createText(
-					giveaway.winnerIds.length
-						? `🏆 ${mentions(giveaway.winnerIds)}`
-						: await t(g, "general/giveaway:NO_WINNERS"),
-				),
+				createText(giveaway.winnerIds.length ? `🏆 ${mentions(giveaway.winnerIds)}` : await t("NO_WINNERS")),
 			);
 
 	const id = `${GIVEAWAY_ID}:${giveaway._id.toString()}`;
@@ -83,7 +78,7 @@ export const renderGiveaway = async (giveaway: Giveaway, guild: Guild) => {
 			new ButtonBuilder()
 				.setCustomId(`${id}:reroll`)
 				.setEmoji("🔁")
-				.setLabel(await t(g, "general/giveaway:REROLL"))
+				.setLabel(await t("REROLL"))
 				.setStyle(ButtonStyle.Secondary)
 				.setDisabled(giveaway.participants.length <= giveaway.winnerIds.length),
 		);
@@ -92,11 +87,11 @@ export const renderGiveaway = async (giveaway: Giveaway, guild: Guild) => {
 			new ButtonBuilder()
 				.setCustomId(`${id}:join`)
 				.setEmoji("🎉")
-				.setLabel(await t(g, "general/giveaway:JOIN"))
+				.setLabel(await t("JOIN"))
 				.setStyle(ButtonStyle.Success),
 			new ButtonBuilder()
 				.setCustomId(`${id}:end`)
-				.setLabel(await t(g, "general/giveaway:END"))
+				.setLabel(await t("END"))
 				.setStyle(ButtonStyle.Danger),
 		);
 
@@ -187,7 +182,7 @@ const pickWinners = async (guild: Guild, giveaway: Giveaway, count: number) => {
 
 const award = async (giveaway: Giveaway, winners: GuildMember[]) => {
 	const item = giveaway.itemId ? await getShopItem(giveaway.guildId, giveaway.itemId.toString()) : null;
-	const label = await t(giveaway.guildId, "general/giveaway:TRANSACTION", { prize: giveaway.prize });
+	const label = await translateContext(giveaway.guildId, "general/giveaway:TRANSACTION", { prize: giveaway.prize });
 
 	for (const member of winners)
 		try {
@@ -207,15 +202,12 @@ const announce = async (giveaway: Giveaway, guild: Guild, winners: GuildMember[]
 	const channel = await guild.channels.fetch(giveaway.channelId).catch(() => null);
 	if (!channel?.isSendable()) return;
 
-	const key = winners.length
-		? reroll
-			? "general/giveaway:REROLLED"
-			: "general/giveaway:CONGRATS"
-		: "general/giveaway:NOBODY";
+	const t = createT(guild.id, "general/giveaway");
+	const key = winners.length ? (reroll ? "REROLLED" : "CONGRATS") : "NOBODY";
 
 	await channel
 		.send({
-			content: `🎉 ${await t(guild.id, key, { users: mentions(winners.map(m => m.id)), prize: giveaway.prize })}`,
+			content: `🎉 ${await t(key, { users: mentions(winners.map(m => m.id)), prize: giveaway.prize })}`,
 			reply: giveaway.messageId ? { messageReference: giveaway.messageId, failIfNotExists: false } : undefined,
 			allowedMentions: { users: winners.map(m => m.id) },
 		})
@@ -331,29 +323,29 @@ const join = async (interaction: ButtonInteraction, giveaway: Giveaway) => {
 	const g = giveaway.guildId;
 	const member = interaction.member as GuildMember;
 
+	const t = createT(g, "general/giveaway");
 	if (giveaway.participants.includes(member.id)) {
 		await leaveGiveaway(giveaway, member.id);
 		await interaction.deferUpdate();
 		await updateParticipants(giveaway, interaction.guild!, interaction);
-		return ephemeral(interaction, await t(g, "general/giveaway:LEFT"));
+		return ephemeral(interaction, await t("LEFT"));
 	}
 
 	const barrier = await giveawayBarrier(giveaway, member);
 	if (barrier)
 		return ephemeral(
 			interaction,
-			await t(g, `general/giveaway:${barrier}_ERROR`, {
+			await t(`${barrier}_ERROR`, {
 				role: `<@&${giveaway.requiredRoleId}>`,
 				level: giveaway.requiredLevel,
 			}),
 		);
 
-	if (!(await joinGiveaway(giveaway, member.id)))
-		return ephemeral(interaction, await t(g, "general/giveaway:ALREADY_ENDED"));
+	if (!(await joinGiveaway(giveaway, member.id))) return ephemeral(interaction, await t("ALREADY_ENDED"));
 
 	await interaction.deferUpdate();
 	await updateParticipants(giveaway, interaction.guild!, interaction);
-	await ephemeral(interaction, await t(g, "general/giveaway:JOINED"));
+	await ephemeral(interaction, await t("JOINED"));
 };
 
 componentRouter.register(GIVEAWAY_ID, async interaction => {
@@ -364,25 +356,23 @@ componentRouter.register(GIVEAWAY_ID, async interaction => {
 
 	if (!giveaway) return ephemeral(interaction, await translateContext(interaction, "general/giveaway:NOT_FOUND"));
 
+	const t = createT(giveaway.guildId, "general/giveaway");
 	if (action === "join") {
-		if (giveaway.ended) return ephemeral(interaction, await t(giveaway.guildId, "general/giveaway:ALREADY_ENDED"));
+		if (giveaway.ended) return ephemeral(interaction, await t("ALREADY_ENDED"));
 		return join(interaction, giveaway);
 	}
 
-	if (!isGiveawayManager(interaction.member as GuildMember))
-		return ephemeral(interaction, await t(giveaway.guildId, "general/giveaway:MANAGERS_ONLY"));
+	if (!isGiveawayManager(interaction.member as GuildMember)) return ephemeral(interaction, await t("MANAGERS_ONLY"));
 
 	if (action === "end") {
 		await interaction.deferUpdate();
-		if (!(await endGiveaway(giveawayId, interaction)))
-			await ephemeral(interaction, await t(giveaway.guildId, "general/giveaway:ALREADY_ENDED"));
+		if (!(await endGiveaway(giveawayId, interaction))) await ephemeral(interaction, await t("ALREADY_ENDED"));
 		return;
 	}
 
 	if (action === "reroll") {
 		await interaction.deferUpdate();
 		const result = await rerollGiveaway(giveawayId, interaction);
-		if (result === "NO_ONE_LEFT")
-			await ephemeral(interaction, await t(giveaway.guildId, "general/giveaway:NO_ONE_LEFT"));
+		if (result === "NO_ONE_LEFT") await ephemeral(interaction, await t("NO_ONE_LEFT"));
 	}
 });

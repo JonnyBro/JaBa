@@ -1,7 +1,7 @@
 import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy/economy.js";
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { PROJECT_ROOT } from "@/constants/index.js";
-import { editReplyError, formatReply, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, formatReply, getLocalizedDesc } from "@/helpers/functions.js";
 import { currentJob, rollShift } from "@/helpers/economy/jobs.js";
 import { getPetBonus } from "@/helpers/economy/pets.js";
 import { hasEffect } from "@/helpers/economy/shop.js";
@@ -35,11 +35,12 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	const memberData = await client.getMemberData(interaction.guildId!, interaction.user.id);
 
+	const t = createT(interaction, "economy/work");
 	if (!memberData.cooldowns.work) {
 		const claimed = await claimCooldown(memberData, "work", Date.now() + FORM_COOLDOWN);
 		if (claimed)
 			return interaction.editReply({
-				content: await translateContext(interaction, "economy/work:FIRST_SHIFT"),
+				content: await t("FIRST_SHIFT"),
 				files: [new AttachmentBuilder(APPLICATION_FORM, { name: "job-application.webp" })],
 			});
 	}
@@ -49,7 +50,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const { earned, fee, message } = rollShift(job, work.pay, boosted ? BOOST_MULTIPLIER : 1);
 	const pet = await getPetBonus(interaction, memberData, "work", earned);
 	const pay = earned - fee + pet.bonus;
-	const label = await translateContext(interaction, "economy/work:TRANSACTION");
+	const label = await t("TRANSACTION");
 
 	const claimed = await claimCooldown(memberData, "work", Date.now() + work.cooldown * MINUTE, {
 		$inc: { money: pay },
@@ -63,18 +64,18 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	recordCredits(interaction.guildId!, "work", pay);
 
-	const content = await translateContext(interaction, `economy/work:SHIFTS:${job}:${message}`, {
+	const content = await t(`SHIFTS:${job}:${message}`, {
 		credits: await formatCredits(interaction, earned),
 	});
 
 	const lines = [formatReply(content, "success")];
-	if (boosted) lines.push(`-# ⚡ ${await translateContext(interaction, "economy/work:BOOSTED")}`);
+	if (boosted) lines.push(`-# ⚡ ${await t("BOOSTED")}`);
 	if (pet.line) lines.push(`-# ${pet.line}`);
 	if (fee) {
-		const name = await translateContext(interaction, `economy/jobs:FEES:${job}`);
+		const name = await t(`economy/jobs:FEES:${job}`);
 		const credits = await formatCredits(interaction, pay);
 
-		lines.push(`-# ${await translateContext(interaction, "economy/work:FEE", { name, fee, credits })}`);
+		lines.push(`-# ${await t("FEE", { name, fee, credits })}`);
 	}
 
 	await interaction.editReply({ content: lines.join("\n") });

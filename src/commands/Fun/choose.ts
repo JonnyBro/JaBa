@@ -1,4 +1,4 @@
-import { getLocalizedDesc, randomNum, replyError, shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc, randomNum, replyError, shortenString } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import {
 	ApplicationCommandOptionType,
@@ -32,7 +32,7 @@ export const data: CommandData = {
 };
 
 export const run = async ({ interaction }: SlashCommandProps) => {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "fun/choose");
 
 	// Each run gets its own modal id, so a second /choose can't pick up this one's submit
 	const modalId = `${MODAL_ID}:${interaction.id}`;
@@ -40,12 +40,12 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	await interaction.showModal(
 		new ModalBuilder()
 			.setCustomId(modalId)
-			.setTitle(await t("fun/choose:MODAL_TITLE"))
+			.setTitle(await t("MODAL_TITLE"))
 			.addLabelComponents(
-				new LabelBuilder().setLabel(await t("fun/choose:OPTIONS")).setTextInputComponent(
+				new LabelBuilder().setLabel(await t("OPTIONS")).setTextInputComponent(
 					new TextInputBuilder()
 						.setCustomId("options")
-						.setPlaceholder(await t("fun/choose:OPTIONS_PLACEHOLDER"))
+						.setPlaceholder(await t("OPTIONS_PLACEHOLDER"))
 						.setStyle(TextInputStyle.Paragraph)
 						.setMaxLength(4000)
 						.setRequired(true),
@@ -76,7 +76,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 			{ prefixEmoji: "error", ephemeral: true },
 		);
 
-	const choice = await t("fun/choose:RESULT", { choice: options[randomNum(0, options.length - 1)] });
+	const choice = await t("RESULT", { choice: options[randomNum(0, options.length - 1)] });
 	const from = shortenString(options.join(" | "), 1500);
 
 	await submitted.reply({

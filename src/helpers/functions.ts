@@ -67,6 +67,18 @@ export const translateContext = async <T extends CacheType = CacheType>(
 	return client.i18n.translate(key, { lng: locale, ...args });
 };
 
+export type Translate = (key: string, args?: Record<string, unknown> | null) => Promise<string>;
+
+/** `t("SUCCESS")` takes the string from `namespace`, `t("misc:CANT_YOU")` from the one in the key */
+export const createT = <T extends CacheType = CacheType>(
+	context: string | Interaction<T> | Message | Guild,
+	namespace: string,
+	options?: Options,
+): Translate => {
+	const { i18n } = useClient();
+	return (key, args) => translateContext(context, i18n.resolveKey(key, namespace), args, options);
+};
+
 export const replyTranslated = async <T extends CacheType = CacheType>(
 	context: Interaction<T> | Message,
 	key: string,

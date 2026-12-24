@@ -22,6 +22,7 @@ export default class InternationalizationService {
 		localesPath: string;
 		defaultLanguage: string;
 	};
+	private namespaces = new Set<string>();
 	public readonly ready: Promise<unknown>;
 
 	constructor(client: ExtendedClient, options: InternationalizationServiceOptions = {}) {
@@ -43,6 +44,11 @@ export default class InternationalizationService {
 
 		const [short] = code.split("-");
 		return this.SupportedLanguages.find(lng => lng.split("-")[0] === short);
+	}
+
+	/** Adds the namespace to a short key. "REPEATS:daily" is short too, only "common:YES" starts with a namespace */
+	resolveKey(key: string, namespace: string) {
+		return this.namespaces.has(key.split(":")[0]) ? key : `${namespace}:${key}`;
 	}
 
 	private async walkDirectory(
@@ -77,6 +83,7 @@ export default class InternationalizationService {
 
 	private async init() {
 		const { namespaces, languages } = await this.walkDirectory(this.options.localesPath);
+		this.namespaces = new Set(namespaces);
 
 		const i18nInstance = await i18next.use(Backend).init({
 			backend: {
@@ -90,6 +97,9 @@ export default class InternationalizationService {
 			ns: namespaces,
 			defaultNS: namespaces[0],
 			initAsync: false,
+			saveMissing: true,
+			missingKeyHandler: (_languages, namespace, key) =>
+				logger.warn(`[Locales] Missing key "${namespace}:${key}"`),
 		});
 
 		logger.info("Internationalization initialized");

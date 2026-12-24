@@ -1,5 +1,5 @@
 import { parseDuration } from "@/helpers/duration.js";
-import { getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc } from "@/helpers/functions.js";
 import {
 	areOptionsValid,
 	cleanOptions,
@@ -58,14 +58,13 @@ export const data: CommandData = {
 };
 
 export const run = async ({ interaction }: SlashCommandProps) => {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "general/poll");
 	const fail = async (key: string, args?: Record<string, unknown>) =>
 		void (await interaction.reply({ content: await t(key, args), flags: MessageFlags.Ephemeral }));
 
 	const durationText = interaction.options.getString("duration") ?? DEFAULT_DURATION;
 	const duration = parseDuration(durationText);
-	if (!duration || duration < MIN_POLL_DURATION || duration > MAX_POLL_DURATION)
-		return fail("general/poll:BAD_DURATION");
+	if (!duration || duration < MIN_POLL_DURATION || duration > MAX_POLL_DURATION) return fail("BAD_DURATION");
 
 	// Each run gets its own modal id, so a second /poll can't pick up this one's submit
 	const modalId = `${MODAL_ID}:${interaction.id}`;
@@ -73,12 +72,12 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	await interaction.showModal(
 		new ModalBuilder()
 			.setCustomId(modalId)
-			.setTitle(await t("general/poll:MODAL_TITLE"))
+			.setTitle(await t("MODAL_TITLE"))
 			.addComponents(
 				new ActionRowBuilder<TextInputBuilder>().addComponents(
 					new TextInputBuilder()
 						.setCustomId("question")
-						.setLabel(await t("general/poll:QUESTION"))
+						.setLabel(await t("QUESTION"))
 						.setStyle(TextInputStyle.Short)
 						.setMaxLength(MAX_POLL_QUESTION)
 						.setRequired(true),
@@ -86,8 +85,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 				new ActionRowBuilder<TextInputBuilder>().addComponents(
 					new TextInputBuilder()
 						.setCustomId("options")
-						.setLabel(await t("general/poll:OPTIONS"))
-						.setPlaceholder(await t("general/poll:OPTIONS_PLACEHOLDER"))
+						.setLabel(await t("OPTIONS"))
+						.setPlaceholder(await t("OPTIONS_PLACEHOLDER"))
 						.setStyle(TextInputStyle.Paragraph)
 						.setMaxLength(MAX_POLL_OPTIONS * (MAX_POLL_OPTION + 1))
 						.setRequired(true),
@@ -105,7 +104,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	if (!areOptionsValid(options)) {
 		await submitted.reply({
-			content: await t("general/poll:BAD_OPTIONS", { max: MAX_POLL_OPTIONS, length: MAX_POLL_OPTION }),
+			content: await t("BAD_OPTIONS", { max: MAX_POLL_OPTIONS, length: MAX_POLL_OPTION }),
 			flags: MessageFlags.Ephemeral,
 		});
 		return;

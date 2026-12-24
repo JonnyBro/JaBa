@@ -1,4 +1,4 @@
-import { translateContext } from "@/helpers/functions.js";
+import { createT, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { buildTranscript } from "@/helpers/community/ticket-transcript.js";
 import TicketModel from "@/models/TicketModel.js";
@@ -105,19 +105,19 @@ const sendTranscript = async (thread: ThreadChannel, closedBy: User, reason?: st
 		reason,
 	});
 
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(thread.guild, key, args);
-	const closed = await t("tickets/ticket:LOG_CLOSED", { user: closedBy.toString(), thread: thread.toString() });
+	const t = createT(thread.guild, "tickets/ticket");
+	const closed = await t("LOG_CLOSED", { user: closedBy.toString(), thread: thread.toString() });
 	const lines = [
 		`🔒 ${closed}`,
 		reason && `> ${reason}`,
-		authorId && `-# ${await t("tickets/ticket:LOG_AUTHOR", { user: `<@${authorId}>` })}`,
+		authorId && `-# ${await t("LOG_AUTHOR", { user: `<@${authorId}>` })}`,
 	];
 
 	await postTicketLog(thread.guild, lines.filter(Boolean).join("\n"), [file]);
 
 	if (settings.transcriptDm && authorId) {
 		const author = await thread.client.users.fetch(authorId).catch(() => null);
-		const text = await t("tickets/ticket:TRANSCRIPT_DM", {
+		const text = await t("TRANSCRIPT_DM", {
 			subject: record?.subject ?? thread.name,
 			server: thread.guild.name,
 		});

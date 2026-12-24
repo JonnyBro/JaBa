@@ -1,4 +1,4 @@
-import { getLocalizedDesc, randomNum, shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc, randomNum, shortenString } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
 import {
@@ -35,11 +35,12 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	});
 
 	const question = shortenString(interaction.options.getString("question", true), 200);
-	const answer = await translateContext(interaction, `fun/8ball:RESPONSE_${randomNum(1, 20)}`);
+	const t = createT(interaction, "fun/8ball");
+	const answer = await t(`RESPONSE_${randomNum(1, 20)}`);
 
 	const container = createContainer().addTextDisplayComponents(
-		createText(`-# ${await translateContext(interaction, "fun/8ball:QUESTION")}\n${question}`),
-		createText(`-# ${await translateContext(interaction, "fun/8ball:ANSWER")}\n### 🎱 ${answer}`),
+		createText(`-# ${await t("QUESTION")}\n${question}`),
+		createText(`-# ${await t("ANSWER")}\n### 🎱 ${answer}`),
 	);
 
 	setTimeout(() => {

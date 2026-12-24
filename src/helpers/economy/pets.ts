@@ -1,5 +1,5 @@
 import { transaction, updateMember } from "@/helpers/economy/economy.js";
-import { translateContext } from "@/helpers/functions.js";
+import { createT, translateContext } from "@/helpers/functions.js";
 import { IMemberSchema, Pet } from "@/models/MemberModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { Interaction } from "discord.js";
@@ -134,11 +134,11 @@ export const getPetBonus = async (
 	if (!pet || !percent) return { bonus: 0, line: null };
 
 	const label = await petLabel(context, pet);
-	if (!satiety(pet))
-		return { bonus: 0, line: await translateContext(context, "economy/pets:HUNGRY", { pet: label }) };
+	const t = createT(context, "economy/pets");
+	if (!satiety(pet)) return { bonus: 0, line: await t("HUNGRY", { pet: label }) };
 
 	const bonus = Math.round((amount * percent) / 100);
-	return { bonus, line: await translateContext(context, "economy/pets:HELPED", { pet: label, bonus }) };
+	return { bonus, line: await t("HELPED", { pet: label, bonus }) };
 };
 
 /** The pet that scared the robber off, if there is one and it got lucky */

@@ -1,4 +1,4 @@
-import { getLocalizedDesc, replyError, replySuccess, shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc, replyError, replySuccess, shortenString } from "@/helpers/functions.js";
 import { REMIND_STOP_ID, removeRemind, stopRepeating } from "@/helpers/reminds.js";
 import UserModel, { UserReminds } from "@/models/UserModel.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
@@ -30,15 +30,12 @@ export const data: CommandData = {
 };
 
 const buildList = async (interaction: Interaction) => {
-	const t = (key: string) => translateContext(interaction, key);
+	const t = createT(interaction, "general/reminds");
 	const userData = await UserModel.findOne({ id: interaction.user.id }, { reminds: 1 }).lean();
 	const reminds = (userData?.reminds ?? []).sort((a, b) => a.sendAt - b.sendAt);
 
-	const container = createContainer().addTextDisplayComponents(
-		createText(`## ⏰ ${await t("general/reminds:REMINDS_LIST")}`),
-	);
-	if (!reminds.length)
-		return containerMessage(container.addTextDisplayComponents(createText(await t("general/reminds:NO_REMINDS"))));
+	const container = createContainer().addTextDisplayComponents(createText(`## ⏰ ${await t("REMINDS_LIST")}`));
+	if (!reminds.length) return containerMessage(container.addTextDisplayComponents(createText(await t("NO_REMINDS"))));
 
 	const maxMessage = Math.min(Math.floor(MAX_TEXT / reminds.length) - DETAILS_LENGTH, MAX_LINE);
 	const lines = await Promise.all(
@@ -56,7 +53,7 @@ const buildList = async (interaction: Interaction) => {
 			new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
 				new StringSelectMenuBuilder()
 					.setCustomId(DELETE_ID)
-					.setPlaceholder(await t("general/reminds:DELETE"))
+					.setPlaceholder(await t("DELETE"))
 					.setOptions(
 						reminds.map(({ message, createdAt, sendAt }, i) => ({
 							label: shortenString(`${i + 1}. ${message.replace(/\s+/g, " ")}`, 100),
@@ -82,8 +79,9 @@ componentRouter.register(DELETE_ID, async interaction => {
 	const removed = await removeRemind(interaction.user.id, createdAt, sendAt);
 
 	await interaction.update(await buildList(interaction));
+	const t = createT(interaction, "general/reminds");
 	await interaction.followUp({
-		content: await translateContext(interaction, `general/reminds:${removed ? "DELETED" : "NOT_FOUND"}`),
+		content: await t(removed ? "DELETED" : "NOT_FOUND"),
 		flags: MessageFlags.Ephemeral,
 	});
 });

@@ -1,5 +1,5 @@
 import { formatCredits } from "@/helpers/economy/economy.js";
-import { getLocalizedDesc, getNoun, getXpForNextLevel, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc, getNoun, getXpForNextLevel, translateContext } from "@/helpers/functions.js";
 import MemberModel from "@/models/MemberModel.js";
 import UserModel from "@/models/UserModel.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
@@ -143,13 +143,14 @@ const render = async (interaction: Interaction, type: LeaderboardType) => {
 	const guild = interaction.guild!;
 	const entries = await fetchEntries(guild, type);
 
+	const t = createT(interaction, "economy/leaderboard");
 	const selector = new StringSelectMenuBuilder()
 		.setCustomId(LEADERBOARD_SELECTOR_ID)
-		.setPlaceholder(await translateContext(interaction, "economy/leaderboard:SELECT"))
+		.setPlaceholder(await t("SELECT"))
 		.addOptions(
 			await Promise.all(
 				TYPES.map(async option => ({
-					label: await translateContext(interaction, option.label),
+					label: await t(option.label),
 					emoji: option.emoji,
 					value: option.value,
 					default: option.value === type,
@@ -158,17 +159,11 @@ const render = async (interaction: Interaction, type: LeaderboardType) => {
 		);
 
 	const container = createContainer()
-		.addTextDisplayComponents(
-			createText(`## ${await translateContext(interaction, "economy/leaderboard:TITLE", { name: guild.name })}`),
-		)
+		.addTextDisplayComponents(createText(`## ${await t("TITLE", { name: guild.name })}`))
 		.addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(selector))
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(
-			createText(
-				entries.length
-					? await formatEntries(interaction, type, entries)
-					: await translateContext(interaction, "economy/leaderboard:EMPTY"),
-			),
+			createText(entries.length ? await formatEntries(interaction, type, entries) : await t("EMPTY")),
 		);
 
 	return { flags: MessageFlags.IsComponentsV2 as const, components: [container], allowedMentions: { parse: [] } };

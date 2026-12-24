@@ -1,4 +1,4 @@
-import { getLocale, translateContext } from "@/helpers/functions.js";
+import { createT, getLocale } from "@/helpers/functions.js";
 import { AttachmentBuilder, Collection, Message, ThreadChannel } from "discord.js";
 
 const MAX_MESSAGES = 5000;
@@ -97,8 +97,7 @@ ${attachments.length ? `<div class="files">${attachments.join("")}</div>` : ""}
 
 export const buildTranscript = async (thread: ThreadChannel, info: TranscriptInfo) => {
 	const locale = await getLocale(thread.guild.id);
-	const t = (key: string, args?: Record<string, unknown>) =>
-		translateContext(thread.guild, `tickets/ticket:${key}`, args);
+	const t = createT(thread.guild, "tickets/ticket");
 
 	const messages = (await fetchAll(thread)).filter(message => !message.system);
 	const user = (id: string | null) => (id ? escape(thread.client.users.cache.get(id)?.username ?? id) : "?");

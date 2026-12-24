@@ -1,4 +1,4 @@
-import { editReplyError, getLocalizations, getLocalizedDesc, getNoun, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, getLocalizations, getLocalizedDesc, getNoun } from "@/helpers/functions.js";
 import { parseDuration } from "@/helpers/duration.js";
 import { addRemind, isValidRemindDelay, MAX_REMIND_MESSAGE, MAX_REMINDS } from "@/helpers/reminds.js";
 import { REMIND_REPEATS, RemindRepeat } from "@/models/UserModel.js";
@@ -69,11 +69,12 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	});
 	if (!reminder) return editReplyError(interaction, "general/remindme:TOO_MANY", { max: MAX_REMINDS });
 
-	const details = [`${await translateContext(interaction, "general/remindme:EMBED_TIME")} <t:${reminder.sendAt}:R>`];
-	if (repeat) details.push(`🔁 ${await translateContext(interaction, `general/remindme:REPEATS:${repeat}`)}`);
+	const t = createT(interaction, "general/remindme");
+	const details = [`${await t("EMBED_TIME")} <t:${reminder.sendAt}:R>`];
+	if (repeat) details.push(`🔁 ${await t(`REPEATS:${repeat}`)}`);
 
 	const container = createContainer().addTextDisplayComponents(
-		createText(`## ⏰ ${await translateContext(interaction, "general/remindme:EMBED_SAVED")}`),
+		createText(`## ⏰ ${await t("EMBED_SAVED")}`),
 		createText(`-# ${details.join(" | ")}`),
 		createText(reminder.message),
 	);
@@ -94,28 +95,29 @@ export const autocompleteRun = async ({ interaction }: AutocompleteProps) => {
 
 	query = Number(query);
 
+	const t = createT(interaction, "general/remindme");
 	const results = [
 		{
 			name: `${query} ${getNoun(query, [
-				await translateContext(interaction, "misc:NOUNS:MINUTES:1"),
-				await translateContext(interaction, "misc:NOUNS:MINUTES:2"),
-				await translateContext(interaction, "misc:NOUNS:MINUTES:5"),
+				await t("misc:NOUNS:MINUTES:1"),
+				await t("misc:NOUNS:MINUTES:2"),
+				await t("misc:NOUNS:MINUTES:5"),
 			])}`,
 			value: `${query}m`,
 		},
 		{
 			name: `${query} ${getNoun(query, [
-				await translateContext(interaction, "misc:NOUNS:HOURS:1"),
-				await translateContext(interaction, "misc:NOUNS:HOURS:2"),
-				await translateContext(interaction, "misc:NOUNS:HOURS:5"),
+				await t("misc:NOUNS:HOURS:1"),
+				await t("misc:NOUNS:HOURS:2"),
+				await t("misc:NOUNS:HOURS:5"),
 			])}`,
 			value: `${query}h`,
 		},
 		{
 			name: `${query} ${getNoun(query, [
-				await translateContext(interaction, "misc:NOUNS:DAYS:1"),
-				await translateContext(interaction, "misc:NOUNS:DAYS:2"),
-				await translateContext(interaction, "misc:NOUNS:DAYS:5"),
+				await t("misc:NOUNS:DAYS:1"),
+				await t("misc:NOUNS:DAYS:2"),
+				await t("misc:NOUNS:DAYS:5"),
 			])}`,
 			value: `${query}d`,
 		},

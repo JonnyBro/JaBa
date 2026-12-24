@@ -1,4 +1,4 @@
-import { editReplyError, editReplySuccess, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
 import { deleteHistory } from "@/helpers/game-servers/game-server-history.js";
 import {
 	addServer,
@@ -169,15 +169,11 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		return `${server.online ? "🟢" : "🔴"} **${serverLabel(server)}** | <#${server.channelId}>${link}`;
 	});
 
+	const t = createT(interaction, "administration/gameserver");
 	await interaction.editReply(
 		containerMessage(
 			createContainer().addTextDisplayComponents(
-				createText(
-					[
-						`### ${await translateContext(interaction, "administration/gameserver:LIST_TITLE")}`,
-						...lines,
-					].join("\n"),
-				),
+				createText([`### ${await t("LIST_TITLE")}`, ...lines].join("\n")),
 			),
 		),
 	);

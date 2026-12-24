@@ -1,4 +1,4 @@
-import { getLocalizedDesc, replyError, replySuccess, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc, replyError, replySuccess } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import {
 	createSuggestion,
@@ -32,7 +32,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const { guild, user } = interaction;
 	if (!guild) return;
 
-	const t = (key: string) => translateContext(interaction, `general/suggest:${key}`);
+	const t = createT(interaction, "general/suggest");
 
 	const block = await getSuggestionBlock(guild, user.id);
 	if (block) return replyError(interaction, block[0], block[1], { ephemeral: true });

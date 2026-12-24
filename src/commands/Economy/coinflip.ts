@@ -1,6 +1,7 @@
 import { formatCredits, giveCredits, takeCredits } from "@/helpers/economy/economy.js";
 import { checkBet } from "@/helpers/economy/economy-settings.js";
 import {
+	createT,
 	editReplyError,
 	getLocalizations,
 	getLocalizedDesc,
@@ -102,7 +103,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 			credits: await formatCredits(interaction, bet),
 		});
 
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "economy/coinflip");
 
 	if (opponent) {
 		if (opponent.bot) return editReplyError(interaction, "misc:BOT_USER");
@@ -110,7 +111,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 		const id = `${COINFLIP_ID}:${interaction.user.id}:${opponent.id}:${bet}:${side}`;
 		const challenge = message(
-			await t("economy/coinflip:CHALLENGE", {
+			await t("CHALLENGE", {
 				user: interaction.user.toString(),
 				opponent: opponent.toString(),
 				credits: await formatCredits(interaction, bet),
@@ -121,11 +122,11 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 				new ActionRowBuilder<ButtonBuilder>().addComponents(
 					new ButtonBuilder()
 						.setCustomId(`${id}:accept`)
-						.setLabel(await t("economy/coinflip:ACCEPT"))
+						.setLabel(await t("ACCEPT"))
 						.setStyle(ButtonStyle.Success),
 					new ButtonBuilder()
 						.setCustomId(`${id}:decline`)
-						.setLabel(await t("economy/coinflip:DECLINE"))
+						.setLabel(await t("DECLINE"))
 						.setStyle(ButtonStyle.Secondary),
 				),
 			],
@@ -136,26 +137,26 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		return;
 	}
 
-	if (!(await takeCredits(memberData, bet, await t("economy/coinflip:TRANSACTION"))))
+	if (!(await takeCredits(memberData, bet, await t("TRANSACTION"))))
 		return editReplyError(interaction, "economy/coinflip:NOT_ENOUGH", {
 			credits: await formatCredits(interaction, bet),
 		});
 
 	recordCredits(interaction.guildId!, "coinflip", -bet);
 
-	await interaction.editReply(message(await t("economy/coinflip:FLIPPING")));
+	await interaction.editReply(message(await t("FLIPPING")));
 	await sleep(FLIP_DELAY);
 
 	const result = flip();
 	const won = result === side;
 	if (won) {
-		await giveCredits(memberData, bet * 2, await t("economy/coinflip:TRANSACTION"));
+		await giveCredits(memberData, bet * 2, await t("TRANSACTION"));
 		recordCredits(interaction.guildId!, "coinflip", bet * 2);
 	}
 
 	await interaction.editReply(
 		message(
-			await t(won ? "economy/coinflip:WON" : "economy/coinflip:LOST", {
+			await t(won ? "WON" : "LOST", {
 				side: await sideName(interaction, result),
 				credits: await formatCredits(interaction, bet),
 			}),
@@ -168,26 +169,26 @@ componentRouter.register(COINFLIP_ID, async interaction => {
 
 	const [, challengerId, opponentId, betText, side, action] = interaction.customId.split(":");
 	const bet = Number(betText);
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "economy/coinflip");
 
 	if (interaction.user.id !== opponentId && interaction.user.id !== challengerId) {
-		await interaction.reply({ content: await t("economy/coinflip:NOT_YOURS"), flags: MessageFlags.Ephemeral });
+		await interaction.reply({ content: await t("NOT_YOURS"), flags: MessageFlags.Ephemeral });
 		return;
 	}
 
 	if (Date.now() - interaction.message.createdTimestamp > CHALLENGE_TIMEOUT) {
-		await interaction.update(message(await t("economy/coinflip:EXPIRED")));
+		await interaction.update(message(await t("EXPIRED")));
 		return;
 	}
 
 	if (action === "decline") {
-		const key = interaction.user.id === challengerId ? "economy/coinflip:CANCELLED" : "economy/coinflip:DECLINED";
+		const key = interaction.user.id === challengerId ? "CANCELLED" : "DECLINED";
 		await interaction.update(message(await t(key, { user: interaction.user.toString() })));
 		return;
 	}
 
 	if (interaction.user.id !== opponentId) {
-		await interaction.reply({ content: await t("economy/coinflip:NOT_YOURS"), flags: MessageFlags.Ephemeral });
+		await interaction.reply({ content: await t("NOT_YOURS"), flags: MessageFlags.Ephemeral });
 		return;
 	}
 
@@ -215,26 +216,23 @@ componentRouter.register(COINFLIP_ID, async interaction => {
 			client.users.fetch(opponentId),
 		]);
 
-		const label = (user: typeof challengerUser) =>
-			t("economy/coinflip:TRANSACTION_VS", { user: getUsername(user) });
+		const label = (user: typeof challengerUser) => t("TRANSACTION_VS", { user: getUsername(user) });
 
 		if (!(await takeCredits(challenger, bet, await label(opponentUser)))) {
-			await interaction.update(
-				message(await t("economy/coinflip:CHALLENGER_BROKE", { user: `<@${challengerId}>` })),
-			);
+			await interaction.update(message(await t("CHALLENGER_BROKE", { user: `<@${challengerId}>` })));
 			return;
 		}
 
 		if (!(await takeCredits(opponent, bet, await label(challengerUser)))) {
 			await giveCredits(challenger, bet, await label(opponentUser));
 			await interaction.reply({
-				content: await t("economy/coinflip:NOT_ENOUGH", { credits: await formatCredits(interaction, bet) }),
+				content: await t("NOT_ENOUGH", { credits: await formatCredits(interaction, bet) }),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
-		await interaction.update(message(await t("economy/coinflip:FLIPPING")));
+		await interaction.update(message(await t("FLIPPING")));
 		await sleep(FLIP_DELAY);
 
 		const result = flip();
@@ -245,7 +243,7 @@ componentRouter.register(COINFLIP_ID, async interaction => {
 
 		await interaction.editReply(
 			message(
-				await t("economy/coinflip:PVP_RESULT", {
+				await t("PVP_RESULT", {
 					side: await sideName(interaction, result as Side),
 					winner: `<@${winnerId}>`,
 					loser: `<@${loserId}>`,

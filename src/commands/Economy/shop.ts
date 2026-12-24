@@ -1,5 +1,5 @@
 import { formatCredits } from "@/helpers/economy/economy.js";
-import { getLocalizedDesc, shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, getLocalizedDesc, shortenString, translateContext } from "@/helpers/functions.js";
 import {
 	buyItem,
 	BuyResult,
@@ -44,14 +44,11 @@ export const data: CommandData = {
 	options: [],
 };
 
-const t = (interaction: Interaction, key: string, args?: Record<string, unknown>) =>
-	translateContext(interaction, key, args);
-
 const itemSelect = async (interaction: Interaction, items: ShopItem[], page: number) =>
 	new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
 		new StringSelectMenuBuilder()
 			.setCustomId(`${SHOP_SELECT_ID}:${page}`)
-			.setPlaceholder(await t(interaction, "economy/shop:SELECT"))
+			.setPlaceholder(await translateContext(interaction, "economy/shop:SELECT"))
 			.addOptions(
 				await Promise.all(
 					items.map(async item => ({
@@ -72,26 +69,23 @@ const renderList = async (interaction: Interaction, requestedPage = 0) => {
 	const { page, pages, slice: items } = paginate(allItems, requestedPage);
 	const memberData = await client.getMemberData(interaction.guildId!, interaction.user.id);
 
+	const t = createT(interaction, "economy/shop");
 	const container = createContainer().addTextDisplayComponents(
 		createText(
-			`## 🛒 ${await t(interaction, "economy/shop:TITLE")} | ${interaction.guild!.name}\n-# ${await t(
-				interaction,
-				"economy/shop:CASH",
-				{ credits: await formatCredits(interaction, memberData.money) },
-			)}`,
+			`## 🛒 ${await t("TITLE")} | ${interaction.guild!.name}\n-# ${await t("CASH", {
+				credits: await formatCredits(interaction, memberData.money),
+			})}`,
 		),
 	);
 
 	if (!items.length)
 		return containerMessage(
-			container
-				.addSeparatorComponents(createSeparator())
-				.addTextDisplayComponents(createText(await t(interaction, "economy/shop:EMPTY"))),
+			container.addSeparatorComponents(createSeparator()).addTextDisplayComponents(createText(await t("EMPTY"))),
 		);
 
 	const lines = await Promise.all(
 		items.map(async item => {
-			const soldOut = item.stock === 0 ? ` | ${await t(interaction, "economy/shop:SOLD_OUT")}` : "";
+			const soldOut = item.stock === 0 ? ` | ${await t("SOLD_OUT")}` : "";
 			const description = item.description ? ` | ${shortenString(item.description, 80)}` : "";
 
 			const price = await formatCredits(interaction, item.price);
@@ -116,20 +110,16 @@ const renderItem = async (interaction: Interaction, item: ShopItem, page: number
 	const memberData = await client.getMemberData(interaction.guildId!, interaction.user.id);
 	const held = heldQuantity(memberData, item._id);
 
+	const t = createT(interaction, "economy/shop");
 	const details = [
-		`**${await t(interaction, "economy/shop:PRICE")}:** ${await formatCredits(interaction, item.price)}`,
+		`**${await t("PRICE")}:** ${await formatCredits(interaction, item.price)}`,
 		await describeType(interaction, item),
-		item.stock !== null &&
-			(item.stock > 0
-				? await t(interaction, "economy/shop:STOCK", { count: item.stock })
-				: await t(interaction, "economy/shop:SOLD_OUT")),
-		isInventoryItem(item) &&
-			item.perUserLimit !== null &&
-			(await t(interaction, "economy/shop:LIMIT", { limit: item.perUserLimit, held })),
-		item.requiredLevel > 0 && (await t(interaction, "economy/shop:LEVEL", { level: item.requiredLevel })),
+		item.stock !== null && (item.stock > 0 ? await t("STOCK", { count: item.stock }) : await t("SOLD_OUT")),
+		isInventoryItem(item) && item.perUserLimit !== null && (await t("LIMIT", { limit: item.perUserLimit, held })),
+		item.requiredLevel > 0 && (await t("LEVEL", { level: item.requiredLevel })),
 		isInventoryItem(item) &&
 			item.sellable &&
-			(await t(interaction, "economy/shop:SELLABLE", {
+			(await t("SELLABLE", {
 				credits: await formatCredits(interaction, sellPrice(item)),
 			})),
 	].filter(Boolean);
@@ -147,13 +137,13 @@ const renderItem = async (interaction: Interaction, item: ShopItem, page: number
 			new ActionRowBuilder<ButtonBuilder>().addComponents(
 				new ButtonBuilder()
 					.setCustomId(`${SHOP_ID}:buy:${item._id}:${page}`)
-					.setLabel(await t(interaction, "economy/shop:BUY"))
+					.setLabel(await t("BUY"))
 					.setEmoji("🛒")
 					.setStyle(ButtonStyle.Success)
 					.setDisabled(cantBuy),
 				new ButtonBuilder()
 					.setCustomId(`${SHOP_ID}:back:${page}`)
-					.setLabel(await t(interaction, "economy/shop:BACK"))
+					.setLabel(await t("BACK"))
 					.setEmoji("⬅️")
 					.setStyle(ButtonStyle.Secondary),
 			),
@@ -161,7 +151,7 @@ const renderItem = async (interaction: Interaction, item: ShopItem, page: number
 
 	if (status) container.addSeparatorComponents(createSeparator()).addTextDisplayComponents(createText(status));
 
-	const cash = await t(interaction, "economy/shop:CASH", {
+	const cash = await t("CASH", {
 		credits: await formatCredits(interaction, memberData.money),
 	});
 	container.addTextDisplayComponents(createText(`-# ${cash}`));
@@ -170,14 +160,15 @@ const renderItem = async (interaction: Interaction, item: ShopItem, page: number
 };
 
 const buyStatus = async (interaction: Interaction, item: ShopItem, result: BuyResult) => {
+	const t = createT(interaction, "economy/shop");
 	if (result.ok && result.expiresAt) {
 		const time = `<t:${Math.floor(result.expiresAt.getTime() / 1000)}:f>`;
-		return `✅ ${await t(interaction, "economy/shop:BOUGHT_UNTIL", { item: itemLabel(item), time })}`;
+		return `✅ ${await t("BOUGHT_UNTIL", { item: itemLabel(item), time })}`;
 	}
 
-	if (result.ok) return `✅ ${await t(interaction, "economy/shop:BOUGHT", { item: itemLabel(item) })}`;
+	if (result.ok) return `✅ ${await t("BOUGHT", { item: itemLabel(item) })}`;
 
-	return `❌ ${await t(interaction, `economy/shop:ERRORS:${result.error}`, {
+	return `❌ ${await t(`ERRORS:${result.error}`, {
 		level: item.requiredLevel,
 		credits: await formatCredits(interaction, item.price),
 	})}`;
@@ -217,7 +208,8 @@ componentRouter.register(SHOP_ID, async interaction => {
 	const item = await getShopItem(interaction.guildId!, itemId);
 	if (!item) return void (await interaction.editReply(await renderList(interaction, page)));
 
-	const label = await t(interaction, "economy/shop:TRANSACTION", { item: item.name });
+	const t = createT(interaction, "economy/shop");
+	const label = await t("TRANSACTION", { item: item.name });
 	const result = await buyItem(interaction.member as GuildMember, itemId, label);
 
 	// Stock and limits could change with the purchase, so the item is read again

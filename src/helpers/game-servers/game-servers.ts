@@ -1,4 +1,4 @@
-import { translateContext } from "@/helpers/functions.js";
+import { createT, translateContext, Translate } from "@/helpers/functions.js";
 import {
 	drawHistory,
 	getHistory,
@@ -235,8 +235,6 @@ export const queryServer = async (target: ServerTarget) => {
 };
 
 // Status message
-type Translate = (key: string, args?: Record<string, unknown>) => Promise<string>;
-
 const isStandardField = (key: string): key is GameServerField => GAME_SERVER_FIELDS.includes(key as GameServerField);
 
 export const isValidFieldKey = (key: string) =>
@@ -299,7 +297,7 @@ const playerAddress = (server: ServerTarget & { state: GameServerState | null })
 
 /** `live` is for the message the bot keeps updating, a one-off check doesn't promise updates */
 export const renderStatus = async (guild: Guild, server: ServerView, live = true) => {
-	const t: Translate = (key, args) => translateContext(guild, `gameservers:${key}`, args);
+	const t = createT(guild, "gameservers");
 	const title = escapeMarkdown(server.title?.trim() || server.state?.name || `${server.host}:${server.port}`);
 	const lines: string[] = [];
 

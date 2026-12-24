@@ -1,4 +1,4 @@
-import { getNoun, shortenString, translateContext } from "@/helpers/functions.js";
+import { createT, getNoun, shortenString, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import PollModel, { IPollSchema } from "@/models/PollModel.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -42,11 +42,11 @@ type Poll = Pick<
 	| "ended"
 >;
 
-const t = (poll: Pick<IPollSchema, "guildId">, key: string, args?: Record<string, unknown>) =>
-	translateContext(poll.guildId, key, args);
-
 const votesWord = async (poll: Poll, count: number) =>
-	getNoun(count, await Promise.all(["1", "2", "5"].map(form => t(poll, `general/poll:VOTES:${form}`))));
+	getNoun(
+		count,
+		await Promise.all(["1", "2", "5"].map(form => translateContext(poll.guildId, `general/poll:VOTES:${form}`))),
+	);
 
 /** How many voters picked each option */
 export const tally = (poll: Pick<Poll, "options" | "votes">) => {
@@ -67,13 +67,12 @@ export const renderPoll = async (poll: Poll) => {
 	const showResults = poll.ended || !poll.hidden;
 	const endsAt = Math.floor(poll.endsAt.getTime() / 1000);
 
+	const t = createT(poll.guildId, "general/poll");
 	const flags = [
-		poll.ended
-			? await t(poll, "general/poll:ENDED")
-			: await t(poll, "general/poll:ENDS", { time: `<t:${endsAt}:R>` }),
-		poll.anonymous && (await t(poll, "general/poll:ANONYMOUS")),
-		poll.multiple && (await t(poll, "general/poll:MULTIPLE")),
-		poll.hidden && !poll.ended && (await t(poll, "general/poll:HIDDEN")),
+		poll.ended ? await t("ENDED") : await t("ENDS", { time: `<t:${endsAt}:R>` }),
+		poll.anonymous && (await t("ANONYMOUS")),
+		poll.multiple && (await t("MULTIPLE")),
+		poll.hidden && !poll.ended && (await t("HIDDEN")),
 	].filter(Boolean);
 
 	const options = await Promise.all(
@@ -92,9 +91,7 @@ export const renderPoll = async (poll: Poll) => {
 	const container = createContainer()
 		.addTextDisplayComponents(
 			createText(`## 📊 ${poll.question}`),
-			createText(
-				`-# ${await t(poll, "general/poll:AUTHOR", { user: `<@${poll.authorId}>` })} | ${flags.join(" | ")}`,
-			),
+			createText(`-# ${await t("AUTHOR", { user: `<@${poll.authorId}>` })} | ${flags.join(" | ")}`),
 		)
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(createText(options.join("\n\n")))
@@ -120,12 +117,12 @@ export const renderPoll = async (poll: Poll) => {
 			new ButtonBuilder()
 				.setCustomId(`${id}:voters`)
 				.setEmoji("👥")
-				.setLabel(await t(poll, "general/poll:VOTERS_BUTTON"))
+				.setLabel(await t("VOTERS_BUTTON"))
 				.setStyle(ButtonStyle.Secondary),
 		!poll.ended &&
 			new ButtonBuilder()
 				.setCustomId(`${id}:end`)
-				.setLabel(await t(poll, "general/poll:END_BUTTON"))
+				.setLabel(await t("END_BUTTON"))
 				.setStyle(ButtonStyle.Danger),
 	].filter((button): button is ButtonBuilder => !!button);
 
@@ -133,7 +130,7 @@ export const renderPoll = async (poll: Poll) => {
 		container.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(controls));
 
 	container.addTextDisplayComponents(
-		createFooter(await t(poll, "general/poll:TOTAL", { count: voters, votes: await votesWord(poll, voters) })),
+		createFooter(await t("TOTAL", { count: voters, votes: await votesWord(poll, voters) })),
 	);
 
 	return { flags: MessageFlags.IsComponentsV2 as const, components: [container], allowedMentions: { parse: [] } };
@@ -175,13 +172,14 @@ export const createPoll = async (
 
 const summary = async (poll: Poll) => {
 	const voters = Object.keys(poll.votes).length;
-	if (!voters) return t(poll, "general/poll:RESULT_EMPTY", { question: poll.question, user: `<@${poll.authorId}>` });
+	const t = createT(poll.guildId, "general/poll");
+	if (!voters) return t("RESULT_EMPTY", { question: poll.question, user: `<@${poll.authorId}>` });
 
 	const counts = tally(poll);
 	const top = Math.max(...counts);
 	const winners = poll.options.filter((_, i) => counts[i] === top).map(option => `**${option}**`);
 
-	return t(poll, winners.length > 1 ? "general/poll:RESULT_TIE" : "general/poll:RESULT", {
+	return t(winners.length > 1 ? "RESULT_TIE" : "RESULT", {
 		question: poll.question,
 		user: `<@${poll.authorId}>`,
 		winner: winners.join(", "),
@@ -245,7 +243,8 @@ const vote = async (interaction: ButtonInteraction, poll: Poll, index: number) =
 		{ _id: poll._id, ended: false },
 		choices.length ? { $set: { [path]: choices } } : { $unset: { [path]: "" } },
 	);
-	if (!result.modifiedCount) return reply(interaction, await t(poll, "general/poll:ALREADY_ENDED"));
+	const t = createT(poll.guildId, "general/poll");
+	if (!result.modifiedCount) return reply(interaction, await t("ALREADY_ENDED"));
 
 	const updated = await PollModel.findById(poll._id).lean();
 	if (updated) await interaction.update(await renderPoll(updated));
@@ -254,8 +253,8 @@ const vote = async (interaction: ButtonInteraction, poll: Poll, index: number) =
 	if (poll.hidden || poll.anonymous)
 		await interaction.followUp({
 			content: choices.length
-				? await t(poll, "general/poll:YOUR_VOTE", { options: choices.map(i => poll.options[i]).join(", ") })
-				: await t(poll, "general/poll:VOTE_REMOVED"),
+				? await t("YOUR_VOTE", { options: choices.map(i => poll.options[i]).join(", ") })
+				: await t("VOTE_REMOVED"),
 			flags: MessageFlags.Ephemeral,
 		});
 };
@@ -292,17 +291,18 @@ componentRouter.register(POLL_ID, async interaction => {
 		return;
 	}
 
+	const t = createT(poll.guildId, "general/poll");
 	if (action === "voters") {
 		if (poll.anonymous || (poll.hidden && !poll.ended))
-			return void (await reply(interaction, await t(poll, "general/poll:VOTERS_HIDDEN")));
+			return void (await reply(interaction, await t("VOTERS_HIDDEN")));
 
 		return void (await voters(interaction, poll));
 	}
 
-	if (poll.ended) return void (await reply(interaction, await t(poll, "general/poll:ALREADY_ENDED")));
+	if (poll.ended) return void (await reply(interaction, await t("ALREADY_ENDED")));
 
 	if (action === "end") {
-		if (!canEnd(interaction, poll)) return void (await reply(interaction, await t(poll, "general/poll:CANT_END")));
+		if (!canEnd(interaction, poll)) return void (await reply(interaction, await t("CANT_END")));
 
 		await endPoll(pollId, interaction);
 		return;

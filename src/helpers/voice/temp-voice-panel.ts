@@ -1,4 +1,4 @@
-import { replyError, translateContext } from "@/helpers/functions.js";
+import { createT, replyError, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import {
 	canBeInvited,
@@ -51,7 +51,7 @@ type PanelClick = ButtonInteraction<"cached"> | MenuActionItemInteraction<"cache
 const mention = (id: string) => `<@${id}>`;
 
 const buildPanel = async (guildId: string, record: ITempVoiceSchema) => {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(guildId, `tempvoice:${key}`, args);
+	const t = createT(guildId, "tempvoice");
 	const button = async (action: string, emoji: string, label: string, style = ButtonStyle.Secondary) =>
 		new ButtonBuilder()
 			.setCustomId(`${PANEL_ID}:${action}`)
@@ -129,7 +129,7 @@ export const forgetRenames = (channelId: string) => renames.delete(channelId);
 type Context = { channel: VoiceChannel; record: ITempVoiceSchema };
 
 const editChannel = async (interaction: PanelClick, { channel }: Context) => {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, `tempvoice:${key}`, args);
+	const t = createT(interaction, "tempvoice");
 	const maxBitrate = interaction.guild.maximumBitrate / 1000;
 	const modalId = `${PANEL_ID}_MODAL:${interaction.id}`;
 
@@ -173,17 +173,17 @@ const editChannel = async (interaction: PanelClick, { channel }: Context) => {
 
 	await submitted.deferReply({ flags: MessageFlags.Ephemeral });
 	const reply = async (key: string, args?: Record<string, unknown>) =>
-		void (await submitted.editReply({ content: await translateContext(interaction, key, args) }));
+		void (await submitted.editReply({ content: await t(key, args) }));
 
 	const name = submitted.fields.getTextInputValue("name").trim();
 	const limit = Number(submitted.fields.getTextInputValue("limit"));
-	if (!name) return reply("tempvoice:BAD_NAME");
+	if (!name) return reply("BAD_NAME");
 	if (!Number.isInteger(limit) || limit < 0 || limit > MAX_USER_LIMIT)
-		return reply("tempvoice:BAD_LIMIT", { max: MAX_USER_LIMIT });
+		return reply("BAD_LIMIT", { max: MAX_USER_LIMIT });
 
 	const bitrate = Number(submitted.fields.getTextInputValue("bitrate"));
 	if (!Number.isInteger(bitrate) || bitrate < MIN_BITRATE || bitrate > maxBitrate)
-		return reply("tempvoice:BAD_BITRATE", { min: MIN_BITRATE, max: maxBitrate });
+		return reply("BAD_BITRATE", { min: MIN_BITRATE, max: maxBitrate });
 
 	try {
 		if (limit !== channel.userLimit) await channel.setUserLimit(limit);
@@ -192,17 +192,17 @@ const editChannel = async (interaction: PanelClick, { channel }: Context) => {
 		if (name !== channel.name) {
 			const recent = (renames.get(channel.id) ?? []).filter(time => time > Date.now() - RENAME_WINDOW);
 			if (recent.length >= RENAME_LIMIT)
-				return reply("tempvoice:RENAME_LIMIT", { time: Math.ceil((recent[0] + RENAME_WINDOW) / 1000) });
+				return reply("RENAME_LIMIT", { time: Math.ceil((recent[0] + RENAME_WINDOW) / 1000) });
 
 			renames.set(channel.id, [...recent, Date.now()]);
 			await channel.setName(name);
 		}
 	} catch (error) {
 		logger.debug(`[TempVoice] Can't edit ${channel.id}:`, error);
-		return reply("tempvoice:FAILED");
+		return reply("FAILED");
 	}
 
-	await reply("tempvoice:SAVED");
+	await reply("SAVED");
 };
 
 const toggle = async (interaction: PanelClick, { channel, record }: Context, key: "locked" | "hidden") => {

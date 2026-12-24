@@ -1,4 +1,4 @@
-import { editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, getLocalizedDesc } from "@/helpers/functions.js";
 import { findLyrics, lyricsText, LyricsUnavailableError } from "@/helpers/music/lyrics.js";
 import { formatTrack, searchTracks } from "@/helpers/music/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
@@ -84,7 +84,8 @@ const buildPage = async (interaction: Interaction, id: string, data: LyricsPages
 			),
 		);
 
-	const footer = await translateContext(interaction, "music/lyrics:FOOTER", {
+	const t = createT(interaction, "music/lyrics");
+	const footer = await t("FOOTER", {
 		source: data.source,
 		page: page + 1,
 		pages: data.pages.length,
@@ -153,9 +154,10 @@ componentRouter.register(LYRICS_PAGE_ID, async interaction => {
 	const [, id, pageText] = interaction.customId.split(":");
 	const data = lyricsPages.get(id);
 
+	const t = createT(interaction, "music/lyrics");
 	if (!data) {
 		await interaction.reply({
-			content: await translateContext(interaction, "music/lyrics:EXPIRED"),
+			content: await t("EXPIRED"),
 			flags: MessageFlags.Ephemeral,
 		});
 		return;

@@ -1,6 +1,13 @@
 import { moveCredits, transferCredits } from "@/helpers/economy/bank.js";
 import { formatCredits, getGlobalCredits } from "@/helpers/economy/economy.js";
-import { editReplyError, getLocalizedDesc, getUsername, replyError, translateContext } from "@/helpers/functions.js";
+import {
+	createT,
+	editReplyError,
+	getLocalizedDesc,
+	getUsername,
+	replyError,
+	translateContext,
+} from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
 import { containerMessage, createContainer, createSeparator, createText } from "@/utils/create-container.js";
@@ -54,9 +61,6 @@ const parseCredits = (input: string, all: number) => {
 	return Number.isSafeInteger(credits) ? credits : NaN;
 };
 
-const t = (interaction: Interaction, key: string, args?: Record<string, unknown>) =>
-	translateContext(interaction, key, args);
-
 const button = (id: string, label: string, style: ButtonStyle, emoji: string) =>
 	new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style).setEmoji(emoji);
 
@@ -65,18 +69,17 @@ export const renderBankPanel = async (interaction: Interaction, user: User, stat
 
 	const globalMoney = await getGlobalCredits(user.id);
 
+	const t = createT(interaction, "economy/bank");
 	const lines = [
-		await t(interaction, "economy/profile:CREDITS", {
+		await t("economy/profile:CREDITS", {
 			credits: await formatCredits(interaction, memberData.money),
 		}),
-		await t(interaction, "economy/profile:BANK", { credits: await formatCredits(interaction, memberData.bank) }),
-		await t(interaction, "economy/profile:GLOBAL", { credits: await formatCredits(interaction, globalMoney) }),
+		await t("economy/profile:BANK", { credits: await formatCredits(interaction, memberData.bank) }),
+		await t("economy/profile:GLOBAL", { credits: await formatCredits(interaction, globalMoney) }),
 	];
 
 	const container = createContainer()
-		.addTextDisplayComponents(
-			createText(`## 🏦 ${await t(interaction, "economy/bank:BANK")} | ${getUsername(user)}`),
-		)
+		.addTextDisplayComponents(createText(`## 🏦 ${await t("BANK")} | ${getUsername(user)}`))
 		.addSeparatorComponents(createSeparator())
 		.addTextDisplayComponents(createText(lines.join("\n")));
 
@@ -84,30 +87,10 @@ export const renderBankPanel = async (interaction: Interaction, user: User, stat
 	if (user.id === interaction.user.id)
 		container.addActionRowComponents(
 			new ActionRowBuilder<ButtonBuilder>().addComponents(
-				button(
-					`${BANK_ID}:deposit:${user.id}`,
-					await t(interaction, "economy/bank:BTN_DEPOSIT"),
-					ButtonStyle.Success,
-					"📥",
-				),
-				button(
-					`${BANK_ID}:withdraw:${user.id}`,
-					await t(interaction, "economy/bank:BTN_WITHDRAW"),
-					ButtonStyle.Primary,
-					"📤",
-				),
-				button(
-					`${BANK_ID}:transfer:${user.id}`,
-					await t(interaction, "economy/bank:BTN_TRANSFER"),
-					ButtonStyle.Secondary,
-					"💸",
-				),
-				button(
-					`${BANK_ID}:history:${user.id}`,
-					await t(interaction, "economy/bank:BTN_HISTORY"),
-					ButtonStyle.Secondary,
-					"📜",
-				),
+				button(`${BANK_ID}:deposit:${user.id}`, await t("BTN_DEPOSIT"), ButtonStyle.Success, "📥"),
+				button(`${BANK_ID}:withdraw:${user.id}`, await t("BTN_WITHDRAW"), ButtonStyle.Primary, "📤"),
+				button(`${BANK_ID}:transfer:${user.id}`, await t("BTN_TRANSFER"), ButtonStyle.Secondary, "💸"),
+				button(`${BANK_ID}:history:${user.id}`, await t("BTN_HISTORY"), ButtonStyle.Secondary, "📜"),
 			),
 		);
 
@@ -129,20 +112,14 @@ const renderHistory = async (interaction: ButtonInteraction) => {
 		}),
 	);
 
+	const t = createT(interaction, "economy/bank");
 	const container = createContainer()
-		.addTextDisplayComponents(createText(`## 📜 ${await t(interaction, "economy/bank:EMBED_TRANSACTIONS")}`))
+		.addTextDisplayComponents(createText(`## 📜 ${await t("EMBED_TRANSACTIONS")}`))
 		.addSeparatorComponents(createSeparator())
-		.addTextDisplayComponents(
-			createText(lines.length ? lines.join("\n") : await t(interaction, "economy/bank:NO_TRANSACTIONS")),
-		)
+		.addTextDisplayComponents(createText(lines.length ? lines.join("\n") : await t("NO_TRANSACTIONS")))
 		.addActionRowComponents(
 			new ActionRowBuilder<ButtonBuilder>().addComponents(
-				button(
-					`${BANK_ID}:back:${interaction.user.id}`,
-					await t(interaction, "economy/bank:BTN_BACK"),
-					ButtonStyle.Secondary,
-					"⬅️",
-				),
+				button(`${BANK_ID}:back:${interaction.user.id}`, await t("BTN_BACK"), ButtonStyle.Secondary, "⬅️"),
 			),
 		);
 
@@ -150,11 +127,11 @@ const renderHistory = async (interaction: ButtonInteraction) => {
 };
 
 const amountLabel = async (interaction: Interaction) =>
-	new LabelBuilder().setLabel(await t(interaction, "economy/bank:AMOUNT")).setTextInputComponent(
+	new LabelBuilder().setLabel(await translateContext(interaction, "economy/bank:AMOUNT")).setTextInputComponent(
 		new TextInputBuilder()
 			.setCustomId("amount")
 			.setStyle(TextInputStyle.Short)
-			.setPlaceholder(await t(interaction, "economy/bank:AMOUNT_PLACEHOLDER"))
+			.setPlaceholder(await translateContext(interaction, "economy/bank:AMOUNT_PLACEHOLDER"))
 			.setMaxLength(20)
 			.setRequired(true),
 	);
@@ -162,14 +139,13 @@ const amountLabel = async (interaction: Interaction) =>
 const askAmount = async (interaction: ButtonInteraction, action: "deposit" | "withdraw" | "transfer") => {
 	// Each click gets its own modal id, so an older modal can't pick up this one's submit
 	const modalId = `${BANK_ID}_MODAL:${interaction.id}`;
-	const modal = new ModalBuilder()
-		.setCustomId(modalId)
-		.setTitle(await t(interaction, `economy/bank:${action.toUpperCase()}`));
+	const t = createT(interaction, "economy/bank");
+	const modal = new ModalBuilder().setCustomId(modalId).setTitle(await t(action.toUpperCase()));
 
 	if (action === "transfer")
 		modal.addLabelComponents(
 			new LabelBuilder()
-				.setLabel(await t(interaction, "economy/bank:RECIPIENT"))
+				.setLabel(await t("RECIPIENT"))
 				.setUserSelectMenuComponent(new UserSelectMenuBuilder().setCustomId("user").setRequired(true)),
 		);
 
@@ -199,7 +175,8 @@ const move = async (interaction: ButtonInteraction, action: "deposit" | "withdra
 	if (!(await moveCredits(interaction.guild!, interaction.user.id, action, credits)))
 		return fail(submitted, deposit ? "economy/bank:NOT_ENOUGH_CREDITS" : "economy/bank:NOT_ENOUGH_BANK");
 
-	const status = await t(interaction, deposit ? "economy/bank:SUCCESS_DEP" : "economy/bank:SUCCESS_WD", {
+	const t = createT(interaction, "economy/bank");
+	const status = await t(deposit ? "SUCCESS_DEP" : "SUCCESS_WD", {
 		credits: await formatCredits(interaction, credits),
 	});
 
@@ -224,7 +201,8 @@ const transfer = async (interaction: ButtonInteraction) => {
 	if (!(await transferCredits(interaction.guild!, interaction.user, target, credits)))
 		return fail(submitted, "economy/bank:NOT_ENOUGH_BANK");
 
-	const status = await t(interaction, "economy/bank:SUCCESS_TRANSFER", {
+	const t = createT(interaction, "economy/bank");
+	const status = await t("SUCCESS_TRANSFER", {
 		reciever: target.toString(),
 		credits: await formatCredits(interaction, credits),
 	});
@@ -246,9 +224,10 @@ componentRouter.register(BANK_ID, async interaction => {
 
 	const [, action, ownerId] = interaction.customId.split(":") as [string, Action, string];
 
+	const t = createT(interaction, "economy/bank");
 	if (interaction.user.id !== ownerId) {
 		await interaction.reply({
-			content: await t(interaction, "economy/bank:NOT_YOURS"),
+			content: await t("NOT_YOURS"),
 			flags: MessageFlags.Ephemeral,
 		});
 		return;

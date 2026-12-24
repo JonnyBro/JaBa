@@ -1,12 +1,12 @@
 import { renderBankPanel } from "@/commands/Economy/bank.js";
 import { cooldownTime, formatCredits, getGlobalCredits, getRanks, giveRep } from "@/helpers/economy/economy.js";
 import {
+	createT,
 	editReplyError,
 	getLocale,
 	getLocalizedDesc,
 	getXpForNextLevel,
 	progressBar,
-	translateContext,
 } from "@/helpers/functions.js";
 import { currentJob } from "@/helpers/economy/jobs.js";
 import { currentPet, petLabel } from "@/helpers/economy/pets.js";
@@ -53,7 +53,7 @@ export const data: CommandData = {
 };
 
 const renderProfile = async (interaction: Interaction, user: User) => {
-	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
+	const t = createT(interaction, "economy/profile");
 
 	const [memberData, userData, globalCredits, shopItems, ranks] = await Promise.all([
 		client.getMemberData(interaction.guildId!, user.id),
@@ -73,20 +73,20 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 	const pet = currentPet(memberData);
 
 	const economy = [
-		await t("economy/profile:CREDITS", { credits: await formatCredits(interaction, memberData.money) }),
-		await t("economy/profile:BANK", { credits: await formatCredits(interaction, memberData.bank) }),
-		await t("economy/profile:GLOBAL", { credits: await formatCredits(interaction, globalCredits) }),
-		ranks && (await t("economy/profile:RANK", { credits: ranks.credits, level: ranks.level, total: ranks.total })),
-		job !== "none" && (await t("economy/profile:JOB", { job: await t(`economy/jobs:NAMES:${job}`) })),
-		pet && (await t("economy/profile:PET", { pet: await petLabel(interaction, pet) })),
-		memberData.dailyStreak > 1 && (await t("economy/profile:STREAK", { streak: memberData.dailyStreak })),
+		await t("CREDITS", { credits: await formatCredits(interaction, memberData.money) }),
+		await t("BANK", { credits: await formatCredits(interaction, memberData.bank) }),
+		await t("GLOBAL", { credits: await formatCredits(interaction, globalCredits) }),
+		ranks && (await t("RANK", { credits: ranks.credits, level: ranks.level, total: ranks.total })),
+		job !== "none" && (await t("JOB", { job: await t(`economy/jobs:NAMES:${job}`) })),
+		pet && (await t("PET", { pet: await petLabel(interaction, pet) })),
+		memberData.dailyStreak > 1 && (await t("STREAK", { streak: memberData.dailyStreak })),
 	].filter(Boolean);
 
-	const xp = await t("economy/profile:XP", { xp: memberData.exp, totalXp: neededXp });
+	const xp = await t("XP", { xp: memberData.exp, totalXp: neededXp });
 	const progress = [
-		await t("economy/profile:LEVEL", { level: memberData.level }),
+		await t("LEVEL", { level: memberData.level }),
 		`${progressBar(memberData.exp / neededXp)} ${xp}`,
-		await t("economy/profile:REPUTATION", { rep: userData.rep }),
+		await t("REPUTATION", { rep: userData.rep }),
 	];
 
 	const shopById = new Map(shopItems.map(item => [item._id.toString(), item]));
@@ -102,16 +102,16 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 	);
 
 	const extras = [
-		collectibles.length && (await t("economy/profile:ITEMS", { items: collectibles.join(", ") })),
-		effects.length && (await t("economy/profile:EFFECTS", { effects: effects.join(", ") })),
+		collectibles.length && (await t("ITEMS", { items: collectibles.join(", ") })),
+		effects.length && (await t("EFFECTS", { effects: effects.join(", ") })),
 	].filter(Boolean);
 
 	const notDefined = await t("common:NOT_DEFINED");
 	const dates = [
-		await t("economy/profile:BIRTHDATE", {
+		await t("BIRTHDATE", {
 			birthdate: userData.birthdate ? await formatBirthdate(interaction.guildId!, userData) : notDefined,
 		}),
-		await t("economy/profile:REGISTERED", { date: `<t:${Math.floor(memberData.registeredAt / 1000)}:D>` }),
+		await t("REGISTERED", { date: `<t:${Math.floor(memberData.registeredAt / 1000)}:D>` }),
 	];
 
 	const container = addTextWithThumbnail(createContainer(), header.join("\n"), user.displayAvatarURL({ size: 256 }))
@@ -131,7 +131,7 @@ const renderProfile = async (interaction: Interaction, user: User) => {
 	const own = user.id === interaction.user.id;
 	const button = new ButtonBuilder()
 		.setCustomId(`${PROFILE_ID}:${own ? "bank" : "rep"}:${user.id}`)
-		.setLabel(await t(own ? "economy/bank:BANK" : "economy/profile:BTN_REP"))
+		.setLabel(await t(own ? "economy/bank:BANK" : "BTN_REP"))
 		.setEmoji(own ? "🏦" : "🎩")
 		.setStyle(own ? ButtonStyle.Secondary : ButtonStyle.Success);
 
@@ -165,9 +165,9 @@ componentRouter.register(PROFILE_ID, async interaction => {
 	const ephemeral = async (content: string) =>
 		void (await interaction.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } }));
 
+	const t = createT(interaction, "economy/profile");
 	if (action === "bank") {
-		if (interaction.user.id !== userId)
-			return ephemeral(await translateContext(interaction, "economy/bank:NOT_YOURS"));
+		if (interaction.user.id !== userId) return ephemeral(await t("economy/bank:NOT_YOURS"));
 
 		await interaction.reply({
 			...(await renderBankPanel(interaction, interaction.user)),
@@ -177,15 +177,14 @@ componentRouter.register(PROFILE_ID, async interaction => {
 	}
 
 	if (action !== "rep") return;
-	if (interaction.user.id === userId) return ephemeral(await translateContext(interaction, "misc:CANT_YOURSELF"));
+	if (interaction.user.id === userId) return ephemeral(await t("misc:CANT_YOURSELF"));
 
 	const { given, until } = await giveRep(interaction.user.id, userId);
-	if (!given)
-		return ephemeral(await translateContext(interaction, "economy/rep:COOLDOWN", { time: cooldownTime(until) }));
+	if (!given) return ephemeral(await t("economy/rep:COOLDOWN", { time: cooldownTime(until) }));
 
 	const target = await client.users.fetch(userId);
 
 	// The profile was opened by someone else, so the rep button stays and the numbers refresh
 	await interaction.message.edit(await renderProfile(interaction, target)).catch(() => {});
-	await ephemeral(await translateContext(interaction, "economy/rep:SUCCESS", { user: target.toString() }));
+	await ephemeral(await t("economy/rep:SUCCESS", { user: target.toString() }));
 });

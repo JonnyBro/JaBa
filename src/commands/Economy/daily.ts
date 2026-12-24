@@ -1,6 +1,6 @@
 import { claimCooldown, cooldownTime, formatCredits } from "@/helpers/economy/economy.js";
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
-import { editReplyError, formatReply, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import { createT, editReplyError, formatReply, getLocalizedDesc } from "@/helpers/functions.js";
 import { getPetBonus } from "@/helpers/economy/pets.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
@@ -33,7 +33,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	const streak = nextClaim && Date.now() - nextClaim < DAY ? memberData.dailyStreak + 1 : 1;
 	const reward = daily.reward + daily.streakBonus * (Math.min(streak, MAX_STREAK) - 1);
 	const pet = await getPetBonus(interaction, memberData, "daily", reward);
-	const label = await translateContext(interaction, "economy/daily:TRANSACTION");
+	const t = createT(interaction, "economy/daily");
+	const label = await t("TRANSACTION");
 
 	const claimed = await claimCooldown(memberData, "daily", Date.now() + DAY, {
 		$set: { dailyStreak: streak },
@@ -46,7 +47,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	recordCredits(interaction.guildId!, "daily", reward + pet.bonus);
 
 	const key = streak >= MAX_STREAK ? "economy/daily:SUCCESS_MAX" : "economy/daily:SUCCESS";
-	const content = await translateContext(interaction, key, {
+	const content = await t(key, {
 		credits: await formatCredits(interaction, reward),
 		streak,
 		next: await formatCredits(interaction, reward + (streak < MAX_STREAK ? daily.streakBonus : 0)),
