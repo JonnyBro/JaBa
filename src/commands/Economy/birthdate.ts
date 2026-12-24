@@ -113,9 +113,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 			await userData.save();
 
-			editReplySuccess(interaction, "economy/birthdate:SUCCESS_CLEAR");
-
-			break;
+			return editReplySuccess(interaction, "economy/birthdate:SUCCESS_CLEAR");
 		case "hideyear": {
 			const hide = interaction.options.getBoolean("hide", true);
 
@@ -128,37 +126,33 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 			);
 		}
 		case "set": {
-			try {
-				const day = interaction.options.getInteger("day", true);
-				const month = interaction.options.getInteger("month", true);
-				const year = interaction.options.getInteger("year", true);
-				const date = new Date(year, month - 1, day);
+			const day = interaction.options.getInteger("day", true);
+			const month = interaction.options.getInteger("month", true);
+			const year = interaction.options.getInteger("year", true);
+			const date = new Date(year, month - 1, day);
 
-				date.setHours(13); // This should be the same day in all timezones
+			date.setHours(13); // This should be the same day in all timezones
 
-				if (!(day === date.getDate() && month === date.getMonth() + 1 && year === date.getFullYear()))
-					return editReplyError(interaction, "economy/birthdate:INVALID_DATE");
+			if (!(day === date.getDate() && month === date.getMonth() + 1 && year === date.getFullYear()))
+				return editReplyError(interaction, "economy/birthdate:INVALID_DATE");
 
-				if (date.getTime() > Date.now()) return editReplyError(interaction, "economy/birthdate:DATE_TOO_HIGH");
+			if (date.getTime() > Date.now()) return editReplyError(interaction, "economy/birthdate:DATE_TOO_HIGH");
 
-				if (date.getTime() < Date.now() - 2.523e12)
-					return editReplyError(interaction, "economy/birthdate:DATE_TOO_LOW");
+			if (date.getTime() < Date.now() - 2.523e12)
+				return editReplyError(interaction, "economy/birthdate:DATE_TOO_LOW");
 
-				const time = date.getTime();
+			const time = date.getTime();
 
-				userData.set("birthdate", time);
+			userData.set("birthdate", time);
 
-				const hide = interaction.options.getBoolean("hide_year");
-				if (hide !== null) userData.set("hideAge", hide);
+			const hide = interaction.options.getBoolean("hide_year");
+			if (hide !== null) userData.set("hideAge", hide);
 
-				await userData.save();
+			await userData.save();
 
-				return editReplySuccess(interaction, "economy/birthdate:SUCCESS", {
-					date: `<t:${Math.floor(time / 1000)}:D>`,
-				});
-			} catch (e) {
-				return console.error("Failed to set birthdate:", e);
-			}
+			return editReplySuccess(interaction, "economy/birthdate:SUCCESS", {
+				date: `<t:${Math.floor(time / 1000)}:D>`,
+			});
 		}
 	}
 };
