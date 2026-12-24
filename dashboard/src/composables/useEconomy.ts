@@ -1,9 +1,10 @@
 import { getGuildEconomy } from "@/api";
 import type { GuildEconomy } from "@/api/types";
 import { formatNumber } from "@/lib/format";
+import { react } from "@/lib/gingerbread-events";
 import { getErrorMessage } from "@/plugins/axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { toast } from "vue-sonner";
 
@@ -12,12 +13,20 @@ type Offer = Action & { title: string; description: string; confirm: string };
 
 const economyKey = (guildId: string) => ["guild", guildId, "economy"];
 
-export const useGuildEconomy = (guildId: string) =>
-	useQuery({
+export const useGuildEconomy = (guildId: string) => {
+	const query = useQuery({
 		queryKey: economyKey(guildId),
 		queryFn: () => getGuildEconomy(guildId),
 		refetchInterval: 60_000,
 	});
+
+	const dailyAt = () => query.data.value?.commands.find(({ name }) => name === "daily")?.readyAt;
+	watch(dailyAt, (next, last) => {
+		if (next && last !== undefined && next > last) react("joy");
+	});
+
+	return query;
+};
 
 /** Runs actions that answer with the whole economy, `ask` opens a confirmation first */
 export const useEconomyAction = (guildId: string, onDone?: () => void) => {

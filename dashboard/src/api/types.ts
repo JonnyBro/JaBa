@@ -313,7 +313,11 @@ export type Remind = {
 	repeat?: RemindRepeat | null;
 };
 
+/** Hidden achievements */
+export type Secrets = { found: string[]; total: number };
+
 export type Profile = {
+	secrets: Secrets;
 	rep: number;
 	bio: string | null;
 	birthdate: number | null;
@@ -788,6 +792,7 @@ export type CreditSource =
 	| "profile"
 	| "levels"
 	| "giveaways"
+	| "gingerbread"
 	| "admin";
 
 export type ActivityStats = {

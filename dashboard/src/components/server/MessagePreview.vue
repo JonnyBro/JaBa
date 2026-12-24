@@ -57,8 +57,8 @@ const names = computed(() => ({
 		<p class="font-hud text-sm text-muted-foreground">{{ $t("messages.preview") }}</p>
 		<div
 			class="space-y-2 p-3 text-sm text-[rgb(219_222_225)]"
-			:class="plain ? 'bg-[rgb(49_51_56)]' : 'border border-l-4 bg-[rgb(43_45_49)]'"
-			:style="plain ? undefined : { borderLeftColor: color ?? 'transparent' }"
+			:class="plain ? 'bg-[rgb(49_51_56)]' : 'hud-edge border bg-[rgb(43_45_49)]'"
+			:style="plain ? undefined : { '--edge': color ?? 'transparent' }"
 		>
 			<template v-for="(block, i) in blocks" :key="i">
 				<div v-if="block.type === 'text'" class="flex gap-3">

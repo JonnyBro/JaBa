@@ -15,6 +15,7 @@ export const CREDIT_SOURCES = [
 	"profile",
 	"levels",
 	"giveaways",
+	"gingerbread",
 	"admin",
 ] as const;
 export type CreditSource = (typeof CREDIT_SOURCES)[number];

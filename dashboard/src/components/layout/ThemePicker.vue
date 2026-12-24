@@ -16,7 +16,7 @@ import { useWinter } from "@/lib/winter";
 import { Check, Palette } from "@lucide/vue";
 
 const { theme, accent } = useTheme();
-const { isSeason, enabled: winterEnabled, heavySnow } = useWinter();
+const { isSeason, enabled: winterEnabled, heavySnow, gingerbread } = useWinter();
 
 const select = (value: unknown) => (theme.value = value as ThemeName);
 const selectAccent = (value: AccentName) => (accent.value = value);
@@ -75,6 +75,9 @@ const selectAccent = (value: AccentName) => (accent.value = value);
 				</DropdownMenuCheckboxItem>
 				<DropdownMenuCheckboxItem v-if="winterEnabled" v-model="heavySnow" @select.prevent>
 					{{ $t("theme.heavySnow") }}
+				</DropdownMenuCheckboxItem>
+				<DropdownMenuCheckboxItem v-if="winterEnabled" v-model="gingerbread" @select.prevent>
+					{{ $t("theme.gingerbread") }}
 				</DropdownMenuCheckboxItem>
 			</template>
 		</DropdownMenuContent>

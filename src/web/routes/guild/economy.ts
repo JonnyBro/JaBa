@@ -3,6 +3,7 @@ import { buyCustomRole, editCustomRole, extendCustomRole, RoleResult } from "@/h
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { formatCredits } from "@/helpers/economy/economy.js";
 import { translateContext } from "@/helpers/functions.js";
+import { catchGingerbread } from "@/helpers/economy/gingerbread.js";
 import { contribute } from "@/helpers/economy/goal.js";
 import { isJob, knowsJob, learnJob, switchJob } from "@/helpers/economy/jobs.js";
 import { buyTickets, getLottery } from "@/helpers/economy/lottery.js";
@@ -102,6 +103,12 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 	});
 
 	fastify.get("/economy", async (req, reply) => send(reply, await getEconomy(req)));
+
+	fastify.post("/economy/gingerbread", async (req, reply) => {
+		const label = await translateContext(req.guild, "economy/profile:GINGERBREAD");
+
+		return send(reply, { reward: await catchGingerbread(req.guild.id, req.session.user!.id, label) });
+	});
 
 	fastify.post("/economy/jobs/:jobId/learn", async (req, reply) => {
 		const { jobId } = req.params as { jobId: string };

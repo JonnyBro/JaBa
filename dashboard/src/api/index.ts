@@ -399,6 +399,7 @@ export const movePlaylistTrack = (id: string, from: number, to: number) =>
 
 // Profile
 export const getProfile = () => get<Profile>("/api/users/me/profile");
+export const findSecret = (secret: string) => post<{ isNew: boolean }>(`/api/users/me/secrets/${secret}`);
 export const updateProfile = async (body: {
 	bio?: string | null;
 	birthdate?: { day: number; month: number; year: number } | null;
@@ -427,6 +428,7 @@ export const giveRep = (userId: string) =>
 export const getRepLeaderboard = () => get<RepStanding[]>("/api/leaderboard/rep");
 export const getGuildProfile = (id: string) => get<GuildProfile>(guildUrl(id, "/me"));
 
+export const catchGingerbread = (id: string) => post<{ reward: number }>(guildUrl(id, "/economy/gingerbread"));
 export const getGuildEconomy = (id: string) => get<GuildEconomy>(guildUrl(id, "/economy"));
 const jobUrl = (id: string, jobId: string) => guildUrl(id, `/economy/jobs/${encodeURIComponent(jobId)}`);
 export const learnJob = (id: string, jobId: string) => post<GuildEconomy>(`${jobUrl(id, jobId)}/learn`);

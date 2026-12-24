@@ -27,6 +27,10 @@ export interface Snowball {
 	ledge: Ledge | null;
 	/** Panels the ball was thrown from, it can't break against them until they stop touching */
 	from: Ledge[];
+	/** Seconds a ball thrown at the cursor flies in front of the panels, null for other balls */
+	fuse: number | null;
+	/** The gingerbread man rolls it, so it picks up the balls on its way even when they are bigger */
+	isPushed: boolean;
 	el: HTMLElement | null;
 }
 
@@ -40,6 +44,8 @@ export interface Cursor {
 	y: number;
 	vx: number;
 	vy: number;
+	/** The user holds or rolls a snowball */
+	hasSnowball?: boolean;
 }
 
 interface Puff {
@@ -60,11 +66,11 @@ const MIN_DEPTH = 1;
 const MAX_DEPTH = SNOW_ABOVE - 4;
 
 const START_RADIUS = 3;
-const MIN_RADIUS = 5;
-const MAX_RADIUS = 26;
-const MAX_BALLS = 12;
+export const MIN_RADIUS = 5;
+export const MAX_RADIUS = 40;
+export const MAX_BALLS = 12;
 
-const GRAVITY = 1500;
+export const GRAVITY = 1500;
 const ROLL_FRICTION = 2.5;
 const MAX_SPEED = 1600;
 const MAX_THROW = 2200;
@@ -93,6 +99,8 @@ export const createSnowfield = () => {
 	let nextId = 0;
 	let led: Snowball | null = null;
 	let held: Snowball | null = null;
+	/** Balls in the hands of the gingerbread men, they move them themselves */
+	const carried = new Set<Snowball>();
 	let grip: { x: number; y: number } | null = null;
 	let sweep = 0;
 	let isHeavy = false;
@@ -163,6 +171,7 @@ export const createSnowfield = () => {
 		if (index !== -1) balls.splice(index, 1);
 		if (led === ball) led = null;
 		if (held === ball) held = null;
+		carried.delete(ball);
 	};
 
 	const addSnow = (ball: Snowball, area: number) =>
@@ -188,17 +197,21 @@ export const createSnowfield = () => {
 		ledge.isDirty = true;
 	};
 
-	/** Turns the ball into a pile of snow */
-	const crumble = (ball: Snowball, ledge: Ledge) => {
-		const spread = ball.r * 1.1 + 2;
-		const top = (Math.PI * ball.r ** 2) / (spread * Math.sqrt(2 * Math.PI));
+	/** The snow of a ball with this radius */
+	const pile = (ledge: Ledge, x: number, r: number) => {
+		const spread = r * 1.1 + 2;
+		const top = (Math.PI * r ** 2) / (spread * Math.sqrt(2 * Math.PI));
 
 		for (let i = 0; i < ledge.depths.length; i++) {
-			const offset = (ledge.x + i * COLUMN - ball.x) / spread;
+			const offset = (ledge.x + i * COLUMN - x) / spread;
 			ledge.depths[i] = Math.min(MAX_DEPTH, ledge.depths[i] + top * Math.exp(-(offset ** 2) / 2));
 		}
 
 		ledge.isDirty = true;
+	};
+
+	const crumble = (ball: Snowball, ledge: Ledge) => {
+		pile(ledge, ball.x, ball.r);
 		remove(ball);
 	};
 
@@ -219,6 +232,24 @@ export const createSnowfield = () => {
 		else remove(ball);
 	};
 
+	const explode = (x: number, y: number, count: number, push = 0) => {
+		for (let i = 0; i < count; i++)
+			puffs.push({
+				x,
+				y,
+				vx: (Math.random() - 0.5) * 420 + push,
+				vy: (Math.random() - 0.7) * 320,
+				r: 1 + Math.random() * 2.2,
+				life: 1,
+			});
+	};
+
+	/** Breaks the ball in the air */
+	const burst = (ball: Snowball) => {
+		explode(ball.x, ball.y, 14 + ball.r, ball.vx * 0.2);
+		remove(ball);
+	};
+
 	const isTouching = ({ x, y, r }: Snowball, ledge: Ledge) =>
 		Math.hypot(x - clamp(x, ledge.x, ledge.x + ledge.width), y - clamp(y, ledge.y, ledge.y + ledge.height)) < r;
 
@@ -229,9 +260,13 @@ export const createSnowfield = () => {
 
 	const grab = (ball: Snowball) => {
 		if (led === ball) led = null;
+		carried.delete(ball);
+		ball.fuse = null;
 		held = ball;
 		grip = null;
 		ball.ledge = null;
+		ball.vx = 0;
+		ball.vy = 0;
 	};
 
 	const drop = (vx: number, vy: number) => {
@@ -246,6 +281,42 @@ export const createSnowfield = () => {
 		takeOff(ball);
 		ball.vx = clamp(vx, -MAX_THROW, MAX_THROW);
 		ball.vy = clamp(vy, -MAX_THROW_UP, MAX_THROW);
+	};
+
+	const createBall = (ledge: Ledge, x: number) => {
+		const ball: Snowball = {
+			id: nextId++,
+			x,
+			y: ledge.y,
+			vx: 0,
+			vy: 0,
+			r: START_RADIUS,
+			ledge,
+			from: [],
+			fuse: null,
+			isPushed: false,
+			el: null,
+		};
+		balls.push(ball);
+		return ball;
+	};
+
+	/** The user can take the ball away from the gingerbread man */
+	const isFree = (ball: Snowball) => balls.includes(ball) && ball !== led && ball !== held;
+
+	const carry = (ball: Snowball) => {
+		carried.add(ball);
+		ball.ledge = null;
+	};
+
+	const isCarried = (ball: Snowball) => carried.has(ball);
+
+	const launch = (ball: Snowball, vx: number, vy: number, fuse: number | null) => {
+		carried.delete(ball);
+		takeOff(ball);
+		ball.vx = vx;
+		ball.vy = vy;
+		ball.fuse = fuse;
 	};
 
 	const roll = (ball: Snowball, ledge: Ledge, dt: number) => {
@@ -291,7 +362,7 @@ export const createSnowfield = () => {
 		return target;
 	};
 
-	const fly = (ball: Snowball, dt: number, width: number, height: number) => {
+	const fly = (ball: Snowball, dt: number, cursor: Cursor | null, width: number, height: number) => {
 		const lastBottom = ball.y + ball.r;
 
 		ball.vy += GRAVITY * dt;
@@ -299,6 +370,15 @@ export const createSnowfield = () => {
 		ball.y += ball.vy * dt;
 
 		if (ball.y - ball.r > height) return remove(ball);
+
+		if (ball.fuse !== null) {
+			if (cursor && Math.hypot(cursor.x - ball.x, cursor.y - ball.y) < ball.r + 12) return burst(ball);
+			if (ball.fuse > 0) {
+				ball.fuse -= dt;
+				if (ball.fuse <= 0) takeOff(ball);
+				return;
+			}
+		}
 
 		// Ball comes back from the other side
 		if (ball.x < -ball.r) ball.x = width + ball.r;
@@ -367,8 +447,7 @@ export const createSnowfield = () => {
 				if (oldest?.ledge) crumble(oldest, oldest.ledge);
 			}
 
-			led = { id: nextId++, x: cursor.x, y: ledge.y, vx: 0, vy: 0, r: START_RADIUS, ledge, from: [], el: null };
-			balls.push(led);
+			led = createBall(ledge, cursor.x);
 		}
 
 		led.vx = clamp((cursor.x - led.x) * 14, -MAX_SPEED, MAX_SPEED);
@@ -379,7 +458,7 @@ export const createSnowfield = () => {
 			for (const other of [...balls]) {
 				if (ball === other || !ball.ledge || ball.ledge !== other.ledge) continue;
 				if (!balls.includes(ball) || !balls.includes(other)) continue;
-				if (other === led || (ball !== led && ball.r < other.r)) continue;
+				if (other === led || other.isPushed || (ball !== led && !ball.isPushed && ball.r < other.r)) continue;
 				if (Math.abs(ball.x - other.x) > (ball.r + other.r) * 0.8) continue;
 
 				addSnow(ball, Math.PI * other.r ** 2);
@@ -407,8 +486,9 @@ export const createSnowfield = () => {
 				grip ??= { x: ball.x - cursor.x, y: ball.y - cursor.y };
 				ball.x = cursor.x + grip.x;
 				ball.y = cursor.y + grip.y;
-			} else if (ball.ledge) roll(ball, ball.ledge, dt);
-			else fly(ball, dt, width, height);
+			} else if (carried.has(ball)) continue;
+			else if (ball.ledge) roll(ball, ball.ledge, dt);
+			else fly(ball, dt, cursor, width, height);
 
 		mergeTouching();
 		for (const ledge of ledges) settle(ledge, dt);
@@ -456,7 +536,37 @@ export const createSnowfield = () => {
 		ctx.globalAlpha = 1;
 	};
 
-	return { ledges, balls, setHeavy, setPanels, place, grab, drop, step, drawLedge, drawPuffs };
+	/** A ball that only starts to grow isn't a threat yet */
+	const isArmed = () => !!held || (!!led && led.r >= MIN_RADIUS + 2);
+
+	const hasPuffs = () => puffs.length > 0;
+
+	return {
+		ledges,
+		balls,
+		isOver,
+		surfaceAt,
+		setHeavy,
+		setPanels,
+		place,
+		grab,
+		drop,
+		createBall,
+		crumble,
+		burst,
+		remove,
+		explode,
+		pile,
+		isFree,
+		carry,
+		isCarried,
+		launch,
+		step,
+		drawLedge,
+		drawPuffs,
+		hasPuffs,
+		isArmed,
+	};
 };
 
 interface Flake {

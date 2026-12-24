@@ -53,6 +53,8 @@
 		"soul": "Life of the party",
 		"recruiter": "Recruiter",
 		"ambassador": "Ambassador",
+		"hunter": "Gingerbread hunter",
+		"seeker": "Pathfinder",
 		"lucky": "Lucky one",
 		"patron": "Patron"
 	},
@@ -67,6 +69,8 @@
 		"soul": "Get {{target}} reputation",
 		"recruiter": "Invite {{target}} people",
 		"ambassador": "Invite {{target}} people",
+		"hunter": "Catch the gingerbread man in the dashboard on {{target}} different days",
+		"seeker": "Find {{target}} hidden achievements in the dashboard",
 		"lucky": "Win the lottery",
 		"patron": "Chip in for a server goal that gets reached"
 	}

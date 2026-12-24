@@ -92,6 +92,8 @@ export interface IMemberSchema {
 	cameraMinutes: number;
 	/** Invited people who stayed, see helpers/community/invites */
 	invites: number;
+	/** Days when they caught the gingerbread man in the dashboard */
+	gingerbreadDays: number;
 	transactions: Transaction[];
 	registeredAt: number;
 	dailyStreak: number;
@@ -99,6 +101,7 @@ export interface IMemberSchema {
 		work: number;
 		rob: number;
 		daily: number;
+		gingerbread: number;
 	};
 	/** The job /work uses, null is the free one */
 	job: string | null;
@@ -125,6 +128,7 @@ const cooldownSchema = new Schema(
 		work: { type: Number, default: 0 },
 		rob: { type: Number, default: 0 },
 		daily: { type: Number, default: 0 },
+		gingerbread: { type: Number, default: 0 },
 	},
 	{ _id: false },
 );
@@ -148,10 +152,11 @@ const memberSchema = new Schema<IMemberSchema>({
 	streamMinutes: { type: Number, default: 0, min: 0 },
 	cameraMinutes: { type: Number, default: 0, min: 0 },
 	invites: { type: Number, default: 0, min: 0 },
+	gingerbreadDays: { type: Number, default: 0, min: 0 },
 	transactions: { type: [transactionSchema], default: [] },
 	registeredAt: { type: Number, default: () => Date.now() },
 	dailyStreak: { type: Number, default: 0, min: 0 },
-	cooldowns: { type: cooldownSchema, default: () => ({ work: 0, rob: 0, daily: 0 }) },
+	cooldowns: { type: cooldownSchema, default: () => ({ work: 0, rob: 0, daily: 0, gingerbread: 0 }) },
 	job: { type: String, default: null },
 	jobs: { type: [String], default: [] },
 	pet: { type: String, default: null },

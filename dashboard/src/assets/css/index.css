@@ -85,13 +85,13 @@
 	border-radius: var(--radius);
 }
 
-/* The doubled selector beats the 1px border from hud-panel regardless of utility order */
+/* The doubled selector beats the 1px border from hud-panel regardless of utility order.
+ * It's an image, because borders of different colors meet at an angle and cut the corners of the edge */
 @utility hud-edge {
 	&,
 	&.hud-panel {
 		border-left-width: 4px;
-		border-left-style: solid;
-		border-left-color: var(--edge);
+		border-image: linear-gradient(to right, var(--edge) 4px, var(--border) 4px) 1 1 1 4;
 	}
 }
 

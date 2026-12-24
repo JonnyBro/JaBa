@@ -1154,6 +1154,8 @@
 				"soul": "Life of the party",
 				"recruiter": "Recruiter",
 				"ambassador": "Ambassador",
+				"hunter": "Gingerbread hunter",
+				"seeker": "Pathfinder",
 				"lucky": "Lucky one",
 				"patron": "Patron"
 			},
@@ -1168,6 +1170,8 @@
 				"soul": "Get {target} reputation",
 				"recruiter": "Invite {target} people",
 				"ambassador": "Invite {target} people",
+				"hunter": "Catch the gingerbread man in the dashboard on {target} different days",
+				"seeker": "Find {target} hidden achievements in the dashboard",
 				"lucky": "Win the lottery",
 				"patron": "Chip in for a server goal that gets reached"
 			}
@@ -1474,6 +1478,7 @@
 			"profile": "Profile style",
 			"levels": "Level rewards",
 			"giveaways": "Giveaways",
+			"gingerbread": "Gingerbread man",
 			"admin": "Changed by admins"
 		}
 	},
@@ -1603,10 +1608,70 @@
 			"empty": "No lines"
 		}
 	},
+	"gingerbread": {
+		"caught1": "I taste bad!",
+		"caught2": "Let me go!",
+		"caught3": "Hey!",
+		"hit1": "Got you!",
+		"hit2": "Bullseye!",
+		"ouch1": "Ouch!",
+		"ouch2": "That's cold!",
+		"bitten1": "I need that!",
+		"bitten2": "Stop chewing!",
+		"woke1": "I wasn't sleeping!",
+		"hat1": "My hat!",
+		"joy1": "Hooray!",
+		"joy2": "Nice!",
+		"sad1": "Oh no...",
+		"sad2": "Oops",
+		"stuck1": "Help!",
+		"built1": "Done!",
+		"broken1": "My snowman!",
+		"hello1": "Hi!",
+		"bye1": "Bye!",
+		"newYear1": "Happy New Year!",
+		"asleep": "Zzz...",
+		"reward": "You caught the gingerbread man: +{credits} credits"
+	},
+	"secrets": {
+		"title": "Hidden achievements",
+		"hint": "They are hidden in the New Year decorations of the dashboard",
+		"unknown": "Not found yet",
+		"found": "Hidden achievement: {name}",
+		"names": {
+			"snowball": "Biggest one",
+			"snowman": "Sculptor",
+			"demolition": "How could you",
+			"rolled": "Gingerbread filling",
+			"fling": "Off you go",
+			"hat": "Hats off",
+			"bitten": "A bit hungry",
+			"ride": "Taxi",
+			"woke": "Wakey-wakey",
+			"friend": "Nice to meet you",
+			"dodge": "Too slow",
+			"newYear": "Right on time"
+		},
+		"descriptions": {
+			"snowball": "Roll a snowball that can't get any bigger",
+			"snowman": "Build a snowman out of three snowballs",
+			"demolition": "Break the gingerbread man's snowman",
+			"rolled": "Roll the gingerbread man into a snowball",
+			"fling": "Throw the gingerbread man with all your might",
+			"hat": "Knock his hat off with a snowball",
+			"bitten": "Bite off two of his limbs",
+			"ride": "Give him a long ride on your cursor",
+			"woke": "Wake up the gingerbread man",
+			"friend": "Catch the friend who comes to visit",
+			"dodge": "Dodge a snowball thrown at the cursor",
+			"newYear": "Celebrate the New Year in the dashboard"
+		}
+	},
 	"theme": {
 		"accent": "Accent",
 		"winter": "New Year decorations",
 		"heavySnow": "More snow",
+		"gingerbread": "Gingerbread man",
 		"dark": "Dark",
 		"light": "Light",
 		"amoled": "AMOLED",

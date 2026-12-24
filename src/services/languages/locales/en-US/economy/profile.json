@@ -18,5 +18,6 @@
 	"EFFECTS": "✨ Effects: {{effects}}",
 	"REGISTERED": "📅 Using JaBa since: {{date}}",
 
-	"BTN_REP": "Give reputation"
+	"BTN_REP": "Give reputation",
+	"GINGERBREAD": "Caught the gingerbread man"
 }

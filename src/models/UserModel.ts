@@ -27,6 +27,8 @@ export interface IUserSchema {
 	/** Hides the birth year in the profile and the age in the birthday greeting */
 	hideAge: boolean;
 	registeredAt: number;
+	/** Found hidden achievements of the dashboard, see helpers/profile/secrets */
+	secrets: string[];
 	cooldowns: {
 		rep: number;
 	};
@@ -54,6 +56,7 @@ const userSchema = new Schema<IUserSchema>({
 	birthdate: { type: Number, default: null },
 	hideAge: { type: Boolean, default: false },
 	registeredAt: { type: Number, default: () => Date.now() },
+	secrets: { type: [String], default: [] },
 	cooldowns: {
 		rep: { type: Number, default: 0 },
 	},

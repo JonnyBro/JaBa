@@ -1,3 +1,4 @@
+import { findSecret, isSecret, SECRET_IDS } from "@/helpers/profile/secrets.js";
 import { addRemind, MAX_REMIND_AHEAD_MS, MAX_REMIND_MESSAGE, MAX_REMINDS, removeRemind } from "@/helpers/reminds.js";
 import { isTimeZone } from "@/helpers/repeat.js";
 import MemberModel from "@/models/MemberModel.js";
@@ -56,6 +57,7 @@ export default async function profileRoutes(fastify: FastifyInstance) {
 			birthdate: userData.birthdate,
 			hideAge: userData.hideAge,
 			registeredAt: userData.registeredAt,
+			secrets: { found: userData.secrets.filter(isSecret), total: SECRET_IDS.length },
 			reminds: [...userData.reminds].sort((a, b) => a.sendAt - b.sendAt),
 			servers,
 		});
@@ -84,6 +86,13 @@ export default async function profileRoutes(fastify: FastifyInstance) {
 		await userData.save();
 
 		return send(reply, { bio: userData.bio, birthdate: userData.birthdate, hideAge: userData.hideAge });
+	});
+
+	fastify.post("/api/users/me/secrets/:secretId", async (req, reply) => {
+		const { secretId } = req.params as { secretId: string };
+		if (!isSecret(secretId)) return fail(reply, 404, "Achievement not found");
+
+		return send(reply, { isNew: await findSecret(req.session.user!.id, secretId) });
 	});
 
 	fastify.post("/api/users/me/reminds", async (req, reply) => {

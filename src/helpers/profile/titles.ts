@@ -12,6 +12,7 @@ type Member = IMemberSchema & { _id: Types.ObjectId };
 interface Stats {
 	member: Member;
 	rep: number;
+	secrets: string[];
 }
 
 interface Goal {
@@ -50,6 +51,8 @@ export const TITLES = {
 	soul: earned("🎩", 50, ({ rep }) => rep),
 	recruiter: earned("📣", 5, ({ member }) => member.invites),
 	ambassador: earned("🌍", 25, ({ member }) => member.invites),
+	hunter: earned("🍪", 10, ({ member }) => member.gingerbreadDays),
+	seeker: earned("🔍", 10, ({ secrets }) => secrets.length),
 	// These two aren't counted, they are given for a single event
 	lucky: earned("🍀", 1, () => 0),
 	patron: earned("🤝", 1, () => 0),
@@ -95,8 +98,11 @@ const EVENTS: Partial<Record<TitleId, (guildId: string, userId: string) => Promi
 /** The member's data with the titles they have earned by now. A title stays even if its numbers go down later */
 export const loadTitles = async (guildId: string, userId: string) => {
 	const client = useClient();
-	const [member, { rep }] = await Promise.all([client.getMemberData(guildId, userId), client.getUserData(userId)]);
-	const stats = { member, rep };
+	const [member, { rep, secrets }] = await Promise.all([
+		client.getMemberData(guildId, userId),
+		client.getUserData(userId),
+	]);
+	const stats = { member, rep, secrets };
 
 	const checked = await Promise.all(
 		TITLE_IDS.filter(id => isTitleLocked(member, id)).map(async id => {
@@ -110,5 +116,5 @@ export const loadTitles = async (guildId: string, userId: string) => {
 
 	await updateMember({ _id: member._id }, { $addToSet: { cardItems: { $each: reached.map(titleKey) } } });
 
-	return { member: await client.getMemberData(guildId, userId), rep };
+	return { member: await client.getMemberData(guildId, userId), rep, secrets };
 };

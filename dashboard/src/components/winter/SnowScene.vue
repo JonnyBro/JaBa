@@ -1,5 +1,22 @@
 <script setup lang="ts">
-import { createSnowfall, createSnowfield, SNOW_ABOVE, SNOW_BELOW, type Cursor, type Snowball } from "@/lib/snow";
+import GingerbreadMan from "@/components/winter/GingerbreadMan.vue";
+import MusicListener from "@/components/winter/MusicListener.vue";
+import SnowmanFigure from "@/components/winter/SnowmanFigure.vue";
+import { useGingerbreadReward } from "@/composables/useGingerbreadReward";
+import { useSecrets } from "@/composables/useSecrets";
+import { createFireworks } from "@/lib/fireworks";
+import { createGingerbread, MAN_HEIGHT, type Gingerbread } from "@/lib/gingerbread";
+import { onReaction, unlock } from "@/lib/gingerbread-events";
+import { createSnowmen } from "@/lib/snowman";
+import {
+	createSnowfall,
+	createSnowfield,
+	MAX_RADIUS,
+	SNOW_ABOVE,
+	SNOW_BELOW,
+	type Cursor,
+	type Snowball,
+} from "@/lib/snow";
 import { useTheme } from "@/lib/theme";
 import { useWinter } from "@/lib/winter";
 import {
@@ -10,7 +27,7 @@ import {
 	useRafFn,
 	useResizeObserver,
 } from "@vueuse/core";
-import { computed, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, shallowRef, useTemplateRef, watch, type ComponentPublicInstance } from "vue";
 
 const BALL_SIZE = 40;
 const MAX_LEDGES = 60;
@@ -21,15 +38,47 @@ const ROOF_GAP = 40;
 const THROW_WINDOW = 80;
 
 const { isDark } = useTheme();
-const { heavySnow } = useWinter();
+const { heavySnow, gingerbread } = useWinter();
 const reducedMotion = usePreferredReducedMotion();
+const hasMan = computed(() => gingerbread.value && reducedMotion.value !== "reduce");
 
 const fallCanvas = useTemplateRef("fallCanvas");
+const puffCanvas = useTemplateRef("puffCanvas");
 const world = useTemplateRef("world");
+const manView = useTemplateRef("manView");
+const friendView = useTemplateRef("friendView");
 
 const fall = createSnowfall();
 const field = createSnowfield();
 const { ledges, balls } = field;
+const builder = createSnowmen(field, {
+	onBreak: ({ fromUser }) => {
+		if (!fromUser && hasMan.value) gingerbreadMan.onSnowmanBroken();
+	},
+	onBuild: () => gingerbreadMan.react("joy"),
+});
+const { snowmen } = builder;
+const gingerbreadMan = createGingerbread(field, { builder, getRival: (): Gingerbread => friend.man });
+const friend = createGingerbread(field, { builder, isFriend: true, getRival: (): Gingerbread => gingerbreadMan.man });
+const men = [gingerbreadMan, friend];
+const fireworks = createFireworks();
+
+const { guildId, claim } = useGingerbreadReward();
+useSecrets();
+const hasMusic = shallowRef(false);
+
+onReaction(reaction => men.forEach(({ react }) => react(reaction)));
+
+let lastAction = performance.now();
+useEventListener(window, ["pointermove", "pointerdown", "keydown", "wheel"], () => (lastAction = performance.now()), {
+	passive: true,
+});
+
+// Otherwise a ball in his hands would hang in the air
+watch(hasMan, () => {
+	gingerbreadMan.leave(1);
+	friend.leave(60);
+});
 
 watch(
 	heavySnow,
@@ -56,9 +105,10 @@ const fitCanvas = (canvas: HTMLCanvasElement, width: number, height: number) => 
 
 useResizeObserver(fallCanvas, ([entry]) => {
 	const { width, height } = entry.contentRect;
-	if (!width || !height || !fallCanvas.value) return;
+	if (!width || !height || !fallCanvas.value || !puffCanvas.value) return;
 
 	fitCanvas(fallCanvas.value, width, height);
+	fitCanvas(puffCanvas.value, width, height);
 	fall.resize(width, height);
 });
 
@@ -99,12 +149,26 @@ let trail: { x: number; y: number; time: number }[] = [];
 
 const holdingPointer = shallowRef<number | null>(null);
 
-const grab = (event: PointerEvent, ball: Snowball) => {
-	if (event.button !== 0 || holdingPointer.value !== null) return;
+type Holder = Pick<typeof gingerbreadMan, "drop">;
+let holder: Holder = field;
+
+const hold = (event: PointerEvent, newHolder: Holder) => {
+	if (event.button !== 0 || holdingPointer.value !== null) return false;
 	holdingPointer.value = event.pointerId;
 	pointer = { x: event.clientX, y: event.clientY };
 	trail = [];
-	field.grab(ball);
+	holder = newHolder;
+	return true;
+};
+
+const grab = (event: PointerEvent, ball: Snowball) => {
+	if (hold(event, field)) field.grab(ball);
+};
+
+const grabMan = (event: PointerEvent, man: typeof gingerbreadMan) => {
+	if (!hold(event, man)) return;
+	man.grab();
+	void claim();
 };
 
 const drop = () => {
@@ -114,7 +178,7 @@ const drop = () => {
 	const recent = trail.filter(({ time }) => now - time < THROW_WINDOW);
 	const [first, last] = [recent[0], recent.at(-1)];
 	const seconds = first && last ? Math.max(last.time - first.time, 16) / 1000 : 1;
-	field.drop(first && last ? (last.x - first.x) / seconds : 0, first && last ? (last.y - first.y) / seconds : 0);
+	holder.drop(first && last ? (last.x - first.x) / seconds : 0, first && last ? (last.y - first.y) / seconds : 0);
 };
 
 useEventListener(window, "pointermove", event => {
@@ -161,6 +225,8 @@ const readCursor = (dt: number, origin: DOMRect): Cursor | null => {
 	return { x: pointer.x - origin.left, y: pointer.y - origin.top, vx: speed.x, vy: speed.y };
 };
 
+let hadPuffs = false;
+
 useRafFn(({ delta }) => {
 	if (!world.value) return;
 
@@ -179,7 +245,31 @@ useRafFn(({ delta }) => {
 		if (rect.width) field.place(ledge, rect.left - origin.left, rect.top - origin.top, rect.width, rect.height);
 	}
 
-	field.step(dt, readCursor(dt, origin), origin.width, origin.height);
+	const cursor = readCursor(dt, origin);
+	builder.step(dt);
+	const heldMan = men.find(({ man }) => man.mode === "held");
+	field.step(dt, heldMan ? null : cursor, origin.width, origin.height);
+
+	if (hasMan.value) {
+		const { width, height, top } = origin;
+		const view = { top: -top, bottom: window.innerHeight - top, width, height };
+		const around = { idleFor: (performance.now() - lastAction) / 1000, hasMusic: hasMusic.value };
+		if (cursor) cursor.hasSnowball = field.isArmed();
+		for (const man of men) man.step(dt, !heldMan || man === heldMan ? cursor : null, view, around);
+
+		const { x, y } = gingerbreadMan.man;
+		const places = ledges
+			.filter(l => l.width && l.y > view.top + 200 && l.y < view.bottom)
+			.map(l => ({ x: l.x + Math.random() * l.width, y: l.y }));
+		const source = gingerbreadMan.isCalm() ? { x: x + 16, y: y - MAN_HEIGHT / 2 } : null;
+		if (fireworks.step(dt, new Date(), source, places)) {
+			men.forEach(({ celebrate }) => celebrate());
+			unlock("newYear");
+		}
+
+		manView.value?.draw(gingerbreadMan.man, gingerbreadMan.hat);
+		friendView.value?.draw(friend.man, friend.hat);
+	}
 
 	for (const ledge of ledges) {
 		const { canvas, width } = ledge;
@@ -199,6 +289,9 @@ useRafFn(({ delta }) => {
 		ledge.isDirty = false;
 	}
 
+	for (const { el, x, y } of snowmen) if (el) el.style.transform = `translate(${x}px, ${y + 2}px)`;
+
+	if (balls.some(({ r }) => r >= MAX_RADIUS)) unlock("snowball");
 	for (const { el, x, y, r } of balls)
 		if (el) {
 			const scale = (r * 2) / BALL_SIZE;
@@ -210,12 +303,20 @@ useRafFn(({ delta }) => {
 	if (!context) return;
 	context.clearRect(0, 0, window.innerWidth, window.innerHeight);
 	if (reducedMotion.value !== "reduce") fall.draw(context, color.value, dt);
-	field.drawPuffs(context, color.value, origin.left, origin.top);
+
+	const puffContext = puffCanvas.value?.getContext("2d");
+	const hasPuffs = field.hasPuffs() || fireworks.isActive();
+	if (!puffContext || (!hadPuffs && !hasPuffs)) return;
+	hadPuffs = hasPuffs;
+	puffContext.clearRect(0, 0, window.innerWidth, window.innerHeight);
+	field.drawPuffs(puffContext, color.value, origin.left, origin.top);
+	fireworks.draw(puffContext, origin.left, origin.top);
 });
 </script>
 
 <template>
 	<canvas ref="fallCanvas" aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 size-full" />
+	<canvas ref="puffCanvas" aria-hidden="true" class="pointer-events-none fixed inset-0 z-30 size-full" />
 
 	<!-- While a ball is held the layer covers the page, so buttons under the cursor don't react -->
 	<div
@@ -238,6 +339,38 @@ useRafFn(({ delta }) => {
 			@pointerdown="grab($event, ball)"
 			@mousedown.prevent
 		/>
+		<SnowmanFigure
+			v-for="snowman in snowmen"
+			:key="snowman.id"
+			:ref="view => (snowman.el = (view as ComponentPublicInstance | null)?.$el ?? null)"
+			:snowman="snowman"
+			class="pointer-events-auto absolute top-0 left-0 cursor-pointer"
+			:style="{ color: `rgb(${color})` }"
+			@click="builder.smash(snowman, true)"
+			@mousedown.prevent
+		/>
+		<template v-if="hasMan">
+			<GingerbreadMan
+				ref="friendView"
+				friend
+				:class="[
+					'pointer-events-auto absolute top-0 left-0 touch-none',
+					holdingPointer === null ? 'cursor-grab' : 'cursor-grabbing',
+				]"
+				@pointerdown="grabMan($event, friend)"
+				@mousedown.prevent
+			/>
+			<GingerbreadMan
+				ref="manView"
+				:class="[
+					'pointer-events-auto absolute top-0 left-0 touch-none',
+					holdingPointer === null ? 'cursor-grab' : 'cursor-grabbing',
+				]"
+				@pointerdown="grabMan($event, gingerbreadMan)"
+				@mousedown.prevent
+			/>
+			<MusicListener v-if="guildId" :key="guildId" v-model="hasMusic" :guild-id="guildId" />
+		</template>
 		<canvas
 			v-for="ledge in ledges"
 			:key="ledge.id"

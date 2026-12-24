@@ -7,6 +7,7 @@ import SectionTitle from "@/components/common/SectionTitle.vue";
 import StatTile from "@/components/common/StatTile.vue";
 import UserAvatar from "@/components/common/UserAvatar.vue";
 import ProfileEditor from "@/components/profile/ProfileEditor.vue";
+import SecretList from "@/components/profile/SecretList.vue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/composables/useAuth";
 import { formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/format";
+import { useWinter } from "@/lib/winter";
 import { getErrorMessage } from "@/plugins/axios";
 import { BellPlus, ChevronRight, ExternalLink, LoaderCircle, Repeat, Trash2 } from "@lucide/vue";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
@@ -25,6 +27,7 @@ const REPEATS = ["none", "daily", "weekly", "monthly"] as const;
 
 const { t, locale } = useI18n();
 const { me } = useAuth();
+const { isSeason } = useWinter();
 const queryClient = useQueryClient();
 const profile = useQuery({ queryKey: ["profile"], queryFn: getProfile });
 
@@ -205,6 +208,11 @@ const removeRemind = useMutation({
 					</RouterLink>
 				</div>
 			</section>
+
+			<SecretList
+				v-if="isSeason || profile.data.value.secrets.found.length"
+				:secrets="profile.data.value.secrets"
+			/>
 		</template>
 	</div>
 </template>
