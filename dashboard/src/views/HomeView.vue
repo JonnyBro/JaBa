@@ -6,11 +6,20 @@ import StatTile from "@/components/common/StatTile.vue";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/composables/useAuth";
 import { formatCompact, formatDuration, formatPing } from "@/lib/format";
-import { Plus, Server } from "@lucide/vue";
+import { ChevronRight, Coins, Gamepad2, Music, Plus, Server, ShieldCheck, TrendingUp, Users } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { DiscordIcon } from "vue3-simple-icons";
+
+const FEATURES = [
+	{ name: "music", icon: Music },
+	{ name: "economy", icon: Coins },
+	{ name: "levels", icon: TrendingUp },
+	{ name: "moderation", icon: ShieldCheck },
+	{ name: "community", icon: Users },
+	{ name: "servers", icon: Gamepad2 },
+];
 
 const { t } = useI18n();
 const { isLoggedIn } = useAuth();
@@ -67,6 +76,26 @@ const tiles = computed(() => [
 					<DiscordIcon class="size-4" />
 					{{ $t("common.signIn") }}
 				</Button>
+			</div>
+		</section>
+
+		<section class="space-y-4">
+			<SectionTitle :title="$t('home.features.title')">
+				<Button as-child variant="ghost" size="sm">
+					<RouterLink :to="{ name: 'commands' }">
+						{{ $t("home.features.commands") }}
+						<ChevronRight />
+					</RouterLink>
+				</Button>
+			</SectionTitle>
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<div v-for="feature in FEATURES" :key="feature.name" class="hud-panel space-y-2 p-4">
+					<h3 class="flex items-center gap-2 font-hud text-lg">
+						<component :is="feature.icon" class="size-5 shrink-0 text-hl" />
+						{{ $t(`home.features.${feature.name}.title`) }}
+					</h3>
+					<p class="text-muted-foreground">{{ $t(`home.features.${feature.name}.text`) }}</p>
+				</div>
 			</div>
 		</section>
 

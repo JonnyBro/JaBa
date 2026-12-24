@@ -50,6 +50,34 @@
 		"text": "Page not found"
 	},
 	"home": {
+		"features": {
+			"title": "What JaBa can do",
+			"commands": "All commands",
+			"music": {
+				"title": "Music",
+				"text": "Play tracks by link or name, make playlists and read the lyrics. Control it with buttons or from the dashboard."
+			},
+			"economy": {
+				"title": "Economy",
+				"text": "Earn credits, learn jobs and get pets. Spend them in the shop, on the lottery or on your own role."
+			},
+			"levels": {
+				"title": "Levels",
+				"text": "Experience for messages and time in voice channels, with roles and credits for new levels."
+			},
+			"moderation": {
+				"title": "Moderation",
+				"text": "Warns with punishments, a log of what happens on the server and a honeypot channel for spam bots."
+			},
+			"community": {
+				"title": "Community",
+				"text": "Tickets, giveaways, polls, suggestions and a starboard with the best messages."
+			},
+			"servers": {
+				"title": "Channels and servers",
+				"text": "Temporary voice channels that create themselves, and the status of your game servers with player counts."
+			}
+		},
 		"intro": "Music, economy, reminders and server tools. Manage the bot on your servers from here.",
 		"invite": "Add to server",
 		"myServers": "My servers",
@@ -879,6 +907,9 @@
 			"emoji.rename": "renamed an emoji",
 			"emoji.delete": "deleted an emoji",
 			"economy.settings": "changed the economy settings",
+			"lottery.draw": "drew the lottery early",
+			"lottery.move": "moved the lottery to",
+			"lottery.cancel": "cancelled the lottery",
 			"tempvoice.settings": "changed the temporary channels",
 			"starboard.settings": "changed the starboard",
 			"suggestions.settings": "changed the suggestion settings",
@@ -1081,6 +1112,24 @@
 			"extended": "The role has been extended"
 		},
 		"lottery": {
+			"manage": "Manage",
+			"manageHint": "Only admins see this. Everything done here goes to the audit log.",
+			"resultChannel": "Where the result goes",
+			"moved": "The lottery's channel has been changed",
+			"draw": {
+				"button": "Draw now",
+				"title": "Draw the lottery now?",
+				"confirm": "The bot picks the winner without waiting for the draw date. The result goes to the lottery's channel.",
+				"alone": "There's only one member in the lottery, so nobody wins: the bot just returns the credits for the tickets.",
+				"done": "The lottery has been drawn",
+				"returned": "Nobody won, the credits are back"
+			},
+			"cancel": {
+				"button": "Cancel the lottery",
+				"title": "Cancel the lottery?",
+				"confirm": "Everyone gets the credits for their tickets back, and the lottery's channel gets a message about it.",
+				"done": "The lottery is cancelled, the credits are back"
+			},
 			"title": "Lottery",
 			"hint": "One of the tickets wins the pot. More tickets, better chance",
 			"prize": "Prize",
@@ -1088,7 +1137,7 @@
 			"members": "Members",
 			"mine": "Your tickets",
 			"chance": "{n}% chance for now",
-			"draw": "Draw {time}, {date}",
+			"drawsAt": "Draw {time}, {date}",
 			"empty": "No tickets sold yet. The first one starts the lottery, and the draw is in {days} day | No tickets sold yet. The first one starts the lottery, and the draw is in {days} days",
 			"startInDiscord": "Start the lottery in Discord with /lottery, the result will go to that channel",
 			"channel": "The result will be in {channel}",
