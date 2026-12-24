@@ -1,4 +1,5 @@
 import type { Block } from "@/helpers/message-blocks.js";
+import { forgetGuildSettings } from "@/services/guild-settings/index.js";
 import useClient from "@/utils/use-client.js";
 import { model, Schema } from "mongoose";
 
@@ -452,6 +453,10 @@ const guildSchema = new Schema<IGuildSchema>({
 		default: () => client.configService.get<string>("DEFAULT_LANG"),
 	},
 	plugins: { type: pluginsSchema, default: () => ({}) },
+});
+
+guildSchema.post("save", guildData => {
+	forgetGuildSettings(guildData.id);
 });
 
 export default model<IGuildSchema>("Guild", guildSchema);

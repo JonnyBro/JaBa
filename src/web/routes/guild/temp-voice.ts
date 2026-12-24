@@ -19,7 +19,7 @@ const serialize = (settings: TempVoiceSettings) => ({
 export default async function tempVoiceRoutes(fastify: FastifyInstance) {
 	fastify.get("/temp-voice", async (req, reply) => {
 		const guild = req.guild;
-		const guildData = await useClient().getGuildData(guild.id);
+		const guildData = await useClient().getGuildSettings(guild.id);
 		const temporary = new Set(await TempVoiceModel.distinct("channelId", { guildId: guild.id }));
 
 		return send(reply, {

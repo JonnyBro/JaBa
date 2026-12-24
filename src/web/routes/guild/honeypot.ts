@@ -26,7 +26,7 @@ const isIntIn = (value: unknown, min: number, max: number): value is number =>
 
 export default async function honeypotRoutes(fastify: FastifyInstance) {
 	fastify.get("/honeypot", async (req, reply) => {
-		const guildData = await useClient().getGuildData(req.guild.id);
+		const guildData = await useClient().getGuildSettings(req.guild.id);
 		const permissions = req.guild.members.me?.permissions;
 		const defaultWarnings = Object.fromEntries(
 			await Promise.all(

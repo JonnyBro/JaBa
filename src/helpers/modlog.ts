@@ -39,7 +39,7 @@ interface LogOptions {
 }
 
 export const getModLogChannel = async (guild: Guild, event: ModLogEvent, source?: LogOptions["source"]) => {
-	const settings = (await useClient().getGuildData(guild.id)).plugins.modlog;
+	const settings = (await useClient().getGuildSettings(guild.id)).plugins.modlog;
 	if (!settings.channel || !settings.events[event]) return null;
 
 	if (

@@ -67,7 +67,7 @@ export const handleLevelUp = async (
 	message?: Message<true>,
 ) => {
 	const { guild } = member;
-	const { levels } = (await useClient().getGuildData(guild.id)).plugins;
+	const { levels } = (await useClient().getGuildSettings(guild.id)).plugins;
 	const reward = levels.rewards.find(r => r.level === level);
 	const t = (key: string, args?: Record<string, unknown>) => translateContext(guild, key, args);
 
@@ -129,7 +129,7 @@ export const isSyncingLevelRoles = (guildId: string) => syncing.has(guildId);
  * Credits aren't paid here, there's no record of who already got them on level up
  */
 export const syncLevelRoles = async (guild: Guild, members: { id: string; level: number }[]) => {
-	const { levels } = (await useClient().getGuildData(guild.id)).plugins;
+	const { levels } = (await useClient().getGuildSettings(guild.id)).plugins;
 	const rewards = levels.rewards
 		.filter(r => r.roleId && guild.roles.cache.get(r.roleId)?.editable)
 		.sort((a, b) => a.level - b.level);

@@ -19,7 +19,7 @@ const serialize = (settings: ModLogSettings) => ({
 
 export default async function modlogRoutes(fastify: FastifyInstance) {
 	fastify.get("/modlog", async (req, reply) => {
-		const guildData = await useClient().getGuildData(req.guild.id);
+		const guildData = await useClient().getGuildSettings(req.guild.id);
 
 		return send(reply, {
 			settings: serialize(guildData.plugins.modlog),

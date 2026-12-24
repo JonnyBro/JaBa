@@ -33,7 +33,7 @@ export const buildGreeting = (
 };
 
 export const sendGreeting = async (member: GuildMember | PartialGuildMember, kind: GreetingKind) => {
-	const { greetings } = (await useClient().getGuildData(member.guild.id)).plugins;
+	const { greetings } = (await useClient().getGuildSettings(member.guild.id)).plugins;
 	const message = greetings[kind];
 	if (!message.enabled || !message.blocks.length) return;
 
@@ -54,7 +54,7 @@ export const sendGreeting = async (member: GuildMember | PartialGuildMember, kin
 };
 
 export const giveAutoroles = async (member: GuildMember) => {
-	const { autoroles } = (await useClient().getGuildData(member.guild.id)).plugins.greetings;
+	const { autoroles } = (await useClient().getGuildSettings(member.guild.id)).plugins.greetings;
 	const roles = autoroles.filter(id => member.guild.roles.cache.get(id)?.editable && !member.roles.cache.has(id));
 	if (!roles.length) return;
 

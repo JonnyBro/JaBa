@@ -31,7 +31,7 @@ export const data: CronTaskData = {
 
 		for (const guild of client.guilds.cache.values())
 			try {
-				const guildData = await client.getGuildData(guild.id);
+				const guildData = await client.getGuildSettings(guild.id);
 				const channelId = guildData.plugins.birthdays;
 				if (!channelId) continue;
 

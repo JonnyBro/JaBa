@@ -34,7 +34,7 @@ const t = (guild: Guild, key: string, args?: Record<string, unknown>) =>
 	translateContext(guild, `honeypot:${key}`, args);
 
 export const getHoneypotSettings = async (guildId: string) =>
-	(await useClient().getGuildData(guildId)).plugins.honeypot;
+	(await useClient().getGuildSettings(guildId)).plugins.honeypot;
 
 /** Threads inside a trap channel count as the trap too */
 const isTrap = (settings: HoneypotSettings, channel: GuildTextBasedChannel) =>

@@ -4,7 +4,7 @@ import { logAction } from "../../audit.js";
 import { fail, send } from "../../utils.js";
 
 export const getSettings = async (guildId: string) => {
-	const guildData = await useClient().getGuildData(guildId);
+	const guildData = await useClient().getGuildSettings(guildId);
 
 	return {
 		language: guildData.language,

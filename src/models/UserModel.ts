@@ -60,4 +60,6 @@ const userSchema = new Schema<IUserSchema>({
 	},
 });
 
+userSchema.index({ "reminds.sendAt": 1 });
+
 export default model<IUserSchema>("User", userSchema);

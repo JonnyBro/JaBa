@@ -132,7 +132,7 @@ const updateXp = async (message: Message<true>) => {
 	if ((xpCooldown.get(key) ?? 0) > now) return;
 
 	try {
-		const { xp } = (await client.getGuildData(message.guildId)).plugins.levels;
+		const { xp } = (await client.getGuildSettings(message.guildId)).plugins.levels;
 		const won = rollXp(message, xp);
 		if (!won) return;
 

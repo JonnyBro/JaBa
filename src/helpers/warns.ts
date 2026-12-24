@@ -15,7 +15,7 @@ export type Warn = IWarnSchema;
 
 export const shortId = (warn: Pick<Warn, "_id">) => warn._id.toString().slice(-6);
 
-export const getWarnSettings = async (guildId: string) => (await useClient().getGuildData(guildId)).plugins.warns;
+export const getWarnSettings = async (guildId: string) => (await useClient().getGuildSettings(guildId)).plugins.warns;
 
 export const isActive = (warn: Pick<Warn, "removedAt" | "createdAt">, settings: Pick<WarnSettings, "expireDays">) =>
 	!warn.removedAt && (!settings.expireDays || warn.createdAt.getTime() > Date.now() - settings.expireDays * DAY);

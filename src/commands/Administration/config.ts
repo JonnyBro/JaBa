@@ -47,7 +47,7 @@ const flagEmoji = (locale: string) =>
 async function buildConfigPanel(interaction: Interaction) {
 	const t = (key: string, args?: Record<string, unknown>) => translateContext(interaction, key, args);
 	const guild = interaction.guild!;
-	const guildData = await client.getGuildData(guild.id);
+	const guildData = await client.getGuildSettings(guild.id);
 
 	const lang = languageMeta.find(l => l.locale === guildData.language);
 	const birthdays = guildData.plugins.birthdays;

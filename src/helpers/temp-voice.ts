@@ -31,7 +31,7 @@ const BOT_ACCESS =
 	ENTER | PermissionFlagsBits.SendMessages | PermissionFlagsBits.ManageChannels | PermissionFlagsBits.MoveMembers;
 
 export const getTempVoiceSettings = async (guildId: string) =>
-	(await useClient().getGuildData(guildId)).plugins.tempVoice;
+	(await useClient().getGuildSettings(guildId)).plugins.tempVoice;
 
 /** Bots don't keep a channel alive */
 const hasPeople = (channel: VoiceChannel) =>

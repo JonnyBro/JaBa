@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"start": "NODE_ENV=production node dist/index.js",
-		"dev": "pnpm run \"/^(bot|dashboard):dev$/\"",
+		"dev": "pnpm run --stream \"/^(bot|dashboard):dev$/\"",
 		"build": "pnpm bot:build && pnpm dashboard:build",
 		"bot:dev": "NODE_ENV=dev tsx src/index.ts",
 		"bot:build": "rimraf tsconfig.tsbuildinfo dist && tsc && tsc-alias && cpx \"src/**/*.{json,png,webp}\" dist",

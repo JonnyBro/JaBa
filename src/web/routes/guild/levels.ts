@@ -110,7 +110,7 @@ const parseXp = (guild: Guild, raw: unknown): XpSettings | string => {
 
 export default async function levelsRoutes(fastify: FastifyInstance) {
 	fastify.get("/levels", async (req, reply) => {
-		const guildData = await useClient().getGuildData(req.guild.id);
+		const guildData = await useClient().getGuildSettings(req.guild.id);
 
 		return send(reply, {
 			...serialize(guildData.plugins.levels),
@@ -192,7 +192,7 @@ export default async function levelsRoutes(fastify: FastifyInstance) {
 		const guild = req.guild;
 		if (isSyncingLevelRoles(guild.id)) return fail(reply, 409, "Rewards are already being given out");
 
-		const { levels } = (await useClient().getGuildData(guild.id)).plugins;
+		const { levels } = (await useClient().getGuildSettings(guild.id)).plugins;
 		const lowest = Math.min(...levels.rewards.filter(r => r.roleId).map(r => r.level));
 		if (!Number.isFinite(lowest)) return fail(reply, 400, "There are no reward roles");
 

@@ -50,7 +50,7 @@ const parseMessage = (guild: Guild, kind: GreetingKind, raw: unknown): GreetingM
 
 export default async function greetingsRoutes(fastify: FastifyInstance) {
 	fastify.get("/greetings", async (req, reply) => {
-		const guildData = await useClient().getGuildData(req.guild.id);
+		const guildData = await useClient().getGuildSettings(req.guild.id);
 
 		return send(reply, { ...serialize(guildData.plugins.greetings), roles: getAssignableRoles(req.guild) });
 	});

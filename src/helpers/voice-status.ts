@@ -17,7 +17,7 @@ export const getVoiceStatusOverride = (player: Player) => player.getData<boolean
 export const setVoiceStatusOverride = (player: Player, enabled: boolean) => player.setData(OVERRIDE_KEY, enabled);
 
 const isEnabled = async (player: Player) =>
-	getVoiceStatusOverride(player) ?? (await useClient().getGuildData(player.guildId)).plugins.music.status;
+	getVoiceStatusOverride(player) ?? (await useClient().getGuildSettings(player.guildId)).plugins.music.status;
 
 /** null when the bot can't change the status of this channel at all */
 export const getVoiceStatusState = async (player: Player) => {

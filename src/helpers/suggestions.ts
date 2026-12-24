@@ -54,7 +54,7 @@ type Suggestion = Pick<ISuggestionSchema, Exclude<keyof ISuggestionSchema, "crea
 const t = ({ guildId }: Pick<Suggestion, "guildId">, key: string, args?: Record<string, unknown>) =>
 	translateContext(guildId, `general/suggest:${key}`, args);
 
-const getSettings = async (guildId: string) => (await useClient().getGuildData(guildId)).plugins.suggestions;
+const getSettings = async (guildId: string) => (await useClient().getGuildSettings(guildId)).plugins.suggestions;
 
 export const countVotes = ({ votes }: Pick<Suggestion, "votes">) => {
 	const values = Object.values(votes);

@@ -64,7 +64,7 @@ export const checkVoice = (member: GuildMember, player?: Player) => {
 	return null;
 };
 
-export const getMusicSettings = async (guildId: string) => (await useClient().getGuildData(guildId)).plugins.music;
+export const getMusicSettings = async (guildId: string) => (await useClient().getGuildSettings(guildId)).plugins.music;
 
 export const isDj = async (member: GuildMember, player: Player) => {
 	const { djRole } = await getMusicSettings(member.guild.id);

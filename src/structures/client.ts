@@ -8,6 +8,7 @@ import { loadBotSettings } from "@/services/bot-settings/index.js";
 import { startActivityStats } from "@/services/activity-stats/index.js";
 import { startCommandStats } from "@/services/command-stats/index.js";
 import { startEconomyStats } from "@/services/economy-stats/index.js";
+import { loadGuildSettings } from "@/services/guild-settings/index.js";
 import ConfigService from "@/services/config/index.js";
 import InternationalizationService from "@/services/languages/index.js";
 import { CommandFileObject } from "@/types.js";
@@ -88,6 +89,11 @@ export class ExtendedClient extends Client<true> {
 		}
 	}
 
+	/** Cached settings for reading only, everyone gets the same object. Use getGuildData() to change them */
+	getGuildSettings(guildId: string) {
+		return loadGuildSettings(guildId);
+	}
+
 	async getGuildData(guildId: string) {
 		const { default: GuildModel } = await import("@/models/GuildModel.js");
 		const guildData = await this.db.findOneOrCreate(GuildModel, { id: guildId });
@@ -95,25 +101,11 @@ export class ExtendedClient extends Client<true> {
 		return guildData;
 	}
 
-	async getGuildsData() {
-		const { default: GuildModel } = await import("@/models/GuildModel.js");
-		const guildsData = await this.db.find(GuildModel);
-
-		return guildsData;
-	}
-
 	async getUserData(userID: string) {
 		const { default: UserModel } = await import("@/models/UserModel.js");
 		const userData = await this.db.findOneOrCreate(UserModel, { id: userID });
 
 		return userData;
-	}
-
-	async getUsersData() {
-		const { default: UserModel } = await import("@/models/UserModel.js");
-		const usersData = await this.db.find(UserModel);
-
-		return usersData;
 	}
 
 	async getMemberData(guildID: string, memberId: string) {
@@ -124,14 +116,5 @@ export class ExtendedClient extends Client<true> {
 		});
 
 		return memberData;
-	}
-
-	async getMembersData(guildID: string) {
-		const { default: MemberModel } = await import("@/models/MemberModel.js");
-		const membersData = await this.db.find(MemberModel, {
-			guildID,
-		});
-
-		return membersData;
 	}
 }

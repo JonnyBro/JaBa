@@ -40,7 +40,7 @@ const toTarget = ({ _id, number, text }: { _id: Types.ObjectId; number: number; 
 
 export default async function suggestionsRoutes(fastify: FastifyInstance) {
 	fastify.get("/suggestions/settings", async (req, reply) => {
-		const guildData = await useClient().getGuildData(req.guild.id);
+		const guildData = await useClient().getGuildSettings(req.guild.id);
 
 		return send(reply, serialize(guildData.plugins.suggestions));
 	});

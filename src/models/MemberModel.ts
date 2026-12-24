@@ -115,4 +115,7 @@ const memberSchema = new Schema<IMemberSchema>({
 	effects: { type: effectsSchema, default: () => ({ robShield: 0, workBoost: 0 }) },
 });
 
+// The unique index on id and guildID is made by a migration, it doesn't help to find everyone on one server
+memberSchema.index({ guildID: 1 });
+
 export default model<IMemberSchema>("Member", memberSchema);

@@ -131,7 +131,7 @@ export const replySuccess = async <T extends CacheType = CacheType>(
 	options: Options = { prefixEmoji: "success" },
 ) => await replyTranslated(context, key, args, { prefixEmoji: "success", ...options });
 
-export const getLocale = async (guildId: string) => (await useClient().getGuildData(guildId)).language;
+export const getLocale = async (guildId: string) => (await useClient().getGuildSettings(guildId)).language;
 
 /** Translations of a key for every supported language, keyed by Discord locale codes */
 export const getLocalizations = (key: string) => {

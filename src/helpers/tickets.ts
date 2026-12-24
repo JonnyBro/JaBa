@@ -44,7 +44,8 @@ export const buildTicketPanel = (text: string, label: string, emoji?: string | n
 
 const STAFF_PERMISSIONS = [PermissionsBitField.Flags.ManageThreads, PermissionsBitField.Flags.ModerateMembers];
 
-export const getTicketSettings = async (guildId: string) => (await useClient().getGuildData(guildId)).plugins.tickets;
+export const getTicketSettings = async (guildId: string) =>
+	(await useClient().getGuildSettings(guildId)).plugins.tickets;
 
 export const isTicketStaff = async (member: GuildMember) =>
 	STAFF_PERMISSIONS.some(p => member.permissions.has(p)) ||

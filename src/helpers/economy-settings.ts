@@ -4,7 +4,7 @@ import useClient from "@/utils/use-client.js";
 import { Interaction } from "discord.js";
 
 export const getEconomySettings = async (guildId: string): Promise<EconomySettings> =>
-	(await useClient().getGuildData(guildId)).plugins.economy;
+	(await useClient().getGuildSettings(guildId)).plugins.economy;
 
 /** Locale key of the reason why this bet can't be played here, null when it's fine */
 export const checkBet = async (interaction: Interaction, game: "slots" | "coinflip", bet: number) => {

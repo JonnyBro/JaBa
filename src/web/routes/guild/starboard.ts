@@ -22,7 +22,7 @@ const serialize = (settings: StarboardSettings) => ({
 export default async function starboardRoutes(fastify: FastifyInstance) {
 	fastify.get("/starboard", async (req, reply) => {
 		const [guildData, emojis] = await Promise.all([
-			useClient().getGuildData(req.guild.id),
+			useClient().getGuildSettings(req.guild.id),
 			req.guild.emojis.fetch(),
 		]);
 

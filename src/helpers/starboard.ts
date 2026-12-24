@@ -28,7 +28,7 @@ const SYNC_DELAY = 2000;
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const running = new Set<string>();
 
-const getSettings = async (guildId: string) => (await useClient().getGuildData(guildId)).plugins.starboard;
+const getSettings = async (guildId: string) => (await useClient().getGuildSettings(guildId)).plugins.starboard;
 
 // Some clients add the invisible variation selector to an emoji and some don't
 const normalizeEmoji = (name: string) => name.replaceAll("\uFE0F", "");
