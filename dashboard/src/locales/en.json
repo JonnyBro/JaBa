@@ -1107,6 +1107,9 @@
 			"fine": "Fine if caught, % of cash",
 			"minBet": "Lowest bet",
 			"maxBet": "Highest bet",
+			"ticketPrice": "Ticket price",
+			"maxTickets": "Tickets per member",
+			"fee": "Share of the pot that burns, %",
 			"price": "Price",
 			"days": "How long it lasts, days",
 			"limit": "Roles on the server at once"
@@ -1117,6 +1120,7 @@
 			"rob": "The fine is at least 50 credits and goes to the victim. A new cooldown applies from the next robbery.",
 			"slots": "The buttons under the slots also stay within these bets.",
 			"coinflip": "Applies to games against the bot and against other members.",
+			"lottery": "The lottery starts with the first ticket and is drawn after this many days. The result goes to the channel where that ticket was bought. If only one member bought tickets, they get their credits back. New price, duration and share apply from the next lottery.",
 			"role": "Members pick the name and color themselves, so keep an eye on the names. To take a role away, delete it in the server settings. The bot needs the Manage Roles permission. A new price and duration apply to new purchases and extensions."
 		}
 	},
@@ -1172,6 +1176,7 @@
 			"daily": "Daily reward",
 			"slots": "Slots",
 			"coinflip": "Coinflip",
+			"lottery": "Lottery",
 			"shop": "Shop",
 			"jobs": "Job training",
 			"pets": "Pets",

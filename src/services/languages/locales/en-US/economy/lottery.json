@@ -1,0 +1,25 @@
+{
+	"DESCRIPTION": "Buy lottery tickets, one of them wins the pot",
+	"USAGE": "",
+	"EXAMPLES": "lottery",
+	"TITLE": "Lottery",
+	"PRIZE": "Prize: {{credits}}",
+	"SOLD": "Tickets sold: **{{tickets}}**, members: **{{members}}**",
+	"DRAW": "Draw {{time}}, the result will be in {{channel}}",
+	"EMPTY": "No tickets sold yet. The first one starts the lottery, and the draw is in {{duration}}",
+	"RULES": "A ticket costs {{credits}}, up to {{limit}} per member",
+	"FEE": "{{fee}}% of the pot burns",
+	"BUY": "Buy {{count}}",
+	"LAST": "Last winner: {{user}}, {{credits}}",
+	"BOUGHT": "Your tickets: **{{tickets}}**, your chance is {{chance}}% for now",
+	"TRANSACTION": "Lottery",
+	"WINNER": "{{user}} wins {{credits}} in the lottery! Winner's tickets: {{tickets}} of {{total}}",
+	"NEXT": "The next lottery starts with the first ticket in /lottery",
+	"REFUNDED": "The lottery didn't work out, there was nobody to play against. The credits for the tickets are back",
+	"ERRORS": {
+		"PRICE_CHANGED": "The ticket price has changed, check the new one and try again",
+		"NOT_ENOUGH": "You don't have {{credits}} on hand",
+		"LIMIT": "You can't have more than {{limit}} tickets",
+		"CLOSED": "Tickets are no longer sold, the draw is about to start"
+	}
+}
