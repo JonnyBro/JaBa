@@ -101,7 +101,7 @@ export class CronManager {
 		if (!this.jobs.size) return;
 
 		for (const [name, jobInfo] of this.jobs.entries()) {
-			jobInfo.job.stop();
+			void jobInfo.job.stop();
 
 			logger.log(`Stopped cron task "${name}"`);
 		}

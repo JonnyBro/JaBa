@@ -1,8 +1,9 @@
+import { replyError } from "@/helpers/functions.js";
 import { BuiltInValidationParams } from "@/types.js";
 
 const cooldowns = new Map<string, Map<string, number>>();
 
-export default function ({ targetCommand, interaction }: BuiltInValidationParams) {
+export default async function ({ targetCommand, interaction }: BuiltInValidationParams) {
 	const { cooldown } = targetCommand.options || {};
 
 	if (!cooldown) return;
@@ -22,10 +23,12 @@ export default function ({ targetCommand, interaction }: BuiltInValidationParams
 
 			if (!interaction.isRepliable()) return;
 
-			interaction.reply({
-				content: `❌ You can use this command again in ${timeLeft.toFixed(1)} seconds.`,
-				ephemeral: true,
-			});
+			await replyError(
+				interaction,
+				"misc:COOLDOWN",
+				{ seconds: timeLeft.toFixed(1) },
+				{ prefixEmoji: "error", ephemeral: true },
+			);
 
 			return true;
 		}

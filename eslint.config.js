@@ -14,6 +14,7 @@ export default [
 			ecmaVersion: "latest",
 			sourceType: "module",
 			parser: tsParser,
+			parserOptions: { projectService: true },
 		},
 		plugins: {
 			"@typescript-eslint": tsPlugin,
@@ -29,6 +30,7 @@ export default [
 					caughtErrorsIgnorePattern: "^_",
 				},
 			],
+			"@typescript-eslint/no-floating-promises": "error",
 			"arrow-body-style": ["error", "as-needed"],
 			camelcase: ["error", { properties: "never" }],
 			curly: ["error", "multi"],

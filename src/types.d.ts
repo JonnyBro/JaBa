@@ -18,7 +18,7 @@ export type BuiltInValidationParams = {
 	client: ExtendedClient;
 };
 
-export type BuiltInValidation = ({}: BuiltInValidationParams) => boolean | void;
+export type BuiltInValidation = ({}: BuiltInValidationParams) => Promise<boolean | void>;
 
 export type CronTaskData = {
 	name: string;

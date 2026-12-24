@@ -7,6 +7,7 @@ import {
 	InteractionContextType,
 	MessageFlags,
 } from "discord.js";
+import { setTimeout as sleep } from "node:timers/promises";
 
 export const data: CommandData = {
 	name: "8ball",
@@ -42,7 +43,6 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		createText(`-# ${await t("ANSWER")}\n### 🎱 ${answer}`),
 	);
 
-	setTimeout(() => {
-		interaction.editReply(containerMessage(container));
-	}, 2500);
+	await sleep(2500);
+	await interaction.editReply(containerMessage(container));
 };

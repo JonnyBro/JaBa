@@ -8,5 +8,5 @@ export const data = {
 };
 
 export async function run(player: Player) {
-	checkEmptyChannel(player);
+	await checkEmptyChannel(player);
 }

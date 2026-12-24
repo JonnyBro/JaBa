@@ -8,5 +8,5 @@ export const data = {
 };
 
 export async function run(d: Parameters<typeof client.lavalink.sendRawData>[0]) {
-	client.lavalink.sendRawData(d);
+	await client.lavalink.sendRawData(d);
 }

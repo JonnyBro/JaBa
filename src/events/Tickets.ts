@@ -104,10 +104,10 @@ export async function run(interaction: Interaction) {
 				const subject = submitted.fields.getTextInputValue("tickets_modal_subject");
 				const desc = submitted.fields.getTextInputValue("tickets_modal_input");
 
-				submitted.reply({
-					content: await t("SUCCESS_TICKET"),
-					flags: MessageFlags.Ephemeral,
-				});
+				// The ticket is created even if this reply fails
+				await submitted
+					.reply({ content: await t("SUCCESS_TICKET"), flags: MessageFlags.Ephemeral })
+					.catch(e => logger.warn("[Tickets] Failed to reply:", e));
 
 				const name = shortenString(`${getUsername(interaction.user)}: ${subject}`, 100);
 				const thread = await interaction.channel.threads.create({

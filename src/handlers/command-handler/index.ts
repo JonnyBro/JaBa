@@ -79,28 +79,14 @@ export class CommandHandler {
 			// Skip if autocomplete handler is not defined
 			if (isAutocomplete && !targetCommand.autocompleteRun) return;
 
-			let canRun = true;
-
-			for (const validation of this.builtInValidations) {
-				const stopValidationLoop = validation({
-					targetCommand,
-					interaction,
-					client: this.client,
-				});
-
-				if (stopValidationLoop) {
-					canRun = false;
-					break;
-				}
-			}
-
-			if (!canRun) return;
-
 			const command = targetCommand[isAutocomplete ? "autocompleteRun" : "run"]!;
 
-			if (!isAutocomplete) recordCommandUsage(targetCommand.data.name);
-
 			try {
+				for (const validation of this.builtInValidations)
+					if (await validation({ targetCommand, interaction, client: this.client })) return;
+
+				if (!isAutocomplete) recordCommandUsage(targetCommand.data.name);
+
 				await command({
 					client: this.client,
 					interaction,

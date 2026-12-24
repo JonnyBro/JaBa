@@ -1,4 +1,5 @@
 import { ExtendedClient } from "@/structures/client.js";
+import logger from "@/helpers/logger.js";
 import { CommandHandler } from "./command-handler/index.js";
 import { EventHandler } from "./event-handler/index.js";
 
@@ -7,7 +8,7 @@ export class Handlers {
 	constructor(client: ExtendedClient) {
 		this.client = client;
 
-		this.init();
+		this.init().catch(error => logger.error("Failed to load commands and events:", error));
 	}
 
 	private async init() {

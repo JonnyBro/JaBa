@@ -9,7 +9,7 @@ const client = new ExtendedClient({
 	allowedMentions: CLIENT_ALLOWED_MENTIONS,
 });
 
-client.init();
+void client.init();
 
 client.on("warn", logger.warn).on("error", logger.error);
 

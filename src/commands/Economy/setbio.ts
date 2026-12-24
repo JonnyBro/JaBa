@@ -78,7 +78,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		}
 	}
 
-	editReplySuccess(interaction, `economy/setbio:SUCCESS${userData.bio ? "" : "_CLEAR"}`, {
+	await editReplySuccess(interaction, `economy/setbio:SUCCESS${userData.bio ? "" : "_CLEAR"}`, {
 		text: userData.bio,
 	});
 };

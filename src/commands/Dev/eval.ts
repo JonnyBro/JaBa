@@ -45,7 +45,9 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 			const text = `Code:\n\`\`\`ts\n${code}\n\`\`\`\nOutput:\n\`\`\`ts\n${output}`.slice(0, 3990) + "\n```";
 
-			interaction.editReply(containerMessage(createContainer().addTextDisplayComponents(createText(text))));
+			return interaction.editReply(
+				containerMessage(createContainer().addTextDisplayComponents(createText(text))),
+			);
 		})
 		.catch(err => {
 			logger.error("[eval]", err);
@@ -53,7 +55,7 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 			if (err.includes(client.token)) err = err.replace(client.token, "there_be_tokens");
 
-			interaction.editReply({
+			return interaction.editReply({
 				content: `\`\`\`md\n${err}\n\`\`\``,
 			});
 		});
