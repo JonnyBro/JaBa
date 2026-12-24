@@ -22,7 +22,6 @@ import useClient from "@/utils/use-client.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { Player } from "lavalink-client";
 import { subscribe } from "../../music-hub.js";
-import { getMusicState } from "../../music-state.js";
 import { fail, send } from "../../utils.js";
 
 const PLAYER_ACTIONS: PlayerAction[] = ["pause", "back", "skip", "stop", "loop", "shuffle", "autoplay", "status"];
@@ -76,8 +75,6 @@ const done = async (reply: FastifyReply, player: Player, refreshMessage = true) 
 };
 
 export default async function musicRoutes(fastify: FastifyInstance) {
-	fastify.get("/music", async (req, reply) => send(reply, await getMusicState(req.guild, req.session.user!.id)));
-
 	fastify.get("/music/lyrics", async (req, reply) => {
 		const player = useClient().lavalink.getPlayer(req.guild.id);
 		const track = player?.queue.current;
