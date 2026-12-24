@@ -429,6 +429,30 @@ export type EconomyItem = {
 	held: number;
 };
 
+export type EconomyRole = {
+	price: number;
+	/** How long the role lasts */
+	days: number;
+	owned: { name: string; color: string; expiresAt: number } | null;
+	/** The previous one, to start the form with */
+	last: { name: string; color: string } | null;
+};
+
+export type EconomyLottery = {
+	ticketPrice: number;
+	/** Percent of the pot that burns */
+	fee: number;
+	maxTickets: number;
+	/** How long a new lottery runs */
+	days: number;
+	/** The first lottery on a server has to start in Discord, the result goes to that channel */
+	canStart: boolean;
+	/** Null when the member can't see it too */
+	channel: string | null;
+	current: { prize: number; sold: number; members: number; mine: number; drawsAt: number } | null;
+	last: { name: string; prize: number } | null;
+};
+
 export type GuildEconomy = {
 	money: number;
 	bank: number;
@@ -438,6 +462,9 @@ export type GuildEconomy = {
 	shop: EconomyItem[];
 	inventory: EconomyItem[];
 	effects: { effect: ShopEffect; until: number }[];
+	/** These two are null when the server turned them off */
+	role: EconomyRole | null;
+	lottery: EconomyLottery | null;
 };
 
 export type BankAction = "deposit" | "withdraw" | "transfer";

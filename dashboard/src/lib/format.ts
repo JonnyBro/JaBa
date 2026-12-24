@@ -35,7 +35,7 @@ const dateTimeFormat = () =>
 				minute: "2-digit",
 			}),
 	);
-const dayFormat = () => cached("day", l => new Intl.DateTimeFormat(l, { month: "short", day: "numeric" }));
+const dayFormat = () => cached("monthDay", l => new Intl.DateTimeFormat(l, { month: "short", day: "numeric" }));
 const relativeFormat = () => cached("relative", l => new Intl.RelativeTimeFormat(l, { numeric: "auto" }));
 
 export const formatNumber = (n: number | null | undefined) =>

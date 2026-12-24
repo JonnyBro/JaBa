@@ -2,7 +2,14 @@
 import { createSnowfall, createSnowfield, SNOW_ABOVE, SNOW_BELOW, type Cursor, type Snowball } from "@/lib/snow";
 import { useTheme } from "@/lib/theme";
 import { useWinter } from "@/lib/winter";
-import { useEventListener, useIntervalFn, usePreferredReducedMotion, useRafFn, useResizeObserver } from "@vueuse/core";
+import {
+	useEventListener,
+	useIntervalFn,
+	useMutationObserver,
+	usePreferredReducedMotion,
+	useRafFn,
+	useResizeObserver,
+} from "@vueuse/core";
 import { computed, shallowRef, useTemplateRef, watch } from "vue";
 
 const BALL_SIZE = 40;
@@ -77,7 +84,11 @@ const findPanels = () => {
 	return panels.slice(0, MAX_LEDGES).map(({ el, rect }) => ({ el, hasRoof: hasRoof(rect) }));
 };
 
-useIntervalFn(() => field.setPanels(findPanels()), 300);
+let isStale = true;
+
+useIntervalFn(() => (isStale = true), 300);
+// Without it the snow of the previous page would hang in the air until the next interval
+useMutationObserver(document.querySelector("main"), () => (isStale = true), { childList: true, subtree: true });
 
 let pointer: { x: number; y: number } | null = null;
 let lastPointer: { x: number; y: number } | null = null;
@@ -141,6 +152,11 @@ const readCursor = (dt: number, origin: DOMRect): Cursor | null => {
 
 useRafFn(({ delta }) => {
 	if (!world.value) return;
+
+	if (isStale) {
+		isStale = false;
+		field.setPanels(findPanels());
+	}
 
 	// After a pause in a background tab delta is huge and the balls would fly through the panels
 	const dt = Math.min(Math.max(delta, 1), 32) / 1000;

@@ -1,7 +1,10 @@
 import { moveCredits, transferCredits } from "@/helpers/economy/bank.js";
+import { buyCustomRole, editCustomRole, extendCustomRole, RoleResult } from "@/helpers/economy/custom-role.js";
+import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { formatCredits } from "@/helpers/economy/economy.js";
 import { translateContext } from "@/helpers/functions.js";
 import { isJob, knowsJob, learnJob, switchJob } from "@/helpers/economy/jobs.js";
+import { buyTickets, getLottery } from "@/helpers/economy/lottery.js";
 import { ensureMembers } from "@/helpers/members-cache.js";
 import {
 	buyPet,
@@ -17,7 +20,7 @@ import {
 import { buyItem, getShopItem, giftItem, sellItem, useItem } from "@/helpers/economy/shop.js";
 import useClient from "@/utils/use-client.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { getEconomy } from "../../economy.js";
+import { getEconomy, getLotteryChannel } from "../../economy.js";
 import { checkRestrictions, getActor, requireMember } from "../../member.js";
 import { fail, send } from "../../utils.js";
 
@@ -47,6 +50,27 @@ const parseCredits = (req: FastifyRequest) => {
 	const amount = (req.body as { amount?: unknown } | undefined)?.amount;
 
 	return Number.isSafeInteger(amount) && (amount as number) > 0 ? (amount as number) : null;
+};
+
+const formatPlainCredits = async (req: FastifyRequest, credits: number) =>
+	(await formatCredits(req.guild, credits)).replaceAll("*", "");
+
+const parseRoleStyle = (req: FastifyRequest) => {
+	const { name, color } = (req.body ?? {}) as { name?: unknown; color?: unknown };
+	if (typeof name !== "string" || typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) return null;
+
+	return { name, color: parseInt(color.slice(1), 16) };
+};
+
+const replyRole = async (req: FastifyRequest, reply: FastifyReply, result: RoleResult) => {
+	if (result.ok) return send(reply, await getEconomy(req));
+	if (result.error === "DISABLED") return failWith(req, reply, "misc:COMMAND_DISABLED");
+
+	const { price } = (await getEconomySettings(req.guild.id)).role;
+
+	return failWith(req, reply, `economy/role:ERRORS:${result.error}`, {
+		credits: await formatPlainCredits(req, price),
+	});
 };
 
 export default async function economyRoutes(fastify: FastifyInstance) {
@@ -170,7 +194,7 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 		if (!result.ok)
 			return failWith(req, reply, `economy/shop:ERRORS:${result.error}`, {
 				level: item.requiredLevel,
-				credits: (await formatCredits(req.guild, item.price)).replaceAll("*", ""),
+				credits: await formatPlainCredits(req, item.price),
 			});
 
 		return send(reply, await getEconomy(req));
@@ -209,6 +233,53 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 		if (result === "LIMIT")
 			return failWith(req, reply, "economy/inventory:RECEIVER_LIMIT", { user: recipient.displayName });
 		if (typeof result === "string") return failWith(req, reply, "economy/inventory:NOT_HELD");
+
+		return send(reply, await getEconomy(req));
+	});
+
+	fastify.post("/economy/role", async (req, reply) => {
+		const style = parseRoleStyle(req);
+		if (!style) return fail(reply, 400, "Name and color are required");
+
+		const label = await translateContext(req.guild, "economy/role:TRANSACTION");
+
+		return replyRole(req, reply, await buyCustomRole((await getActor(req))!, style, label));
+	});
+
+	fastify.put("/economy/role", async (req, reply) => {
+		const style = parseRoleStyle(req);
+		if (!style) return fail(reply, 400, "Name and color are required");
+
+		return replyRole(req, reply, await editCustomRole((await getActor(req))!, style));
+	});
+
+	fastify.post("/economy/role/extend", async (req, reply) => {
+		const label = await translateContext(req.guild, "economy/role:TRANSACTION");
+
+		return replyRole(req, reply, await extendCustomRole((await getActor(req))!, label));
+	});
+
+	fastify.post("/economy/lottery/tickets", async (req, reply) => {
+		const { count, price } = (req.body ?? {}) as { count?: unknown; price?: unknown };
+		if (!Number.isSafeInteger(count) || (count as number) < 1 || !Number.isSafeInteger(price))
+			return fail(reply, 400, "Ticket count and price must be whole numbers");
+
+		const { enabled, maxTickets } = (await getEconomySettings(req.guild.id)).lottery;
+		if (!enabled) return failWith(req, reply, "misc:COMMAND_DISABLED");
+
+		const tickets = count as number;
+		const ticketPrice = price as number;
+		const running = await getLottery(req.guild.id);
+		// Without a channel there would be nowhere to post the result
+		const channelId = running?.channelId ?? (await getLotteryChannel(req.guild))?.id;
+		if (!channelId) return failWith(req, reply, "economy/lottery:ERRORS:NO_CHANNEL");
+
+		const result = await buyTickets((await getActor(req))!, channelId, tickets, ticketPrice);
+		if (!result.ok)
+			return failWith(req, reply, `economy/lottery:ERRORS:${result.error}`, {
+				credits: await formatPlainCredits(req, tickets * ticketPrice),
+				limit: maxTickets,
+			});
 
 		return send(reply, await getEconomy(req));
 	});

@@ -54,10 +54,12 @@ const isActive = (name: string) => route.matched.some(r => r.name === name || r.
 					JaBa
 					<SantaHat v-if="isWinter" class="absolute -top-0.75 -left-1.5 w-4.5 -rotate-12" />
 				</span>
-				<span class="hidden text-sm text-muted-foreground sm:inline">{{ $t("header.subtitle") }}</span>
+				<span class="hidden text-sm whitespace-nowrap text-muted-foreground sm:inline lg:hidden xl:inline">{{
+					$t("header.subtitle")
+				}}</span>
 			</RouterLink>
 
-			<nav class="hidden h-full items-stretch gap-1 md:flex">
+			<nav class="hidden h-full items-stretch gap-1 lg:flex">
 				<RouterLink
 					v-for="item in nav"
 					:key="item.name"
@@ -83,7 +85,7 @@ const isActive = (name: string) => route.matched.some(r => r.name === name || r.
 					rel="noopener"
 					variant="ghost"
 					size="icon"
-					class="hidden md:inline-flex"
+					class="hidden lg:inline-flex"
 					:aria-label="$t(link.label)"
 				>
 					<component :is="link.icon" class="size-4" />
@@ -94,7 +96,7 @@ const isActive = (name: string) => route.matched.some(r => r.name === name || r.
 
 				<Sheet v-model:open="mobileOpen">
 					<SheetTrigger as-child>
-						<Button variant="ghost" size="icon" class="md:hidden" :aria-label="$t('header.menu')">
+						<Button variant="ghost" size="icon" class="lg:hidden" :aria-label="$t('header.menu')">
 							<Menu />
 						</Button>
 					</SheetTrigger>

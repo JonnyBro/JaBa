@@ -1,5 +1,7 @@
+import { findCustomRole } from "@/helpers/economy/custom-role.js";
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { currentJob, JOB_IDS, JOBS, knowsJob, shiftPay } from "@/helpers/economy/jobs.js";
+import { countTickets, getLastLottery, getLottery, getPrize } from "@/helpers/economy/lottery.js";
 import { currentPet, feedPrice, findPet, isFull, PET_IDS, petBonuses, PETS, satiety } from "@/helpers/economy/pets.js";
 import {
 	activeEffects,
@@ -9,9 +11,12 @@ import {
 	sellPrice,
 	ShopItem,
 } from "@/helpers/economy/shop.js";
+import { EconomySettings } from "@/models/GuildModel.js";
+import { IMemberSchema } from "@/models/MemberModel.js";
 import useClient from "@/utils/use-client.js";
-import { GuildMember } from "discord.js";
+import { Guild, GuildMember, PermissionFlagsBits } from "discord.js";
 import { FastifyRequest } from "fastify";
+import { getSendableChannel } from "./channels.js";
 import { getActor } from "./member.js";
 
 const HOUR = 60 * 60 * 1000;
@@ -37,13 +42,76 @@ const serializeItem = (item: ShopItem, member: GuildMember) => {
 	};
 };
 
+const toHex = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
+
+const serializeRole = async (
+	member: GuildMember,
+	{ roleStyle }: Pick<IMemberSchema, "roleStyle">,
+	{ enabled, price, days }: EconomySettings["role"],
+) => {
+	if (!enabled) return null;
+
+	const custom = await findCustomRole(member.guild, member.id);
+
+	return {
+		price,
+		days,
+		owned: custom && {
+			name: custom.role.name,
+			color: custom.role.hexColor,
+			expiresAt: custom.entry.expiresAt.getTime(),
+		},
+		last: roleStyle && { name: roleStyle.name, color: toHex(roleStyle.color) },
+	};
+};
+
+/** A lottery from the dashboard has no channel of its own, so it takes the one of the last lottery */
+export const getLotteryChannel = async (guild: Guild) => {
+	const lottery = (await getLottery(guild.id)) ?? (await getLastLottery(guild.id));
+
+	return lottery ? getSendableChannel(guild, lottery.channelId) : null;
+};
+
+const serializeLottery = async ({ guild, id }: GuildMember, settings: EconomySettings["lottery"]) => {
+	if (!settings.enabled) return null;
+
+	const [lottery, last, channel] = await Promise.all([
+		getLottery(guild.id),
+		getLastLottery(guild.id),
+		getLotteryChannel(guild),
+	]);
+	const winner = last?.winnerId ? await guild.members.fetch(last.winnerId).catch(() => null) : null;
+	const { ticketPrice, fee } = lottery ?? settings;
+
+	return {
+		ticketPrice,
+		fee,
+		maxTickets: settings.maxTickets,
+		days: settings.days,
+		canStart: !!channel,
+		channel: channel?.permissionsFor(id)?.has(PermissionFlagsBits.ViewChannel) ? channel.name : null,
+		current: lottery && {
+			prize: getPrize(lottery),
+			sold: countTickets(lottery.entries),
+			members: lottery.entries.length,
+			mine: lottery.entries.find(entry => entry.userId === id)?.tickets ?? 0,
+			drawsAt: lottery.drawsAt.getTime(),
+		},
+		last: last && winner && { name: winner.displayName, prize: last.prize },
+	};
+};
+
 /** Everything the economy tab shows. Every action there answers with it, so the page updates at once */
 export const getEconomy = async (req: FastifyRequest) => {
 	const member = (await getActor(req))!;
-	const [memberData, items, { work }] = await Promise.all([
+	const [memberData, items, settings] = await Promise.all([
 		useClient().getMemberData(req.guild.id, member.id),
 		getShopItems(req.guild.id),
 		getEconomySettings(req.guild.id),
+	]);
+	const [role, lottery] = await Promise.all([
+		serializeRole(member, memberData, settings.role),
+		serializeLottery(member, settings.lottery),
 	]);
 	const job = currentJob(memberData);
 	const activePet = currentPet(memberData)?.kind;
@@ -54,7 +122,7 @@ export const getEconomy = async (req: FastifyRequest) => {
 		level: memberData.level,
 		jobs: JOB_IDS.map(id => {
 			const { emoji, price, level } = JOBS[id];
-			const pay = shiftPay(id, work.pay);
+			const pay = shiftPay(id, settings.work.pay);
 
 			return { id, emoji, price, level, pay, known: knowsJob(memberData, id), active: id === job };
 		}),
@@ -88,5 +156,8 @@ export const getEconomy = async (req: FastifyRequest) => {
 			.map(item => ({ ...serializeItem(item, member), held: heldQuantity(memberData, item._id) }))
 			.filter(item => item.held > 0),
 		effects: activeEffects(memberData),
+		/** Null when the server turned them off */
+		role,
+		lottery,
 	};
 };

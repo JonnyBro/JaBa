@@ -244,7 +244,7 @@ const typeDetails = (item: ShopItem) => {
 								<p class="truncate font-medium">
 									<span v-if="item.emoji" class="mr-1">{{ item.emoji }}</span>{{ item.name }}
 								</p>
-								<p v-if="item.description" class="truncate text-xs text-muted-foreground">
+								<p v-if="item.description" class="text-xs text-muted-foreground sm:truncate">
 									{{ item.description }}
 								</p>
 							</TableCell>

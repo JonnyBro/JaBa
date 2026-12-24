@@ -443,6 +443,13 @@ export const useItem = (id: string, itemId: string) => post<GuildEconomy>(`${inv
 export const sellItem = (id: string, itemId: string) => post<GuildEconomy>(`${inventoryUrl(id, itemId)}/sell`);
 export const giftItem = (id: string, itemId: string, userId: string) =>
 	post<GuildEconomy>(`${inventoryUrl(id, itemId)}/gift`, { userId });
+export const buyCustomRole = (id: string, body: { name: string; color: string }) =>
+	post<GuildEconomy>(guildUrl(id, "/economy/role"), body);
+export const editCustomRole = async (id: string, body: { name: string; color: string }) =>
+	(await api.put<Response<GuildEconomy>>(guildUrl(id, "/economy/role"), body)).data.data;
+export const extendCustomRole = (id: string) => post<GuildEconomy>(guildUrl(id, "/economy/role/extend"));
+export const buyTickets = (id: string, body: { count: number; price: number }) =>
+	post<GuildEconomy>(guildUrl(id, "/economy/lottery/tickets"), body);
 export const getRecipients = (id: string, q: string) => get<Recipient[]>(guildUrl(id, "/economy/recipients"), { q });
 
 export const getGuildLeaderboard = (id: string, type: GuildLeaderboardType) =>

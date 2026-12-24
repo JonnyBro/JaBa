@@ -76,7 +76,7 @@ watch(
 				</div>
 			</section>
 
-			<div class="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+			<div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-6">
 				<TabMenu :groups="groups" class="lg:hidden" />
 
 				<nav class="sticky top-20 hidden space-y-4 lg:block">

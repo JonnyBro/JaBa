@@ -5,7 +5,9 @@ import StatTile from "@/components/common/StatTile.vue";
 import BankPanel from "@/components/economy/BankPanel.vue";
 import InventoryPanel from "@/components/economy/InventoryPanel.vue";
 import JobsPanel from "@/components/economy/JobsPanel.vue";
+import LotteryPanel from "@/components/economy/LotteryPanel.vue";
 import PetsPanel from "@/components/economy/PetsPanel.vue";
+import RolePanel from "@/components/economy/RolePanel.vue";
 import ShopPanel from "@/components/economy/ShopPanel.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,7 +16,15 @@ import { useRouteQuery } from "@/composables/useRouteQuery";
 import { formatNumber } from "@/lib/format";
 import { computed } from "vue";
 
-const PANELS = { bank: BankPanel, shop: ShopPanel, inventory: InventoryPanel, jobs: JobsPanel, pets: PetsPanel };
+const PANELS = {
+	bank: BankPanel,
+	shop: ShopPanel,
+	inventory: InventoryPanel,
+	jobs: JobsPanel,
+	pets: PetsPanel,
+	role: RolePanel,
+	lottery: LotteryPanel,
+};
 type Section = keyof typeof PANELS;
 const SECTIONS = Object.keys(PANELS) as Section[];
 
@@ -24,7 +34,9 @@ const economy = useGuildEconomy(props.guild.id);
 const data = computed(() => economy.data.value);
 
 const query = useRouteQuery("section", "bank");
-const section = computed<Section>(() => SECTIONS.find(name => name === query.value) ?? "bank");
+// The server can turn these two off
+const sections = computed(() => SECTIONS.filter(name => (name !== "role" && name !== "lottery") || data.value?.[name]));
+const section = computed<Section>(() => sections.value.find(name => name === query.value) ?? "bank");
 </script>
 
 <template>
@@ -40,13 +52,13 @@ const section = computed<Section>(() => SECTIONS.find(name => name === query.val
 
 		<div class="flex flex-wrap gap-2">
 			<Button
-				v-for="name in SECTIONS"
+				v-for="name in sections"
 				:key="name"
 				size="sm"
 				:variant="section === name ? 'default' : 'outline'"
 				@click="query = name"
 			>
-				{{ $t(`economy.${name}`) }}
+				{{ $t(name === "role" || name === "lottery" ? `economy.${name}.title` : `economy.${name}`) }}
 			</Button>
 		</div>
 
