@@ -296,7 +296,11 @@ export const createSnowfield = () => {
 		ball.x += ball.vx * dt;
 		ball.y += ball.vy * dt;
 
-		if (ball.x < -ball.r || ball.x > width + ball.r || ball.y - ball.r > height) return remove(ball);
+		if (ball.y - ball.r > height) return remove(ball);
+
+		// Ball comes back from the other side
+		if (ball.x < -ball.r) ball.x = width + ball.r;
+		else if (ball.x > width + ball.r) ball.x = -ball.r;
 
 		const target = ball.vy > 0 ? findLanding(ball, lastBottom) : null;
 		if (target) {

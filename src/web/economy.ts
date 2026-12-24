@@ -91,6 +91,7 @@ const serializeLottery = async ({ guild, id }: GuildMember, settings: EconomySet
 		canStart: !!channel,
 		channel: channel?.permissionsFor(id)?.has(PermissionFlagsBits.ViewChannel) ? channel.name : null,
 		current: lottery && {
+			channelId: lottery.channelId,
 			prize: getPrize(lottery),
 			sold: countTickets(lottery.entries),
 			members: lottery.entries.length,

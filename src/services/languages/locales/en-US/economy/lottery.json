@@ -16,7 +16,9 @@
 	"WINNER": "{{user}} wins {{credits}} in the lottery! Winner's tickets: {{tickets}} of {{total}}",
 	"NEXT": "The next lottery starts with the first ticket in /lottery",
 	"REFUNDED": "The lottery didn't work out, there was nobody to play against. The credits for the tickets are back",
+	"CANCELLED": "Admins cancelled the lottery. The credits for the tickets are back",
 	"ERRORS": {
+		"NOT_RUNNING": "There's no lottery right now",
 		"NO_CHANNEL": "Start the lottery in Discord with /lottery, the result will go to that channel",
 		"PRICE_CHANGED": "The ticket price has changed, check the new one and try again",
 		"NOT_ENOUGH": "You don't have {{credits}} on hand",

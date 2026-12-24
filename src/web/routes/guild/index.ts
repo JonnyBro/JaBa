@@ -15,6 +15,7 @@ import honeypotRoutes from "./honeypot.js";
 import infoRoutes from "./info.js";
 import leaderboardRoutes from "./leaderboard.js";
 import levelsRoutes from "./levels.js";
+import lotteryRoutes from "./lottery.js";
 import meRoutes from "./me.js";
 import membersRoutes from "./members.js";
 import messagesRoutes from "./messages.js";
@@ -69,6 +70,7 @@ export default async function guildRoutes(fastify: FastifyInstance) {
 		await manage.register(levelsRoutes);
 		await manage.register(shopRoutes);
 		await manage.register(economySettingsRoutes);
+		await manage.register(lotteryRoutes);
 		await manage.register(economyStatsRoutes);
 		await manage.register(activityRoutes);
 		await manage.register(tempVoiceRoutes);

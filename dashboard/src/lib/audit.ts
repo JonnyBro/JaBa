@@ -12,7 +12,7 @@ export const AUDIT_SECTIONS = [
 	{ label: "server.tabs.tickets", types: ["tickets"] },
 	{ label: "server.tabs.greetings", types: ["greetings"] },
 	{ label: "server.tabs.levels", types: ["levels"] },
-	{ label: "server.groups.economy", types: ["economy", "shop"] },
+	{ label: "server.groups.economy", types: ["economy", "shop", "lottery"] },
 	{ label: "server.tabs.giveaways", types: ["giveaway"] },
 	{ label: "server.tabs.polls", types: ["poll"] },
 	{ label: "server.tabs.messages", types: ["message"] },

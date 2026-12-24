@@ -450,6 +450,10 @@ export const editCustomRole = async (id: string, body: { name: string; color: st
 export const extendCustomRole = (id: string) => post<GuildEconomy>(guildUrl(id, "/economy/role/extend"));
 export const buyTickets = (id: string, body: { count: number; price: number }) =>
 	post<GuildEconomy>(guildUrl(id, "/economy/lottery/tickets"), body);
+export const endLottery = (id: string, action: "draw" | "cancel") =>
+	post<GuildEconomy>(guildUrl(id, `/economy/lottery/${action}`));
+export const moveLottery = async (id: string, channelId: string) =>
+	(await api.put<Response<GuildEconomy>>(guildUrl(id, "/economy/lottery/channel"), { channelId })).data.data;
 export const getRecipients = (id: string, q: string) => get<Recipient[]>(guildUrl(id, "/economy/recipients"), { q });
 
 export const getGuildLeaderboard = (id: string, type: GuildLeaderboardType) =>

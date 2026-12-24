@@ -166,7 +166,7 @@ const drawLottery = async (guild: Guild, { _id, entries }: Lottery) => {
 		{ ended: true, winnerId },
 		{ returnDocument: "after" },
 	).lean();
-	if (!lottery) return;
+	if (!lottery) return false;
 
 	const t = createT(guild, "economy/lottery");
 	const label = await t("TRANSACTION");
@@ -176,7 +176,7 @@ const drawLottery = async (guild: Guild, { _id, entries }: Lottery) => {
 		await LotteryModel.deleteOne({ _id });
 		if (lottery.entries.length) await announce(guild, lottery, `🎟️ ${await t("REFUNDED")}`);
 
-		return;
+		return true;
 	}
 
 	const prize = getPrize(lottery);
@@ -199,6 +199,35 @@ const drawLottery = async (guild: Guild, { _id, entries }: Lottery) => {
 	});
 
 	await announce(guild, lottery, `🎉 ${result}\n-# ${await t("NEXT")}`);
+
+	return true;
+};
+
+/** These answer whether there was a lottery to end */
+export const drawNow = async (guild: Guild) => {
+	const lottery = await getLottery(guild.id);
+
+	return !!lottery && drawLottery(guild, lottery);
+};
+
+/** Changes where the result goes, for example when the old channel was deleted */
+export const moveLottery = async (guildId: string, channelId: string) =>
+	!!(await LotteryModel.findOneAndUpdate({ guildId, ended: false }, { channelId }).lean());
+
+export const cancelLottery = async (guild: Guild) => {
+	const lottery = await LotteryModel.findOneAndUpdate(
+		{ guildId: guild.id, ended: false },
+		{ ended: true },
+		{ returnDocument: "after" },
+	).lean();
+	if (!lottery) return false;
+
+	const t = createT(guild, "economy/lottery");
+	await refund(guild, lottery, await t("TRANSACTION"));
+	await LotteryModel.deleteOne({ _id: lottery._id });
+	await announce(guild, lottery, `🎟️ ${await t("CANCELLED")}`);
+
+	return true;
 };
 
 export const drawLotteries = async () => {

@@ -449,7 +449,7 @@ export type EconomyLottery = {
 	canStart: boolean;
 	/** Null when the member can't see it too */
 	channel: string | null;
-	current: { prize: number; sold: number; members: number; mine: number; drawsAt: number } | null;
+	current: { channelId: string; prize: number; sold: number; members: number; mine: number; drawsAt: number } | null;
 	last: { name: string; prize: number } | null;
 };
 
