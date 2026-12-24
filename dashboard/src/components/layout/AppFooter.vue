@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const year = new Date().getFullYear();
-const version = __DASHBOARD_VERSION__;
+const version = __APP_VERSION__;
 </script>
 
 <template>

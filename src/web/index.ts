@@ -1,4 +1,3 @@
-import dashboardPackageJson from "@/../dashboard/package.json" with { type: "json" };
 import { PROJECT_ROOT, SUPER_CONTEXT } from "@/constants/index.js";
 import { STORAGE_QUOTA } from "@/helpers/music/audio-files.js";
 import logger from "@/helpers/logger.js";
@@ -108,5 +107,5 @@ export const startDashboard = async () => {
 	const port = Number(config.get<string>("DASHBOARD_PORT")) || DEFAULT_PORT;
 	await fastify.listen({ host: config.get<string>("DASHBOARD_HOST") || "0.0.0.0", port });
 
-	logger.ready(`[Dashboard] v${dashboardPackageJson.version} is listening on port ${port} (${url})`);
+	logger.ready(`[Dashboard] Listening on port ${port} (${url})`);
 };
