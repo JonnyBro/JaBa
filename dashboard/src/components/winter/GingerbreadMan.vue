@@ -45,9 +45,9 @@ const SWINGS: Partial<Record<Mode, number>> = {
 	sit: 12,
 };
 
-const getSink = (mode: Mode) => {
+const getSink = ({ mode, isAsleep }: Gingerbread) => {
 	// Lying on the side he's lower than standing
-	if (mode === "dazed") return (MAN_HEIGHT - MAN_WIDTH) / 2 + 5;
+	if (mode === "dazed" || isAsleep) return (MAN_HEIGHT - MAN_WIDTH) / 2 + 5;
 	// The legs hang over the edge of the panel
 	return mode === "sit" ? 10 : 0;
 };
@@ -55,18 +55,19 @@ const getSink = (mode: Mode) => {
 /** Called every frame, so it changes the elements directly */
 const draw = (man: Gingerbread, hat: Hat) => {
 	if (!root.value) return;
-	const { x, y, angle, facing, stride, mode } = man;
+	const { x, y, facing, stride, mode, isAsleep } = man;
 	const { style, dataset, classList } = root.value;
 
 	const isHanging = mode === "hang";
+	const angle = isAsleep ? facing * 90 : man.angle;
 	const wave = Math.sin(stride);
-	const swing = mode === "jump" ? 25 : wave * (SWINGS[mode] ?? 0);
+	const swing = mode === "jump" ? 25 : isAsleep ? 0 : wave * (SWINGS[mode] ?? 0);
 	const armSwing = mode === "dance" ? wave * 50 : swing / 2;
 	const hop = Math.abs(wave) * (HOPS[mode] ?? 0);
 	const raise = RAISED_ARMS[mode] ?? 0;
 	const greeting = mode === "idle" && man.isWaving ? 95 + Math.sin(performance.now() / 110) * 20 : 0;
 
-	style.transform = `translate(${x - MAN_WIDTH / 2}px, ${y - MAN_HEIGHT - hop + getSink(mode)}px)`;
+	style.transform = `translate(${x - MAN_WIDTH / 2}px, ${y - MAN_HEIGHT - hop + getSink(man)}px)`;
 	style.setProperty("--angle", `${angle}deg`);
 	style.setProperty("--facing", String(facing));
 	style.setProperty("--leg", `${swing}deg`);
@@ -85,9 +86,9 @@ const draw = (man: Gingerbread, hat: Hat) => {
 			man.missing.some(m => m.limb === limb),
 		);
 
-	const face = man.isAsleep ? "asleep" : isHanging && Math.abs(angle) > 40 ? "scared" : (FACES[mode] ?? "calm");
+	const face = isAsleep ? "asleep" : isHanging && Math.abs(angle) > 40 ? "scared" : (FACES[mode] ?? "calm");
 	if (dataset.face !== face) dataset.face = face;
-	phrase.value = man.isAsleep ? "asleep" : man.phrase;
+	phrase.value = isAsleep ? "asleep" : man.phrase;
 
 	if (!looseHat.value) return;
 	looseHat.value.style.display = hat.isWorn ? "none" : "";
@@ -205,6 +206,11 @@ defineExpose({ draw });
 .on-right .phrase {
 	right: calc(100% + 4px);
 	left: auto;
+}
+
+/* When he lies down, his hat would touch the phrase */
+.man[data-face="asleep"] .phrase {
+	top: -16px;
 }
 
 /* The pompom hangs behind him */
