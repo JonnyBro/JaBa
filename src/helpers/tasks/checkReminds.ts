@@ -1,11 +1,11 @@
 import logger from "@/helpers/logger.js";
-import { REMIND_STOP_ID } from "@/helpers/reminds.js";
+import { REMIND_STOP_ID, removeRemind } from "@/helpers/reminds.js";
 import { nextRepeat } from "@/helpers/repeat.js";
 import UserModel, { UserReminds } from "@/models/UserModel.js";
 import { CronTaskData } from "@/types.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, DiscordAPIError } from "discord.js";
 
 const client = useClient();
 
@@ -45,27 +45,44 @@ const reschedule = async (userId: string, { createdAt, sendAt, startAt, repeat, 
 	return !!result.modifiedCount;
 };
 
+/** False when it's worth trying again. Closed DMs and deleted accounts (4xx) aren't, they'd be retried forever */
+const deliver = async (userId: string, remind: UserReminds) => {
+	const message = buildRemind(remind);
+
+	try {
+		const user = await client.users.fetch(userId);
+		await user.send(message);
+
+		return true;
+	} catch (error) {
+		logger.warn(`[checkReminds] Can't send a remind to ${userId}:`, (error as Error).message);
+
+		return error instanceof DiscordAPIError && error.status < 500;
+	}
+};
+
 export const data: CronTaskData = {
 	name: "checkReminds",
 	task: async () => {
 		const now = Math.floor(Date.now() / 1000);
-		const users = await UserModel.find({ "reminds.sendAt": { $lte: now } });
+		const users = await UserModel.find({ "reminds.sendAt": { $lte: now } }, { id: 1, reminds: 1 }).lean();
 
 		for (const userData of users)
 			try {
-				const user = await client.users.fetch(userData.id).catch(() => null);
-
 				for (const remind of userData.reminds.filter(r => r.sendAt <= now)) {
 					// Before sending, so a crash in the middle doesn't send it twice
 					if (remind.repeat && !(await reschedule(userData.id, remind))) continue;
 
-					await user
-						?.send(buildRemind(remind))
-						.catch(e => logger.warn(`[checkReminds] Can't send a remind to ${userData.id}:`, e.message));
-				}
+					const done = await deliver(userData.id, remind);
 
-				// Remove even undelivered ones (closed DMs), otherwise they would be retried every minute forever
-				await UserModel.updateOne({ id: userData.id }, { $pull: { reminds: { sendAt: { $lte: now } } } });
+					if (done && !remind.repeat) await removeRemind(userData.id, remind.createdAt, remind.sendAt);
+					// The repeating one has already moved on, so the missed time is tried again as a separate reminder
+					if (!done && remind.repeat)
+						await UserModel.updateOne(
+							{ id: userData.id },
+							{ $push: { reminds: { ...remind, repeat: null } } },
+						);
+				}
 			} catch (e) {
 				logger.error(`[checkReminds] Error in user ${userData.id}:`, e);
 			}
