@@ -8,6 +8,7 @@
 
 	"SUCCESS": "Message sent",
 	"SUCCESS_TICKET": "Ticket created",
+	"TOO_MANY": "You already have {{max}} open tickets, close one of them first",
 
 	"MODAL_TITLE": "New ticket",
 	"MODAL_SUBJECT_TITLE": "Ticket subject",

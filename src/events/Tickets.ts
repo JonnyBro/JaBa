@@ -4,7 +4,9 @@ import {
 	closeTicket,
 	getTicket,
 	getTicketSettings,
+	hasTooManyTickets,
 	isTicketStaff,
+	MAX_OPEN_TICKETS,
 	postTicketLog,
 } from "@/helpers/community/tickets.js";
 import { createT, getUsername, shortenString, translateContext } from "@/helpers/functions.js";
@@ -72,6 +74,14 @@ export async function run(interaction: Interaction) {
 				interaction.channel.type !== ChannelType.GuildAnnouncement
 			)
 				return;
+
+			if (await hasTooManyTickets(interaction.guild, interaction.user.id)) {
+				await interaction.reply({
+					content: await t("TOO_MANY", { max: MAX_OPEN_TICKETS }),
+					flags: MessageFlags.Ephemeral,
+				});
+				break;
+			}
 
 			const modalSubject = new TextInputBuilder()
 				.setCustomId("tickets_modal_subject")

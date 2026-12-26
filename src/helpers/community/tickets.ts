@@ -22,6 +22,7 @@ import {
 } from "discord.js";
 
 export const TICKET_CREATE_ID = "tickets_create";
+export const MAX_OPEN_TICKETS = 3;
 
 export const buildTicketPanel = (text: string, label: string, emoji?: string | null): MessageCreateOptions => {
 	const button = new ButtonBuilder().setCustomId(TICKET_CREATE_ID).setLabel(label).setStyle(ButtonStyle.Success);
@@ -61,6 +62,18 @@ export const getTicket = async (channel: Channel | null) => {
 	const record = await TicketModel.findOne({ threadId: channel.id }).lean();
 
 	return { thread: channel, authorId: record?.authorId ?? null };
+};
+
+/** Archived and deleted threads don't count, their tickets can still be saved as open */
+export const hasTooManyTickets = async (guild: Guild, authorId: string) => {
+	const records = await TicketModel.find({ guildId: guild.id, authorId, closedAt: null }, { threadId: 1 }).lean();
+	const active = records.filter(({ threadId }) => {
+		const thread = guild.channels.cache.get(threadId);
+
+		return thread?.isThread() && !thread.archived;
+	});
+
+	return active.length >= MAX_OPEN_TICKETS;
 };
 
 export const canCloseTicket = async (member: GuildMember, ticket: { authorId: string | null }) =>
