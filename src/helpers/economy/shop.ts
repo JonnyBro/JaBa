@@ -50,12 +50,18 @@ export const withLock = async <T>(key: string, fn: () => Promise<T>): Promise<T 
 };
 
 const addToInventory = async (member: MemberRef, itemId: Types.ObjectId, quantity: number) => {
-	const result = await updateMember({ _id: member._id, "inventory.item": itemId } as QueryFilter<IMemberSchema>, {
-		$inc: { "inventory.$.quantity": quantity },
-	});
+	const increase = () =>
+		updateMember({ _id: member._id, "inventory.item": itemId } as QueryFilter<IMemberSchema>, {
+			$inc: { "inventory.$.quantity": quantity },
+		});
+	if ((await increase()).modifiedCount) return;
 
-	if (!result.modifiedCount)
-		await updateMember({ _id: member._id }, { $push: { inventory: { item: itemId, quantity } } });
+	const added = await updateMember(
+		{ _id: member._id, "inventory.item": { $ne: itemId } } as QueryFilter<IMemberSchema>,
+		{ $push: { inventory: { item: itemId, quantity } } },
+	);
+	// Someone else has just given the same item
+	if (!added.modifiedCount) await increase();
 };
 
 const takeFromInventory = async (member: MemberRef, itemId: Types.ObjectId, quantity: number) => {
@@ -202,25 +208,29 @@ export const sellItem = async (member: GuildMember, itemId: string, label: strin
 		return { item, price };
 	});
 
+const transferItem = async (from: GuildMember, to: GuildMember, itemId: string) => {
+	const item = await getShopItem(from.guild.id, itemId);
+	if (!item || !isInventoryItem(item)) return "NOT_GIFTABLE" as const;
+
+	const client = useClient();
+	const [giver, receiver] = await Promise.all([
+		client.getMemberData(from.guild.id, from.id),
+		client.getMemberData(to.guild.id, to.id),
+	]);
+
+	if (item.perUserLimit !== null && heldQuantity(receiver, item._id) >= item.perUserLimit) return "LIMIT" as const;
+	if (!(await takeFromInventory(giver, item._id, 1))) return "NOT_HELD" as const;
+
+	await addToInventory(receiver, item._id, 1);
+
+	return { item };
+};
+
+/** Both are locked, two gifts at once would get past the limit of the receiver */
 export const giftItem = async (from: GuildMember, to: GuildMember, itemId: string) =>
-	withLock(`${from.guild.id}:${from.id}`, async () => {
-		const item = await getShopItem(from.guild.id, itemId);
-		if (!item || !isInventoryItem(item)) return "NOT_GIFTABLE" as const;
-
-		const client = useClient();
-		const [giver, receiver] = await Promise.all([
-			client.getMemberData(from.guild.id, from.id),
-			client.getMemberData(to.guild.id, to.id),
-		]);
-
-		if (item.perUserLimit !== null && heldQuantity(receiver, item._id) >= item.perUserLimit)
-			return "LIMIT" as const;
-		if (!(await takeFromInventory(giver, item._id, 1))) return "NOT_HELD" as const;
-
-		await addToInventory(receiver, item._id, 1);
-
-		return { item };
-	});
+	withLock(`${from.guild.id}:${from.id}`, () =>
+		withLock(`${to.guild.id}:${to.id}`, () => transferItem(from, to, itemId)),
+	);
 
 export const activeEffects = (memberData: Pick<IMemberSchema, "effects">) =>
 	(Object.keys(EFFECT_EMOJI) as ShopEffect[])
