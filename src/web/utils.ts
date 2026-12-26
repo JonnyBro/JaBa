@@ -16,8 +16,11 @@ export const isOwner = (userId?: string) => !!userId && userId === useClient().c
 export const canManage = (permissions: string | bigint) =>
 	new PermissionsBitField(BigInt(permissions)).has(PermissionsBitField.Flags.ManageGuild);
 
+const REDIRECT_BASE = "http://localhost";
+
+/** Browsers also read "/\evil.com" as another site, so URL parses the address like they do */
 export const safeRedirect = (redirect?: string) =>
-	redirect && redirect.startsWith("/") && !redirect.startsWith("//") ? redirect : "/servers";
+	redirect?.startsWith("/") && URL.parse(redirect, REDIRECT_BASE)?.origin === REDIRECT_BASE ? redirect : "/servers";
 
 export const requireUser = async (req: FastifyRequest, reply: FastifyReply) => {
 	if (!req.session.user) return fail(reply, 401, "Not signed in");
