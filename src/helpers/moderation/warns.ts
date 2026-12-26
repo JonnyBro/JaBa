@@ -68,7 +68,11 @@ export const addWarn = async (target: GuildMember, moderatorId: string, reason: 
 	const t = createT(guild, "administration/warn");
 
 	const warn = (await WarnModel.create({ guildId: guild.id, userId: target.id, moderatorId, reason })).toObject();
-	const count = await WarnModel.countDocuments(activeFilter(guild.id, target.id, settings.expireDays));
+	// Newer warns don't count, otherwise two at once would both see the same number and skip a rule
+	const count = await WarnModel.countDocuments({
+		...activeFilter(guild.id, target.id, settings.expireDays),
+		_id: { $lte: warn._id },
+	});
 	const rule = settings.rules.find(r => r.count === count) ?? null;
 	const punishment = rule && (await describeRule(guild, rule));
 	const reasonText = reason ?? (await t("NO_REASON"));
