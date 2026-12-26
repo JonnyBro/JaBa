@@ -159,7 +159,7 @@ export const createGiveaway = async (guild: Guild, input: GiveawayInput) => {
 	}
 };
 
-/** Random participants who are still on the server, skipping the ones that already won */
+/** Random participants who are still on the server, skipping the ones that already won. Throws if Discord is down */
 const pickWinners = async (guild: Guild, giveaway: Giveaway, count: number) => {
 	const pool = giveaway.participants.filter(id => !giveaway.winnerIds.includes(id));
 
@@ -170,8 +170,7 @@ const pickWinners = async (guild: Guild, giveaway: Giveaway, count: number) => {
 
 	const winners: GuildMember[] = [];
 	for (let i = 0; i < pool.length && winners.length < count; i += MEMBERS_CHUNK) {
-		const members = await guild.members.fetch({ user: pool.slice(i, i + MEMBERS_CHUNK) }).catch(() => null);
-		if (!members) continue;
+		const members = await guild.members.fetch({ user: pool.slice(i, i + MEMBERS_CHUNK) });
 
 		for (const id of pool.slice(i, i + MEMBERS_CHUNK))
 			if (members.has(id) && winners.length < count) winners.push(members.get(id)!);
@@ -228,23 +227,24 @@ const refreshMessage = async (giveaway: Giveaway, guild: Guild, interaction?: Bu
 
 /** Ends the giveaway once, a manual end and the cron task can race for it */
 export const endGiveaway = async (giveawayId: string, interaction?: ButtonInteraction) => {
+	const open = await GiveawayModel.findOne({ _id: giveawayId, ended: false }).lean();
+	if (!open) return false;
+
+	// Before it's marked as ended, so if Discord is down the giveaway stays open and ends later
+	const guild = useClient().guilds.cache.get(open.guildId);
+	const winners = guild ? await pickWinners(guild, open, open.winners) : [];
+
 	const giveaway = await GiveawayModel.findOneAndUpdate(
-		{ _id: giveawayId, ended: false },
-		{ ended: true },
+		{ _id: open._id, ended: false },
+		{ ended: true, winnerIds: winners.map(m => m.id) },
 		{ returnDocument: "after" },
 	).lean();
 	if (!giveaway) return false;
-
-	const guild = useClient().guilds.cache.get(giveaway.guildId);
 	if (!guild) return true;
 
-	const winners = await pickWinners(guild, giveaway, giveaway.winners);
-	giveaway.winnerIds = winners.map(m => m.id);
-	await GiveawayModel.updateOne({ _id: giveaway._id }, { winnerIds: giveaway.winnerIds });
-
-	await refreshMessage(giveaway, guild, interaction);
-	await announce(giveaway, guild, winners);
 	await award(giveaway, winners);
+	await announce(giveaway, guild, winners);
+	await refreshMessage(giveaway, guild, interaction);
 
 	return true;
 };
@@ -269,9 +269,9 @@ export const rerollGiveaway = async (giveawayId: string, interaction?: ButtonInt
 
 	giveaway.winnerIds.push(winner.id);
 
-	await refreshMessage(giveaway, guild, interaction);
-	await announce(giveaway, guild, [winner], true);
 	await award(giveaway, [winner]);
+	await announce(giveaway, guild, [winner], true);
+	await refreshMessage(giveaway, guild, interaction);
 
 	return winner;
 };
