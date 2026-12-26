@@ -53,7 +53,8 @@ export const BOT_PERMISSIONS = [
 	PermissionsBitField.Flags.ModerateMembers,
 	PermissionsBitField.Flags.ViewAuditLog,
 ];
+// Messages can have text from users in them, like a track title with @everyone
 export const CLIENT_ALLOWED_MENTIONS: MessageMentionOptions = {
-	parse: ["everyone", "roles", "users"],
+	parse: ["users"],
 };
 export const SUPER_CONTEXT = new AsyncLocalStorage<ExtendedClient>();
