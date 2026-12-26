@@ -1,4 +1,5 @@
 import { createT, formatReply, getLocalizedDesc, getNoun, getUsername } from "@/helpers/functions.js";
+import { ensureMembers } from "@/helpers/members-cache.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import {
 	addTextWithThumbnail,
@@ -124,7 +125,7 @@ async function getServerInfo(interaction: ChatInputCommandInteraction) {
 	const guild = interaction.guild!;
 	const owner = await guild.fetchOwner();
 
-	await guild.members.fetch();
+	await ensureMembers(guild);
 
 	const humans = guild.members.cache.filter(m => !m.user.bot).size;
 	const bots = guild.members.cache.size - humans;

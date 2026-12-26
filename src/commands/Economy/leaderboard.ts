@@ -1,5 +1,6 @@
 import { formatCredits } from "@/helpers/economy/economy.js";
 import { createT, getLocalizedDesc, getNoun, getXpForNextLevel, translateContext } from "@/helpers/functions.js";
+import { ensureMembers } from "@/helpers/members-cache.js";
 import MemberModel from "@/models/MemberModel.js";
 import UserModel from "@/models/UserModel.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
@@ -72,14 +73,15 @@ const topMembers = async (guild: Guild, sorted: Entry[]) => {
 
 const fetchEntries = async (guild: Guild, type: LeaderboardType) => {
 	if (type === LeaderboardType.Reputation) {
-		const users = await UserModel.find({ rep: { $gt: 0 } }, { id: 1, rep: 1 })
+		// Reputation is shared by all servers, so only this server's members are looked up
+		await ensureMembers(guild);
+		const ids = guild.members.cache.filter(m => !m.user.bot).map(m => m.id);
+		const users = await UserModel.find({ id: { $in: ids }, rep: { $gt: 0 } }, { id: 1, rep: 1 })
 			.sort({ rep: -1 })
+			.limit(LIMIT)
 			.lean();
 
-		return topMembers(
-			guild,
-			users.map(u => ({ id: u.id, value: u.rep })),
-		);
+		return users.map(u => ({ id: u.id, value: u.rep }));
 	}
 
 	const counter = COUNTERS[type];
