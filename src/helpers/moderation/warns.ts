@@ -113,11 +113,11 @@ export const addWarn = async (target: GuildMember, moderatorId: string, reason: 
 	return { warn, count, punishment, punished };
 };
 
-export const removeWarn = async (guild: Guild, warnId: string, removedBy: string) => {
+export const removeWarn = async (guild: Guild, warnId: string, removedBy: string, userId?: string) => {
 	if (!Types.ObjectId.isValid(warnId)) return null;
 
 	const warn = await WarnModel.findOneAndUpdate(
-		{ _id: warnId, guildId: guild.id, removedAt: null },
+		{ _id: warnId, guildId: guild.id, removedAt: null, ...(userId && { userId }) },
 		{ removedBy, removedAt: new Date() },
 		{ returnDocument: "after" },
 	).lean();

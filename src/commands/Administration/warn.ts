@@ -104,8 +104,9 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	}
 
 	if (subcommand === "remove") {
-		const warn = await removeWarn(guild, interaction.options.getString("warn", true), interaction.user.id);
-		if (!warn || warn.userId !== user.id) return editReplyError(interaction, "administration/warn:NOT_FOUND");
+		const warnId = interaction.options.getString("warn", true);
+		const warn = await removeWarn(guild, warnId, interaction.user.id, user.id);
+		if (!warn) return editReplyError(interaction, "administration/warn:NOT_FOUND");
 
 		return interaction.editReply(`✅ ${await t("REMOVED", { id: shortId(warn), user: user.toString() })}`);
 	}
