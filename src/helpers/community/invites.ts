@@ -161,7 +161,7 @@ export const saveInviter = (member: GuildMember) =>
 export const dropInviter = (guildId: string, userId: string) =>
 	InviteModel.deleteOne({ guildId, userId, counted: false });
 
-const isUnknownMember = (error: unknown) =>
+export const isUnknownMember = (error: unknown) =>
 	error instanceof DiscordAPIError &&
 	(error.code === RESTJSONErrorCodes.UnknownMember || error.code === RESTJSONErrorCodes.UnknownUser);
 
