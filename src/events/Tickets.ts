@@ -88,8 +88,10 @@ export async function run(interaction: Interaction) {
 			const modalRow1 = new ActionRowBuilder<TextInputBuilder>().addComponents(modalSubject);
 			const modalRow2 = new ActionRowBuilder<TextInputBuilder>().addComponents(modalInput);
 
+			// A closed form is still waited for, with the same ID it would open a second ticket
+			const modalId = `tickets_modal:${interaction.id}`;
 			const modal = new ModalBuilder()
-				.setCustomId("tickets_modal")
+				.setCustomId(modalId)
 				.setTitle(await t("MODAL_TITLE"))
 				.addComponents(modalRow1, modalRow2);
 
@@ -98,7 +100,7 @@ export async function run(interaction: Interaction) {
 			try {
 				const submitted = await interaction.awaitModalSubmit({
 					time: 60_000 * 2, // 2 mins
-					filter: i => i.user.id === interaction.user.id && i.customId === "tickets_modal",
+					filter: i => i.user.id === interaction.user.id && i.customId === modalId,
 				});
 
 				const subject = submitted.fields.getTextInputValue("tickets_modal_subject");
