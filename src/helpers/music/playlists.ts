@@ -62,11 +62,13 @@ export const appendTracks = async (
 		.slice(0, MAX_PLAYLIST_TRACKS - playlist.tracks.length)
 		.map(t => toPlaylistTrack(t, getTrackFileId(t)));
 
-	playlist.tracks = [...playlist.tracks, ...saved];
-	playlist.markModified("tracks");
-	await playlist.save();
+	const updated = await PlaylistModel.findOneAndUpdate(
+		{ _id: playlist._id },
+		{ $push: { tracks: { $each: saved, $slice: MAX_PLAYLIST_TRACKS } } },
+		{ returnDocument: "after" },
+	).lean();
 
-	return { added: saved.length, skipped: tracks.length - saved.length };
+	return { added: saved.length, skipped: tracks.length - saved.length, playlist: updated ?? playlist };
 };
 
 export const findPlaylist = async (userId: string, idOrName: string) => {

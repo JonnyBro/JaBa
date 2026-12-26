@@ -10,6 +10,7 @@ import {
 	STORAGE_QUOTA,
 	UPLOAD_SOURCE,
 } from "@/helpers/music/audio-files.js";
+import { withLock } from "@/helpers/economy/shop.js";
 import logger from "@/helpers/logger.js";
 import { formatSource, SEARCH_SOURCES, SearchSource, searchTracks } from "@/helpers/music/music.js";
 import { appendTracks, createPlaylist, normalizePlaylistName, playlistNameTaken } from "@/helpers/music/playlists.js";
@@ -29,6 +30,7 @@ import { createWriteStream } from "node:fs";
 import { rm, stat } from "node:fs/promises";
 import { basename, extname } from "node:path";
 import { pipeline } from "node:stream/promises";
+import { restrictChanges } from "../member.js";
 import { fail, requireUser, send } from "../utils.js";
 
 const MAX_QUERY = 500;
@@ -94,6 +96,7 @@ const getOwnPlaylist = async (req: FastifyRequest, reply: FastifyReply) => {
 
 export default async function playlistsRoutes(fastify: FastifyInstance) {
 	fastify.addHook("preHandler", requireUser);
+	fastify.addHook("preHandler", restrictChanges);
 
 	fastify.get("/api/users/me/playlists", async (req, reply) => {
 		const playlists = await PlaylistModel.find({ userId: req.session.user!.id }).sort({ createdAt: 1 }).lean();
@@ -176,13 +179,13 @@ export default async function playlistsRoutes(fastify: FastifyInstance) {
 		if (!res) return fail(reply, 400, SEARCH_ERRORS[error] ?? SEARCH_ERRORS["music/play:LOAD_FAILED"]);
 
 		const found = res.loadType === "playlist" ? res.tracks : [res.tracks[0]];
-		const { added, skipped } = await appendTracks(playlist, found);
+		const { added, skipped, playlist: updated } = await appendTracks(playlist, found);
 
 		return send(reply, {
 			added,
 			skipped,
 			title: res.loadType === "playlist" ? (res.playlist?.title ?? null) : found[0].info.title,
-			playlist: await serializePlaylist(playlist),
+			playlist: await serializePlaylist(updated),
 		});
 	});
 
@@ -332,17 +335,30 @@ export default async function playlistsRoutes(fastify: FastifyInstance) {
 			fileId: file._id.toString(),
 		};
 
-		if (index === null) playlist.tracks.push(track);
-		else playlist.tracks[index] = track;
-
-		playlist.markModified("tracks");
-		await playlist.save();
+		// The playlist could have changed during the upload, so only this track is written
+		const updated = await PlaylistModel.findOneAndUpdate(
+			replaced
+				? { _id: playlist._id, [`tracks.${index}.fileId`]: replaced.fileId }
+				: { _id: playlist._id, [`tracks.${MAX_PLAYLIST_TRACKS - 1}`]: { $exists: false } },
+			replaced ? { $set: { [`tracks.${index}`]: track } } : { $push: { tracks: track } },
+			{ returnDocument: "after" },
+		).lean();
+		if (!updated) {
+			await deleteFile(file);
+			return fail(reply, 409, "The playlist changed during the upload, try again");
+		}
 
 		if (replaced) await releaseFiles(playlist.userId, [replaced.fileId]);
 
-		return send(reply, { title: track.info.title, playlist: await serializePlaylist(playlist) });
+		return send(reply, { title: track.info.title, playlist: await serializePlaylist(updated) });
 	};
 
-	fastify.post("/api/users/me/playlists/:playlistId/upload", upload);
-	fastify.post("/api/users/me/playlists/:playlistId/tracks/:index/upload", upload);
+	/** One at a time, otherwise every upload would see the same free space */
+	const uploadInTurn = async (req: FastifyRequest, reply: FastifyReply) => {
+		const result = await withLock(`upload:${req.session.user!.id}`, () => upload(req, reply));
+		if (result === "BUSY") return fail(reply, 409, "Another file is still uploading, wait for it to finish");
+	};
+
+	fastify.post("/api/users/me/playlists/:playlistId/upload", uploadInTurn);
+	fastify.post("/api/users/me/playlists/:playlistId/tracks/:index/upload", uploadInTurn);
 }
