@@ -140,15 +140,16 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 
 	recordCredits(interaction.guildId!, "coinflip", -bet);
 
-	await interaction.editReply(message(await t("FLIPPING")));
-	await sleep(FLIP_DELAY);
-
+	// Paid before the animation, a failed message must not cost anyone their credits
 	const result = flip();
 	const won = result === side;
 	if (won) {
 		await giveCredits(memberData, bet * 2, await t("TRANSACTION"));
 		recordCredits(interaction.guildId!, "coinflip", bet * 2);
 	}
+
+	await interaction.editReply(message(await t("FLIPPING")));
+	await sleep(FLIP_DELAY);
 
 	await interaction.editReply(
 		message(
@@ -195,12 +196,11 @@ componentRouter.register(COINFLIP_ID, async interaction => {
 		return;
 	}
 
-	if (resolving.has(interaction.message.id)) {
-		await interaction.deferUpdate();
-		return;
-	}
+	await interaction.deferUpdate();
+	if (resolving.has(interaction.message.id)) return;
 
 	resolving.add(interaction.message.id);
+	let paid = false;
 
 	try {
 		const [challenger, opponent] = await Promise.all([
@@ -215,27 +215,28 @@ componentRouter.register(COINFLIP_ID, async interaction => {
 		const label = (user: typeof challengerUser) => t("TRANSACTION_VS", { user: getUsername(user) });
 
 		if (!(await takeCredits(challenger, bet, await label(opponentUser)))) {
-			await interaction.update(message(await t("CHALLENGER_BROKE", { user: `<@${challengerId}>` })));
+			await interaction.editReply(message(await t("CHALLENGER_BROKE", { user: `<@${challengerId}>` })));
 			return;
 		}
 
 		if (!(await takeCredits(opponent, bet, await label(challengerUser)))) {
 			await giveCredits(challenger, bet, await label(opponentUser));
-			await interaction.reply({
+			await interaction.followUp({
 				content: await t("NOT_ENOUGH", { credits: await formatCredits(interaction, bet) }),
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
-		await interaction.update(message(await t("FLIPPING")));
-		await sleep(FLIP_DELAY);
-
 		const result = flip();
 		const [winnerId, winner, loserId] =
 			result === side ? [challengerId, challenger, opponentId] : [opponentId, opponent, challengerId];
 
 		await giveCredits(winner, bet * 2, await label(winnerId === challengerId ? opponentUser : challengerUser));
+		paid = true;
+
+		await interaction.editReply(message(await t("FLIPPING")));
+		await sleep(FLIP_DELAY);
 
 		await interaction.editReply(
 			message(
@@ -248,6 +249,8 @@ componentRouter.register(COINFLIP_ID, async interaction => {
 			),
 		);
 	} finally {
-		resolving.delete(interaction.message.id);
+		// If the message couldn't be edited, its buttons are still there and would play the same challenge again
+		if (paid) setTimeout(() => resolving.delete(interaction.message.id), CHALLENGE_TIMEOUT);
+		else resolving.delete(interaction.message.id);
 	}
 });
