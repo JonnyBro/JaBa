@@ -1,6 +1,8 @@
 import type { RepeatStep } from "@/helpers/repeat.js";
 import { Schema, model } from "mongoose";
 
+export const MAX_BIO = 500;
+
 export const REMIND_REPEATS = ["daily", "weekly", "monthly"] as const satisfies RepeatStep[];
 export type RemindRepeat = (typeof REMIND_REPEATS)[number];
 

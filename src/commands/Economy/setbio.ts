@@ -1,4 +1,5 @@
 import { editReplySuccess, getLocalizedDesc, shortenString } from "@/helpers/functions.js";
+import { MAX_BIO } from "@/models/UserModel.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
 import {
@@ -67,10 +68,10 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 			break;
 
 		case "set": {
-			const bio = shortenString(interaction.options.getString("text", true), 150);
+			const bio = interaction.options.getString("text", true);
 
 			// escape the 'escape' characters and add a zero width space to mentions to disable them
-			userData.set("bio", escapeEscape(bio).replace("@", "@\u200b"));
+			userData.set("bio", shortenString(escapeEscape(bio).replace("@", "@\u200b"), MAX_BIO));
 
 			await userData.save();
 

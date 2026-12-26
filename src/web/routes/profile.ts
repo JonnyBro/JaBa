@@ -3,13 +3,11 @@ import { findSecret, isSecret, SECRET_IDS } from "@/helpers/profile/secrets.js";
 import { addRemind, MAX_REMIND_AHEAD_MS, MAX_REMIND_MESSAGE, MAX_REMINDS, removeRemind } from "@/helpers/reminds.js";
 import { isTimeZone } from "@/helpers/repeat.js";
 import MemberModel from "@/models/MemberModel.js";
-import { REMIND_REPEATS } from "@/models/UserModel.js";
+import { MAX_BIO, REMIND_REPEATS } from "@/models/UserModel.js";
 import useClient from "@/utils/use-client.js";
 import { FastifyInstance } from "fastify";
 import { restrictChanges } from "../member.js";
 import { fail, requireUser, send } from "../utils.js";
-
-const MAX_BIO = 500;
 
 export default async function profileRoutes(fastify: FastifyInstance) {
 	fastify.addHook("preHandler", requireUser);
