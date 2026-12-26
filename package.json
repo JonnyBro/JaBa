@@ -16,6 +16,7 @@
 		"dashboard:dev": "pnpm --filter @jaba/dashboard dev",
 		"dashboard:build": "pnpm --filter @jaba/dashboard build",
 		"dashboard:lint": "pnpm --filter @jaba/dashboard lint",
+		"test": "tsx --test tests/*.test.ts",
 		"delete-commands": "tsx delete-commands.ts",
 		"pm2": "NODE_ENV=production pm2 start --name jaba dist/index.js"
 	},
