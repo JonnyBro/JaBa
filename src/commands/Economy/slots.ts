@@ -37,6 +37,7 @@ import {
 	InteractionContextType,
 	MessageFlags,
 } from "discord.js";
+import { setTimeout as sleep } from "node:timers/promises";
 
 const client = useClient();
 
@@ -62,7 +63,6 @@ type Context = {
 	num: (n: number) => string;
 };
 
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const clampBet = (bet: number, min = MIN_BET, max = MAX_BET) => Math.min(max, Math.max(min, Math.round(bet)));
 
 export const data: CommandData = {

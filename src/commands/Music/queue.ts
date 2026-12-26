@@ -1,4 +1,11 @@
-import { convertTime, createT, editReplyError, getLocalizedDesc, translateContext } from "@/helpers/functions.js";
+import {
+	convertTime,
+	createT,
+	editReplyError,
+	getLocalizedDesc,
+	progressBar,
+	translateContext,
+} from "@/helpers/functions.js";
 import { formatDuration, formatPlayerSettings, formatTrack } from "@/helpers/music/music.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -57,14 +64,6 @@ componentRouter.register(QUEUE_PAGE_ID, async interaction => {
 	await interaction.update(await buildQueuePage(interaction, player, page));
 });
 
-const PROGRESS_BAR_SIZE = 12;
-
-const progressBar = (position: number, duration: number) => {
-	const filled = duration ? Math.round((Math.min(position, duration) / duration) * PROGRESS_BAR_SIZE) : 0;
-
-	return `${"▰".repeat(filled)}${"▱".repeat(PROGRESS_BAR_SIZE - filled)}`;
-};
-
 const buildNotPlaying = async (interaction: Interaction) => ({
 	flags: MessageFlags.IsComponentsV2 as const,
 	components: [
@@ -90,9 +89,10 @@ async function buildQueuePage(interaction: Interaction, player: Player, page: nu
 	const totalDuration = tracks.reduce((acc, track) => acc + (track.info.duration || 0), remaining);
 
 	const duration = convertTime(current.info.duration);
+	const share = current.info.duration ? player.position / current.info.duration : 0;
 	const position = current.info.isStream
 		? formatDuration(current)
-		: `${progressBar(player.position, current.info.duration)} \`${convertTime(player.position)} / ${duration}\``;
+		: `${progressBar(share)} \`${convertTime(player.position)} / ${duration}\``;
 
 	const status = player.paused ? `⏸️ ${await t("PAUSED")}` : `▶️ ${await t("CURRENTLY_PLAYING")}`;
 

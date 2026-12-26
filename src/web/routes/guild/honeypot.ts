@@ -1,4 +1,4 @@
-import { translateContext } from "@/helpers/functions.js";
+import { isInt, translateContext } from "@/helpers/functions.js";
 import { syncWarnings } from "@/helpers/moderation/honeypot.js";
 import { HONEYPOT_ACTIONS, HoneypotAction, HoneypotSettings } from "@/models/GuildModel.js";
 import useClient from "@/utils/use-client.js";
@@ -20,9 +20,6 @@ const serialize = (settings: HoneypotSettings) => ({
 	warning: settings.warning,
 	warningText: settings.warningText,
 });
-
-const isIntIn = (value: unknown, min: number, max: number): value is number =>
-	Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
 
 export default async function honeypotRoutes(fastify: FastifyInstance) {
 	fastify.get("/honeypot", async (req, reply) => {
@@ -62,8 +59,8 @@ export default async function honeypotRoutes(fastify: FastifyInstance) {
 		}
 
 		if (!HONEYPOT_ACTIONS.includes(body.action as HoneypotAction)) return fail(reply, 400, "Unknown action");
-		if (!isIntIn(body.deleteHours, 0, 168)) return fail(reply, 400, "Messages can be deleted for up to 168 hours");
-		if (!isIntIn(body.timeoutMinutes, 1, 40320)) return fail(reply, 400, "A timeout can last up to 28 days");
+		if (!isInt(body.deleteHours, 0, 168)) return fail(reply, 400, "Messages can be deleted for up to 168 hours");
+		if (!isInt(body.timeoutMinutes, 1, 40320)) return fail(reply, 400, "A timeout can last up to 28 days");
 
 		const text = typeof body.warningText === "string" ? body.warningText.trim() : "";
 		if (text.length > MAX_TEXT) return fail(reply, 400, `The warning can be up to ${MAX_TEXT} characters`);

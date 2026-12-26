@@ -1,5 +1,6 @@
 import { addStarterItems } from "@/helpers/economy/shop-starter.js";
 import { getShopItems, isInventoryItem, MAX_SHOP_ITEMS } from "@/helpers/economy/shop.js";
+import { isInt } from "@/helpers/functions.js";
 import { isSelfRole } from "@/helpers/messages/role-buttons.js";
 import MemberModel from "@/models/MemberModel.js";
 import ShopItemModel, {
@@ -43,9 +44,6 @@ const serialize = (item: IShopItemSchema) => ({
 	sellable: item.sellable,
 	enabled: item.enabled,
 });
-
-const isInt = (value: unknown, min: number, max: number): value is number =>
-	typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 
 const optionalInt = (value: unknown, min: number, max: number) =>
 	value === null || value === undefined ? null : isInt(value, min, max) ? value : undefined;

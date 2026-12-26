@@ -1,4 +1,4 @@
-import { getUsername } from "@/helpers/functions.js";
+import { getUsername, isInt } from "@/helpers/functions.js";
 import {
 	addWarn,
 	canWarn,
@@ -50,9 +50,6 @@ const serializeWarn = (guild: Guild, warn: Warn, settings: WarnSettings) => {
 		active: isActive(warn, settings),
 	};
 };
-
-const isInt = (value: unknown, min: number, max: number): value is number =>
-	typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 
 export default async function warnsRoutes(fastify: FastifyInstance) {
 	fastify.get("/warns", async (req, reply) => {

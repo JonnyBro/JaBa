@@ -165,6 +165,9 @@ export const getLocalizedDesc = (key: string) => ({
 	description_localizations: getLocalizations(key),
 });
 
+export const isInt = (value: unknown, min: number, max: number): value is number =>
+	typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
+
 export const progressBar = (share: number, size = 12) => {
 	const filled = Math.min(Math.round(share * size), size);
 

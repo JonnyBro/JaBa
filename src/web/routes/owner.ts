@@ -4,6 +4,7 @@ import logger, { getRecentLogs, logEvents } from "@/helpers/logger.js";
 import { notifyMusicChange } from "@/helpers/music/music-events.js";
 import { destroyPlayer } from "@/helpers/music/music.js";
 import { applyPresence } from "@/helpers/presence.js";
+import { MAX_STATS_DAYS } from "@/helpers/stats-days.js";
 import { getMigrationStatus } from "@/migrations/index.js";
 import BlacklistModel, { BlacklistType } from "@/models/BlacklistModel.js";
 import CommandUsageModel from "@/models/CommandUsageModel.js";
@@ -20,7 +21,6 @@ import { fail, isOwner, send } from "../utils.js";
 
 const MAX_TEXT = 128;
 const MAX_REASON = 500;
-const MAX_STATS_DAYS = 90;
 const BLACKLIST_TYPES: BlacklistType[] = ["user", "guild"];
 
 const dayKey = (date: Date) => date.toISOString().slice(0, 10);

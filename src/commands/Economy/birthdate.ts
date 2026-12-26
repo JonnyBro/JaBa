@@ -1,3 +1,4 @@
+import { parseBirthdate } from "@/helpers/birthdate.js";
 import { editReplyError, editReplySuccess, getLocalizedDesc } from "@/helpers/functions.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import useClient from "@/utils/use-client.js";
@@ -128,19 +129,8 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 			const day = interaction.options.getInteger("day", true);
 			const month = interaction.options.getInteger("month", true);
 			const year = interaction.options.getInteger("year", true);
-			const date = new Date(year, month - 1, day);
-
-			date.setHours(13); // This should be the same day in all timezones
-
-			if (!(day === date.getDate() && month === date.getMonth() + 1 && year === date.getFullYear()))
-				return editReplyError(interaction, "economy/birthdate:INVALID_DATE");
-
-			if (date.getTime() > Date.now()) return editReplyError(interaction, "economy/birthdate:DATE_TOO_HIGH");
-
-			if (date.getTime() < Date.now() - 2.523e12)
-				return editReplyError(interaction, "economy/birthdate:DATE_TOO_LOW");
-
-			const time = date.getTime();
+			const time = parseBirthdate(day, month, year);
+			if (typeof time === "string") return editReplyError(interaction, `economy/birthdate:${time}`);
 
 			userData.set("birthdate", time);
 

@@ -25,6 +25,7 @@ import {
 	InteractionContextType,
 	MessageFlags,
 } from "discord.js";
+import { setTimeout as sleep } from "node:timers/promises";
 
 const client = useClient();
 
@@ -35,7 +36,6 @@ const FLIP_DELAY = 1200;
 
 type Side = "heads" | "tails";
 
-const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const flip = (): Side => (randomNum(0, 1) ? "heads" : "tails");
 const other = (side: Side): Side => (side === "heads" ? "tails" : "heads");
 

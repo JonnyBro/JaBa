@@ -1,4 +1,5 @@
 import { isSyncingLevelRoles, syncLevelRoles } from "@/helpers/community/levels.js";
+import { isInt } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { isSelfRole } from "@/helpers/messages/role-buttons.js";
 import MemberModel from "@/models/MemberModel.js";
@@ -51,9 +52,6 @@ const serialize = (levels: LevelSettings) => ({
 		},
 	},
 });
-
-const isInt = (value: unknown, min: number, max: number): value is number =>
-	typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 
 /** Bots have their own roles that nobody else can get. The booster role is managed too, but it's a useful one */
 const getXpRoles = (guild: Guild) =>
