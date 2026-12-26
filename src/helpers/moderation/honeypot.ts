@@ -112,24 +112,36 @@ export const syncWarnings = async (
 };
 
 // Punishment
-const punish = async (member: GuildMember, settings: HoneypotSettings, reason: string) => {
+/** Returns the punishment they really got: if the unban fails, a softban stays a ban */
+const punish = async (
+	member: GuildMember,
+	settings: HoneypotSettings,
+	reason: string,
+): Promise<HoneypotAction | null> => {
 	try {
 		if (settings.action === "timeout") {
-			if (!member.moderatable) return false;
+			if (!member.moderatable) return null;
 			await member.timeout(settings.timeoutMinutes * 60_000, reason);
 
-			return true;
+			return "timeout";
 		}
 
-		if (!member.bannable) return false;
+		if (!member.bannable) return null;
 		await member.guild.members.ban(member, { reason, deleteMessageSeconds: settings.deleteHours * 3600 });
-		if (settings.action === "softban") await member.guild.members.unban(member.id, reason);
+		if (settings.action === "ban") return "ban";
 
-		return true;
+		return await member.guild.members.unban(member.id, reason).then(
+			() => "softban" as const,
+			error => {
+				logger.warn(`[Honeypot] Can't unban ${member.id} in ${member.guild.id}:`, error);
+
+				return "ban" as const;
+			},
+		);
 	} catch (error) {
 		logger.warn(`[Honeypot] Can't punish ${member.id} in ${member.guild.id}:`, error);
 
-		return false;
+		return null;
 	}
 };
 
@@ -204,12 +216,12 @@ export const handleHoneypotMessage = async (message: Message<true>) => {
 	await deleteRecentMessages(guild, member.id, settings.deleteHours);
 
 	const ends = timestamp(Date.now() + settings.timeoutMinutes * 60_000);
-	const result = punished ? `HONEYPOT_${settings.action.toUpperCase()}` : "HONEYPOT_FAILED";
+	const result = punished ? `HONEYPOT_${punished.toUpperCase()}` : "HONEYPOT_FAILED";
 
 	await postModLog(
 		guild,
 		"honeypot",
-		{ color: COLORS.red, buttons: punished ? await undoButton(guild, settings.action, member.id) : undefined },
+		{ color: COLORS.red, buttons: punished ? await undoButton(guild, punished, member.id) : undefined },
 		async lt => [
 			`**🍯 ${await lt("HONEYPOT", { user: formatUser(member), channel: `<#${message.channelId}>` })}**`,
 			await lt(result, { date: ends }),
