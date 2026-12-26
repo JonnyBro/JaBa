@@ -1,3 +1,4 @@
+import { parseBirthdate } from "@/helpers/birthdate.js";
 import { findSecret, isSecret, SECRET_IDS } from "@/helpers/profile/secrets.js";
 import { addRemind, MAX_REMIND_AHEAD_MS, MAX_REMIND_MESSAGE, MAX_REMINDS, removeRemind } from "@/helpers/reminds.js";
 import { isTimeZone } from "@/helpers/repeat.js";
@@ -5,29 +6,14 @@ import MemberModel from "@/models/MemberModel.js";
 import { REMIND_REPEATS } from "@/models/UserModel.js";
 import useClient from "@/utils/use-client.js";
 import { FastifyInstance } from "fastify";
+import { restrictChanges } from "../member.js";
 import { fail, requireUser, send } from "../utils.js";
 
 const MAX_BIO = 500;
-// Same limit as the /birthdate command, about 80 years
-const MAX_AGE_MS = 2.523e12;
-
-const parseBirthdate = (value: unknown) => {
-	const { day, month, year } = (value ?? {}) as { day?: unknown; month?: unknown; year?: unknown };
-	const [d, m, y] = [Number(day), Number(month), Number(year)];
-	if (![d, m, y].every(Number.isInteger)) return null;
-
-	const date = new Date(y, m - 1, d);
-	// Noon is the same day in every timezone
-	date.setHours(13);
-
-	if (date.getDate() !== d || date.getMonth() !== m - 1 || date.getFullYear() !== y) return null;
-	if (date.getTime() > Date.now() || date.getTime() < Date.now() - MAX_AGE_MS) return null;
-
-	return date.getTime();
-};
 
 export default async function profileRoutes(fastify: FastifyInstance) {
 	fastify.addHook("preHandler", requireUser);
+	fastify.addHook("preHandler", restrictChanges);
 
 	fastify.get("/api/users/me/profile", async (req, reply) => {
 		const client = useClient();
@@ -75,8 +61,9 @@ export default async function profileRoutes(fastify: FastifyInstance) {
 		}
 
 		if (body.birthdate !== undefined) {
-			const birthdate = body.birthdate === null ? null : parseBirthdate(body.birthdate);
-			if (body.birthdate !== null && birthdate === null) return fail(reply, 400, "Invalid birthdate");
+			const { day, month, year } = (body.birthdate ?? {}) as Record<string, unknown>;
+			const birthdate = body.birthdate === null ? null : parseBirthdate(Number(day), Number(month), Number(year));
+			if (typeof birthdate === "string") return fail(reply, 400, "Invalid birthdate");
 
 			userData.set("birthdate", birthdate);
 		}

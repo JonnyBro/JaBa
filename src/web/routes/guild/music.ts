@@ -21,6 +21,7 @@ import { MAX_PLAYLIST_TRACKS } from "@/models/PlaylistModel.js";
 import useClient from "@/utils/use-client.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { Player } from "lavalink-client";
+import { restrictChanges } from "../../member.js";
 import { subscribe } from "../../music-hub.js";
 import { fail, send } from "../../utils.js";
 
@@ -75,6 +76,8 @@ const done = async (reply: FastifyReply, player: Player, refreshMessage = true) 
 };
 
 export default async function musicRoutes(fastify: FastifyInstance) {
+	fastify.addHook("preHandler", restrictChanges);
+
 	fastify.get("/music/lyrics", async (req, reply) => {
 		const player = useClient().lavalink.getPlayer(req.guild.id);
 		const track = player?.queue.current;

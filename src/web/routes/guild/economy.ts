@@ -34,7 +34,7 @@ import { buyItem, getShopItem, giftItem, sellItem, useItem } from "@/helpers/eco
 import useClient from "@/utils/use-client.js";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { getEconomy, getLotteryChannel } from "../../economy.js";
-import { checkRestrictions, getActor, requireMember } from "../../member.js";
+import { getActor, requireMember, restrictChanges } from "../../member.js";
 import { fail, send } from "../../utils.js";
 
 const MAX_RECIPIENTS = 8;
@@ -98,9 +98,7 @@ const replyRole = async (req: FastifyRequest, reply: FastifyReply, result: RoleR
 
 export default async function economyRoutes(fastify: FastifyInstance) {
 	fastify.addHook("preHandler", requireMember);
-	fastify.addHook("preHandler", async (req, reply) => {
-		if (req.method !== "GET") return checkRestrictions(req, reply);
-	});
+	fastify.addHook("preHandler", restrictChanges);
 
 	fastify.get("/economy", async (req, reply) => send(reply, await getEconomy(req)));
 

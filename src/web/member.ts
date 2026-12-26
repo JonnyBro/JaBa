@@ -21,6 +21,11 @@ export const checkRestrictions = async (req: FastifyRequest, reply: FastifyReply
 		return fail(reply, 503, await t(message ? "misc:MAINTENANCE_MESSAGE" : "misc:MAINTENANCE", { message }));
 };
 
+/** checkRestrictions for a whole group of routes, GET requests stay open */
+export const restrictChanges = async (req: FastifyRequest, reply: FastifyReply) => {
+	if (req.method !== "GET") return checkRestrictions(req, reply);
+};
+
 export const getActor = (req: FastifyRequest) => req.guild.members.fetch(req.session.user!.id).catch(() => null);
 
 export const requireMember = async (req: FastifyRequest, reply: FastifyReply) => {

@@ -2,7 +2,7 @@ import { replyError } from "@/helpers/functions.js";
 import { getBotSettings, isBlacklisted } from "@/services/bot-settings/index.js";
 import { BuiltInValidationParams } from "@/types.js";
 
-export default async function ({ interaction, client }: BuiltInValidationParams) {
+export default async function ({ interaction, client }: Pick<BuiltInValidationParams, "interaction" | "client">) {
 	const blocked = isBlacklisted("user", interaction.user.id) || isBlacklisted("guild", interaction.guildId);
 	const { maintenance } = getBotSettings();
 	const underMaintenance = maintenance.enabled && interaction.user.id !== client.configService.get<string>("OWNER");

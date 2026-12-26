@@ -9,11 +9,10 @@ class ComponentRouter {
 		this.handlers.set(prefix, handler);
 	}
 
-	async handle(interaction: BaseInteraction) {
+	find(interaction: BaseInteraction) {
 		if (!interaction.isMessageComponent()) return;
 
-		for (const [prefix, handler] of this.handlers)
-			if (interaction.customId.includes(prefix)) return handler(interaction);
+		for (const [prefix, handler] of this.handlers) if (interaction.customId.includes(prefix)) return handler;
 	}
 }
 

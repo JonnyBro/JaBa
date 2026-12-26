@@ -1,3 +1,4 @@
+import checkRestrictions from "@/handlers/command-handler/validations/restrictions.js";
 import {
 	canCloseTicket,
 	closeTicket,
@@ -10,6 +11,7 @@ import { createT, getUsername, shortenString, translateContext } from "@/helpers
 import logger from "@/helpers/logger.js";
 import TicketModel from "@/models/TicketModel.js";
 import { createContainer, createSeparator, createText } from "@/utils/create-container.js";
+import useClient from "@/utils/use-client.js";
 import {
 	ActionRowBuilder,
 	ButtonBuilder,
@@ -61,6 +63,7 @@ export async function run(interaction: Interaction) {
 	if (!interaction.customId.includes("tickets_")) return;
 	if (!interaction.channel?.isTextBased()) return;
 	if (interaction.channel.isDMBased()) return;
+	if (await checkRestrictions({ interaction, client: useClient() })) return;
 
 	switch (interaction.customId) {
 		case "tickets_create": {
