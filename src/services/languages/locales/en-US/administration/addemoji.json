@@ -7,6 +7,7 @@
 
 	"MISSING_NAME": "Give the emoji a name",
 	"INVALID_LINK": "That's not an image link",
+	"DOWNLOAD_FAILED": "Couldn't download the image. Use a direct link to a file up to 256 KB",
 
 	"SUCCESS": "Added {{emoji}}",
 	"ERROR": "Couldn't add {{name}}\n```{{error}}```"

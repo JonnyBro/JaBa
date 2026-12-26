@@ -150,6 +150,16 @@ for (const [network, prefix] of [
 // and adding the range would block every IPv4 address
 const isPrivate = (address: string) => PRIVATE_RANGES.check(address, isIP(address) === 6 ? "ipv6" : "ipv4");
 
+export const checkAddress = async (host: string): Promise<"NOT_FOUND" | "PRIVATE" | null> => {
+	const addresses = isIP(host)
+		? [host]
+		: (await lookup(host, { all: true }).catch(() => [])).map(entry => entry.address);
+
+	if (!addresses.length) return "NOT_FOUND";
+
+	return addresses.some(isPrivate) ? "PRIVATE" : null;
+};
+
 /**
  * Admins of any server pick the address, so without this the bot could be used to poke at its own network.
  * Minecraft also follows SRV records, their targets get the same check
@@ -164,12 +174,8 @@ export const checkHost = async (target: ServerTarget): Promise<"NOT_FOUND" | "PR
 	}
 
 	for (const host of hosts) {
-		const addresses = isIP(host)
-			? [host]
-			: (await lookup(host, { all: true }).catch(() => [])).map(entry => entry.address);
-
-		if (!addresses.length) return "NOT_FOUND";
-		if (addresses.some(isPrivate)) return "PRIVATE";
+		const error = await checkAddress(host);
+		if (error) return error;
 	}
 
 	return null;
