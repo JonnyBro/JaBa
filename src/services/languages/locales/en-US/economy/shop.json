@@ -71,7 +71,7 @@
 		"OUT_OF_STOCK": "Sold out",
 		"LIMIT": "You already have the max amount",
 		"HAS_ROLE": "You already have this role",
-		"ROLE_UNAVAILABLE": "I can't give this role. Ask an admin to move my role above it",
+		"ROLE_UNAVAILABLE": "I can't give this role. Ask an admin to check that it's below mine and has no moderation permissions",
 		"NOT_ENOUGH": "You don't have {{credits}} on hand"
 	}
 }

@@ -1,6 +1,7 @@
 import { formatCredits, giveCredits, updateMember } from "@/helpers/economy/economy.js";
 import { createT, getXpForNextLevel, randomNum } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
+import { isSelfRole } from "@/helpers/messages/role-buttons.js";
 import { XpSettings } from "@/models/GuildModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import useClient from "@/utils/use-client.js";
@@ -80,7 +81,7 @@ export const handleLevelUp = async (
 	}
 
 	const role = reward?.roleId ? guild.roles.cache.get(reward.roleId) : null;
-	if (role?.editable)
+	if (role && isSelfRole(role))
 		try {
 			await member.roles.add(role, `Reached level ${level}`);
 			gained.push(role.toString());
@@ -131,7 +132,7 @@ export const isSyncingLevelRoles = (guildId: string) => syncing.has(guildId);
 export const syncLevelRoles = async (guild: Guild, members: { id: string; level: number }[]) => {
 	const { levels } = (await useClient().getGuildSettings(guild.id)).plugins;
 	const rewards = levels.rewards
-		.filter(r => r.roleId && guild.roles.cache.get(r.roleId)?.editable)
+		.filter(r => r.roleId && isSelfRole(guild.roles.cache.get(r.roleId)))
 		.sort((a, b) => a.level - b.level);
 
 	syncing.add(guild.id);

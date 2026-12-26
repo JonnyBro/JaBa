@@ -2,6 +2,7 @@ import { findInviter, getSavedInviter } from "@/helpers/community/invites.js";
 import { translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { buildContainer, fillBlocks, parseColor } from "@/helpers/messages/message-blocks.js";
+import { isSelfRole } from "@/helpers/messages/role-buttons.js";
 import { GreetingMessage } from "@/models/GuildModel.js";
 import useClient from "@/utils/use-client.js";
 import { GuildMember, MessageCreateOptions, MessageFlags, PartialGuildMember } from "discord.js";
@@ -69,7 +70,7 @@ export const sendGreeting = async (member: GuildMember | PartialGuildMember, kin
 
 export const giveAutoroles = async (member: GuildMember) => {
 	const { autoroles } = (await useClient().getGuildSettings(member.guild.id)).plugins.greetings;
-	const roles = autoroles.filter(id => member.guild.roles.cache.get(id)?.editable && !member.roles.cache.has(id));
+	const roles = autoroles.filter(id => isSelfRole(member.guild.roles.cache.get(id)) && !member.roles.cache.has(id));
 	if (!roles.length) return;
 
 	await member.roles.add(roles, "Autorole").catch(error => {

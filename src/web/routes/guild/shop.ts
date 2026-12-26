@@ -1,5 +1,6 @@
 import { addStarterItems } from "@/helpers/economy/shop-starter.js";
 import { getShopItems, isInventoryItem, MAX_SHOP_ITEMS } from "@/helpers/economy/shop.js";
+import { isSelfRole } from "@/helpers/messages/role-buttons.js";
 import MemberModel from "@/models/MemberModel.js";
 import ShopItemModel, {
 	IShopItemSchema,
@@ -12,7 +13,7 @@ import { Guild } from "discord.js";
 import { FastifyInstance } from "fastify";
 import { Types } from "mongoose";
 import { logAction } from "../../audit.js";
-import { getAssignableRoles } from "../../roles.js";
+import { getSelfRoles } from "../../roles.js";
 import { fail, send } from "../../utils.js";
 
 const MAX_NAME = 50;
@@ -78,7 +79,7 @@ const parseItem = (guild: Guild, body: Record<string, unknown>): ItemInput | str
 	if (type === "role" || type === "temp_role") {
 		const role = typeof body.roleId === "string" ? guild.roles.cache.get(body.roleId) : null;
 		if (!role) return "Pick a role";
-		if (!role.editable || role.managed || role.id === guild.id) return "The bot can't give this role";
+		if (!isSelfRole(role)) return "The bot can't give this role";
 
 		roleId = role.id;
 	}
@@ -118,7 +119,7 @@ export default async function shopRoutes(fastify: FastifyInstance) {
 	fastify.get("/shop", async (req, reply) =>
 		send(reply, {
 			items: (await getShopItems(req.guild.id)).map(serialize),
-			roles: getAssignableRoles(req.guild),
+			roles: getSelfRoles(req.guild),
 			effects: SHOP_EFFECTS,
 			max: MAX_SHOP_ITEMS,
 		}),

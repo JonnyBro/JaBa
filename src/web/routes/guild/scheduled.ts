@@ -1,5 +1,4 @@
 import { findChannel, parseMessage } from "@/helpers/messages/dashboard-messages.js";
-import { isSelfRole } from "@/helpers/messages/role-buttons.js";
 import { isTimeZone } from "@/helpers/repeat.js";
 import ScheduledMessageModel, { IScheduledMessageSchema, REPEATS } from "@/models/ScheduledMessageModel.js";
 import { Guild } from "discord.js";
@@ -7,7 +6,7 @@ import { FastifyInstance, FastifyRequest } from "fastify";
 import { Types } from "mongoose";
 import { getActor, logAction } from "../../audit.js";
 import { MAX_FILES, MAX_FILES_SIZE, MessageFile, readMessageForm, SIZE_ERROR } from "../../message-form.js";
-import { getAssignableRoles } from "../../roles.js";
+import { getSelfRoles } from "../../roles.js";
 import { fail, send } from "../../utils.js";
 
 const MAX_SCHEDULED = 20;
@@ -92,7 +91,7 @@ export default async function scheduledRoutes(fastify: FastifyInstance) {
 		return send(reply, {
 			items: items.map(serialize),
 			max: MAX_SCHEDULED,
-			roles: getAssignableRoles(req.guild).filter(({ id }) => isSelfRole(req.guild.roles.cache.get(id))),
+			roles: getSelfRoles(req.guild),
 		});
 	});
 

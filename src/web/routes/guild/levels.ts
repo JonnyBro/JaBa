@@ -1,5 +1,6 @@
 import { isSyncingLevelRoles, syncLevelRoles } from "@/helpers/community/levels.js";
 import logger from "@/helpers/logger.js";
+import { isSelfRole } from "@/helpers/messages/role-buttons.js";
 import MemberModel from "@/models/MemberModel.js";
 import {
 	LEVEL_UP_MODES,
@@ -15,7 +16,7 @@ import { FastifyInstance } from "fastify";
 import { logAction } from "../../audit.js";
 import { getSendableChannel } from "../../channels.js";
 import { ensureMembers } from "@/helpers/members-cache.js";
-import { getAssignableRoles } from "../../roles.js";
+import { getSelfRoles } from "../../roles.js";
 import { fail, send } from "../../utils.js";
 
 const MAX_REWARDS = 50;
@@ -114,7 +115,7 @@ export default async function levelsRoutes(fastify: FastifyInstance) {
 
 		return send(reply, {
 			...serialize(guildData.plugins.levels),
-			roles: getAssignableRoles(req.guild),
+			roles: getSelfRoles(req.guild),
 			xpRoles: getXpRoles(req.guild),
 		});
 	});
@@ -144,7 +145,7 @@ export default async function levelsRoutes(fastify: FastifyInstance) {
 			let roleId: string | null = null;
 			if (raw.roleId !== null && raw.roleId !== undefined) {
 				const role = typeof raw.roleId === "string" ? guild.roles.cache.get(raw.roleId) : null;
-				if (!role?.editable || role.managed || role.id === guild.id)
+				if (!role || !isSelfRole(role))
 					return fail(reply, 400, `The bot can't give the role of level ${raw.level}`);
 
 				roleId = role.id;

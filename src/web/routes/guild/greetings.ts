@@ -2,27 +2,15 @@ import { buildGreeting, GreetingKind } from "@/helpers/messages/greetings.js";
 import { parseBlocks } from "@/helpers/messages/message-blocks.js";
 import { GreetingMessage, GreetingSettings } from "@/models/GuildModel.js";
 import useClient from "@/utils/use-client.js";
-import { Guild, PermissionFlagsBits } from "discord.js";
+import { Guild } from "discord.js";
 import { FastifyInstance } from "fastify";
 import { logAction } from "../../audit.js";
 import { getSendableChannel } from "../../channels.js";
-import { getAssignableRoles } from "../../roles.js";
+import { getSelfRoles } from "../../roles.js";
 import { fail, send } from "../../utils.js";
 
 const KINDS: GreetingKind[] = ["welcome", "goodbye", "dm"];
 const MAX_AUTOROLES = 10;
-const DANGEROUS_PERMISSIONS = [
-	PermissionFlagsBits.Administrator,
-	PermissionFlagsBits.ManageGuild,
-	PermissionFlagsBits.ManageRoles,
-	PermissionFlagsBits.ManageChannels,
-	PermissionFlagsBits.ManageMessages,
-	PermissionFlagsBits.ManageWebhooks,
-	PermissionFlagsBits.KickMembers,
-	PermissionFlagsBits.BanMembers,
-	PermissionFlagsBits.ModerateMembers,
-	PermissionFlagsBits.MentionEveryone,
-];
 
 const serializeMessage = (message: GreetingMessage) => ({
 	enabled: message.enabled,
@@ -63,13 +51,14 @@ const parseMessage = (guild: Guild, kind: GreetingKind, raw: unknown): GreetingM
 export default async function greetingsRoutes(fastify: FastifyInstance) {
 	fastify.get("/greetings", async (req, reply) => {
 		const guildData = await useClient().getGuildSettings(req.guild.id);
+		const settings = serialize(guildData.plugins.greetings);
+		const roles = getSelfRoles(req.guild);
 
 		return send(reply, {
-			...serialize(guildData.plugins.greetings),
-			roles: getAssignableRoles(req.guild).map(role => ({
-				...role,
-				dangerous: !!req.guild.roles.cache.get(role.id)?.permissions.any(DANGEROUS_PERMISSIONS),
-			})),
+			...settings,
+			// Roles that aren't in the list can't be unticked, and saving would fail because of them
+			autoroles: settings.autoroles.filter(id => roles.some(role => role.id === id)),
+			roles,
 		});
 	});
 
@@ -88,7 +77,7 @@ export default async function greetingsRoutes(fastify: FastifyInstance) {
 		const input = Array.isArray(body.autoroles) ? [...new Set(body.autoroles)] : [];
 		if (input.length > MAX_AUTOROLES) return fail(reply, 400, `There can be up to ${MAX_AUTOROLES} autoroles`);
 
-		const assignable = new Set(getAssignableRoles(guild).map(role => role.id));
+		const assignable = new Set(getSelfRoles(guild).map(role => role.id));
 		if (!input.every((id): id is string => typeof id === "string" && assignable.has(id)))
 			return fail(reply, 400, "The bot can't give one of the autoroles");
 

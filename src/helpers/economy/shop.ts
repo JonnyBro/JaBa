@@ -1,5 +1,6 @@
 import { giveCredits, takeCredits, updateMember } from "@/helpers/economy/economy.js";
 import { createT, getNoun, translateContext } from "@/helpers/functions.js";
+import { isSelfRole } from "@/helpers/messages/role-buttons.js";
 import { IMemberSchema } from "@/models/MemberModel.js";
 import ShopItemModel, { IShopItemSchema, ShopEffect } from "@/models/ShopItemModel.js";
 import TempRoleModel from "@/models/TempRoleModel.js";
@@ -112,7 +113,7 @@ export const buyItem = async (member: GuildMember, itemId: string, label: string
 
 		if (item.roleId) {
 			const role = member.guild.roles.cache.get(item.roleId);
-			if (!role?.editable) return { ok: false, error: "ROLE_UNAVAILABLE" };
+			if (!role || !isSelfRole(role)) return { ok: false, error: "ROLE_UNAVAILABLE" };
 			if (item.type === "role" && member.roles.cache.has(role.id)) return { ok: false, error: "HAS_ROLE" };
 		}
 
@@ -156,6 +157,10 @@ export const buyItem = async (member: GuildMember, itemId: string, label: string
 };
 
 export const grantItem = async (member: GuildMember, item: ShopItem) => {
+	// The role could get new permissions after the item was made
+	if (item.roleId && !isSelfRole(member.guild.roles.cache.get(item.roleId)))
+		throw new Error(`Role ${item.roleId} can't be given out`);
+
 	if (item.type === "role") await member.roles.add(item.roleId!, `Won "${item.name}"`);
 	if (item.type === "temp_role") await giveTempRole(member, item);
 

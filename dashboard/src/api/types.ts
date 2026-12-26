@@ -851,7 +851,7 @@ export type GreetingMessage = {
 
 export type GreetingSettings = Record<GreetingKind, GreetingMessage> & { autoroles: string[] };
 
-export type GuildGreetings = GreetingSettings & { roles: (GuildRole & { dangerous: boolean })[] };
+export type GuildGreetings = GreetingSettings & { roles: GuildRole[] };
 
 export type Giveaway = {
 	id: string;

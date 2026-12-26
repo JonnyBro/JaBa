@@ -16,7 +16,7 @@ import { logAction } from "../../audit.js";
 import { getSendableChannel } from "../../channels.js";
 import { getEconomy } from "../../economy.js";
 import { requireMember } from "../../member.js";
-import { getAssignableRoles } from "../../roles.js";
+import { getSelfRoles } from "../../roles.js";
 import { fail, send } from "../../utils.js";
 
 const failWith = async (req: FastifyRequest, reply: FastifyReply, error: "NOT_RUNNING" | "EXISTS") =>
@@ -69,12 +69,7 @@ export default async function goalRoutes(fastify: FastifyInstance) {
 	fastify.addHook("preHandler", requireMember);
 
 	/** Roles a goal can give, staff ones aren't there */
-	fastify.get("/economy/goal/roles", async (req, reply) =>
-		send(
-			reply,
-			getAssignableRoles(req.guild).filter(({ id }) => isSelfRole(req.guild.roles.cache.get(id))),
-		),
-	);
+	fastify.get("/economy/goal/roles", async (req, reply) => send(reply, getSelfRoles(req.guild)));
 
 	fastify.post("/economy/goal", async (req, reply) => {
 		const goal = parseGoal(req.guild, (req.body ?? {}) as Record<string, unknown>);

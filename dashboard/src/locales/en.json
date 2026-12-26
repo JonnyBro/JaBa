@@ -460,7 +460,6 @@
 		}
 	},
 	"greetings": {
-		"dangerousRoles": "These roles come with moderation permissions, and everyone who joins will get them: {roles}",
 		"kinds": {
 			"welcome": "Welcome",
 			"goodbye": "Goodbye",
@@ -484,7 +483,7 @@
 		"testSent": "Test sent to the channel",
 		"testSentDm": "Test sent to your DMs",
 		"autorolesTitle": "Autoroles",
-		"autorolesHint": "Given to everyone who joins, up to {max} roles. Bots don't get them. On servers with rules screening, roles come after the rules are accepted.",
+		"autorolesHint": "Given to everyone who joins, up to {max} roles. Bots don't get them. On servers with rules screening, roles come after the rules are accepted. Roles with moderation permissions and roles above the bot aren't in the list.",
 		"noRoles": "The bot can't give any role. Move its role higher in the server settings.",
 		"saved": "Greetings saved"
 	},
@@ -506,7 +505,7 @@
 		"noRole": "No role",
 		"credits": "Credits",
 		"stack": "Keep the roles of lower levels",
-		"roleHint": "If off, members only keep the role from their highest reward. You can only pick roles below the bot's top role.",
+		"roleHint": "If off, members only keep the role from their highest reward. Roles with moderation permissions and roles above the bot aren't in the list.",
 		"saved": "Level settings saved",
 		"syncTitle": "Give out rewards",
 		"syncHint": "Gives everyone the reward roles for the levels they already have. If the toggle above is off, lower reward roles are removed. Credits aren't paid again. Save your changes first.",
@@ -563,7 +562,7 @@
 		"description": "Description",
 		"role": "Role",
 		"pickRole": "Pick a role",
-		"roleHint": "You can only pick roles below the bot's top role.",
+		"roleHint": "Roles with moderation permissions and roles above the bot aren't in the list.",
 		"effect": "Effect",
 		"duration": "Duration, hours",
 		"requiredLevel": "Required level",
