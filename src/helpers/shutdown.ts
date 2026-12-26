@@ -8,6 +8,8 @@ import { ExtendedClient } from "@/structures/client.js";
 // Docker kills the container 10 seconds after asking it to stop
 const TIMEOUT = 8000;
 
+const flushStats = () => Promise.all([flushCommandStats(), flushEconomyStats(), flushActivityStats()]);
+
 let isStopping = false;
 
 export const shutdown = async (client: ExtendedClient, signal: string) => {
@@ -22,8 +24,10 @@ export const shutdown = async (client: ExtendedClient, signal: string) => {
 	}, TIMEOUT);
 
 	try {
+		// Save what we have first, the nightly task can take longer than the timeout
+		await flushStats();
 		await CronManager.getInstance().finish();
-		await Promise.all([flushCommandStats(), flushEconomyStats(), flushActivityStats()]);
+		await flushStats();
 		await client.db.disconnect();
 	} catch (error) {
 		logger.error("Failed to stop properly:", error);
