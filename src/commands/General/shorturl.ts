@@ -1,15 +1,13 @@
 import { createT, editReplyError, getLocalizedDesc } from "@/helpers/functions.js";
+import { shortenUrl } from "@/helpers/shorten-url.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
-import useClient from "@/utils/use-client.js";
 import {
 	ApplicationCommandOptionType,
 	ApplicationIntegrationType,
 	InteractionContextType,
 	MessageFlags,
 } from "discord.js";
-
-const client = useClient();
 
 export const data: CommandData = {
 	name: "shorturl",
@@ -36,27 +34,16 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 		flags: interaction.options.getBoolean("ephemeral") ? MessageFlags.Ephemeral : undefined,
 	});
 
-	const shortenerUrl = client.configService.get<string>("URL_SHORTENER_URL");
-	const shortenerKey = client.configService.get<string>("URL_SHORTENER_KEY");
-
-	if (!shortenerUrl || !shortenerKey) return editReplyError(interaction, "general/shorturl:NO_API");
-
 	const url = interaction.options.getString("url", true);
 	if (!url.startsWith("http")) return editReplyError(interaction, "general/shorturl:NOT_A_LINK");
 
-	const res = await fetch(shortenerUrl, {
-		method: "POST",
-		headers: {
-			Authorization: shortenerKey,
-			"Content-Type": "application/json",
-		},
-		body: JSON.stringify({ destination: url }),
-	}).then(res => res.json());
+	const short = await shortenUrl(url);
+	if (!short.url) return editReplyError(interaction, `general/shorturl:${short.error}`);
 
 	const t = createT(interaction, "general/shorturl");
 	const container = createContainer().addTextDisplayComponents(
-		createText(`### ${res.url}`),
-		createText(`-# ${await t("common:DESTINATION")}: ${res.destination}`),
+		createText(`### ${short.url}`),
+		createText(`-# ${await t("common:DESTINATION")}: ${url}`),
 	);
 
 	await interaction.editReply(containerMessage(container));

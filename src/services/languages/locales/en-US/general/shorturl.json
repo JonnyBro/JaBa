@@ -3,5 +3,6 @@
 	"USAGE": "[url]",
 	"EXAMPLES": "shorturl url:https://google.com",
 	"NO_API": "The link shortener isn't set up",
-	"NOT_A_LINK": "That's not a link"
+	"NOT_A_LINK": "That's not a link",
+	"FAILED": "Couldn't shorten the link, try again later"
 }

@@ -1,15 +1,13 @@
 import { editReplyError, getLocalizedDesc } from "@/helpers/functions.js";
+import { shortenUrl } from "@/helpers/shorten-url.js";
 import { CommandData, SlashCommandProps } from "@/types.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
-import useClient from "@/utils/use-client.js";
 import {
 	ApplicationCommandOptionType,
 	ApplicationIntegrationType,
 	InteractionContextType,
 	MessageFlags,
 } from "discord.js";
-
-const client = useClient();
 
 export const data: CommandData = {
 	name: "lmgtfy",
@@ -45,21 +43,10 @@ export const run = async ({ interaction }: SlashCommandProps) => {
 	let url = `https://letmegooglethat.com/?q=${encodeURIComponent(query)}`;
 
 	if (interaction.options.getBoolean("short")) {
-		const shortenerUrl = client.configService.get<string>("URL_SHORTENER_URL");
-		const shortenerKey = client.configService.get<string>("URL_SHORTENER_KEY");
+		const short = await shortenUrl(url);
+		if (!short.url) return editReplyError(interaction, `general/shorturl:${short.error}`);
 
-		if (!shortenerUrl || !shortenerKey) return editReplyError(interaction, "general/shorturl:NO_API");
-
-		const res = await fetch(shortenerUrl, {
-			method: "POST",
-			headers: {
-				Authorization: shortenerKey,
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({ destination: url }),
-		}).then(res => res.json());
-
-		url = res.url;
+		url = short.url;
 	}
 
 	await interaction.editReply(containerMessage(createContainer().addTextDisplayComponents(createText(url))));
