@@ -788,6 +788,7 @@ export type CreditSource =
 	| "shop"
 	| "jobs"
 	| "pets"
+	| "fishing"
 	| "role"
 	| "profile"
 	| "levels"

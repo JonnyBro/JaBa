@@ -1,0 +1,85 @@
+{
+	"DESCRIPTION": "Catch fish, fill the collection and sell the catch",
+	"USAGE": "",
+	"EXAMPLES": "fishing",
+
+	"TITLE": "Fishing",
+	"HINT": "Cast the line and hook the fish as soon as it bites. Better rods and bait attract rarer fish",
+	"CASH": "Cash on hand: {{credits}}",
+	"ROD": "Rod: {{rod}}",
+	"BASKET": "Basket: {{count}} pcs for {{credits}}",
+	"EMPTY": "The basket is empty",
+	"NEXT_CAST": "You can cast again {{time}}",
+	"LEFT": "Left: {{count}}",
+	"ENDLESS": "Never runs out",
+
+	"CAST": "Cast",
+	"HOOK": "Hook",
+	"SELL": "Sell all",
+	"COLLECTION": "Collection",
+	"SHOP": "Fishing shop",
+	"BACK": "Back",
+
+	"WAITING": "Waiting for a bite...",
+	"WAITING_HINT": "Don't hook too early, you'll scare the fish away",
+	"BITE": "It's biting! Hook it!",
+	"GOT_AWAY": "The fish got away",
+	"TOO_EARLY": "Too early, the fish got scared and left",
+	"NEW": "First one in the collection",
+	"RECORD": "New personal record",
+	"KG": "{{kg}} kg",
+
+	"SHOP_HINT": "Rods are bought in order and never break. Bait disappears with every cast",
+	"BEST_ROD": "You already have the best rod",
+	"BOUGHT": "Bought: {{name}}",
+	"NOT_ENOUGH": "You don't have {{credits}} on hand",
+	"SOLD": "The whole basket was sold for {{credits}}",
+	"TRANSACTION_SELL": "Fish sale",
+
+	"FOUND": "Found {{found}} of {{total}}",
+	"BEST": "record: {{weight}}",
+
+	"BAITS": {
+		"bread": "Bread",
+		"worm": "Worm",
+		"lure": "Glowing lure"
+	},
+
+	"RODS": {
+		"stick": "Stick with a string",
+		"bamboo": "Bamboo rod",
+		"spinning": "Spinning rod",
+		"carbon": "Carbon rod"
+	},
+
+	"RARITIES": {
+		"trash": "Junk",
+		"common": "Common",
+		"uncommon": "Uncommon",
+		"rare": "Rare",
+		"epic": "Epic",
+		"legendary": "Legendary"
+	},
+
+	"FISH": {
+		"boot": "Old boot",
+		"can": "Tin can",
+		"router": "Old router",
+		"roach": "Roach",
+		"perch": "Perch",
+		"crucian": "Crucian carp",
+		"bream": "Bream",
+		"herring": "Herring",
+		"pike": "Pike",
+		"carp": "Carp",
+		"catfish": "Catfish",
+		"puffer": "Pufferfish",
+		"eel": "Electric eel",
+		"squid": "Squid",
+		"sturgeon": "Sturgeon",
+		"octopus": "Octopus",
+		"shark": "Shark",
+		"goldfish": "Goldfish",
+		"kraken": "Kraken"
+	}
+}

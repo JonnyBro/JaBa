@@ -55,10 +55,12 @@ export const claimCooldown = async (
 	cooldown: Cooldown,
 	until: number,
 	changes: UpdateQuery<IMemberSchema> = {},
+	filter: Record<string, unknown> = {},
 ) => {
 	const path = `cooldowns.${cooldown}`;
 	const result = await updateMember(
 		{
+			...filter,
 			_id: member._id,
 			$or: [{ [path]: { $lte: Date.now() } }, { [path]: { $exists: false } }],
 		} as QueryFilter<IMemberSchema>,

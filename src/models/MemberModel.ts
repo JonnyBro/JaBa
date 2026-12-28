@@ -46,6 +46,44 @@ const petSchema = new Schema<Pet>(
 	{ _id: false },
 );
 
+export interface Fishing {
+	rod: string;
+	bait: string;
+	baits: { worm: number; lure: number };
+}
+
+const fishingSchema = new Schema<Fishing>(
+	{
+		rod: { type: String, default: "stick" },
+		bait: { type: String, default: "bread" },
+		baits: {
+			worm: { type: Number, default: 0, min: 0 },
+			lure: { type: Number, default: 0, min: 0 },
+		},
+	},
+	{ _id: false },
+);
+
+/** One kind of fish. It stays in the collection after the basket is sold */
+export interface Catch {
+	kind: string;
+	/** In the basket now */
+	held: number;
+	caught: number;
+	/** Weight of the biggest one in grams */
+	best: number;
+}
+
+const catchSchema = new Schema<Catch>(
+	{
+		kind: { type: String, required: true },
+		held: { type: Number, default: 0, min: 0 },
+		caught: { type: Number, default: 0, min: 0 },
+		best: { type: Number, default: 0, min: 0 },
+	},
+	{ _id: false },
+);
+
 /** Name and color of the last role bought in /role */
 export interface RoleStyle {
 	name: string;
@@ -102,6 +140,7 @@ export interface IMemberSchema {
 		rob: number;
 		daily: number;
 		gingerbread: number;
+		fishing: number;
 	};
 	/** The job /work uses, null is the free one */
 	job: string | null;
@@ -110,6 +149,8 @@ export interface IMemberSchema {
 	/** Kind of the pet that helps now, the others wait */
 	pet: string | null;
 	pets: Pet[];
+	fishing: Fishing;
+	fish: Catch[];
 	/** Kept after the role expires, so the member can buy the same one again */
 	roleStyle: RoleStyle | null;
 	card: ProfileCard;
@@ -129,6 +170,7 @@ const cooldownSchema = new Schema(
 		rob: { type: Number, default: 0 },
 		daily: { type: Number, default: 0 },
 		gingerbread: { type: Number, default: 0 },
+		fishing: { type: Number, default: 0 },
 	},
 	{ _id: false },
 );
@@ -156,11 +198,13 @@ const memberSchema = new Schema<IMemberSchema>({
 	transactions: { type: [transactionSchema], default: [] },
 	registeredAt: { type: Number, default: () => Date.now() },
 	dailyStreak: { type: Number, default: 0, min: 0 },
-	cooldowns: { type: cooldownSchema, default: () => ({ work: 0, rob: 0, daily: 0, gingerbread: 0 }) },
+	cooldowns: { type: cooldownSchema, default: () => ({ work: 0, rob: 0, daily: 0, gingerbread: 0, fishing: 0 }) },
 	job: { type: String, default: null },
 	jobs: { type: [String], default: [] },
 	pet: { type: String, default: null },
 	pets: { type: [petSchema], default: [] },
+	fishing: { type: fishingSchema, default: () => ({}) },
+	fish: { type: [catchSchema], default: [] },
 	roleStyle: { type: roleStyleSchema, default: null },
 	card: { type: profileCardSchema, default: () => ({}) },
 	cardItems: { type: [String], default: [] },
