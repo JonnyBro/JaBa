@@ -1,4 +1,4 @@
-import { createT, translateContext } from "@/helpers/functions.js";
+import { createT, serverLink, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { COLORS, formatUser, getModLogChannel, postModLog, quote, timestamp } from "@/helpers/moderation/modlog.js";
 import { HoneypotAction, HoneypotChannel, HoneypotSettings } from "@/models/GuildModel.js";
@@ -174,7 +174,8 @@ const deleteRecentMessages = async (guild: Guild, userId: string, hours: number)
 
 const sendDm = async (member: GuildMember, settings: HoneypotSettings) => {
 	const text = await translateContext(member.guild, `honeypot:DM_${settings.action.toUpperCase()}`, {
-		guild: member.guild.name,
+		// After a kick or a ban the link wouldn't open
+		guild: settings.action === "timeout" ? serverLink(member.guild) : member.guild.name,
 		date: timestamp(Date.now() + settings.timeoutMinutes * 60_000),
 	});
 

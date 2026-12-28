@@ -3,6 +3,9 @@ import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { getGoal, getGoalBonus, givenBy, maxPerMember, topEntries } from "@/helpers/economy/goal.js";
 import { currentJob, JOB_IDS, JOBS, knowsJob, shiftPay } from "@/helpers/economy/jobs.js";
 import { countTickets, getLastLottery, getLottery, getPrize } from "@/helpers/economy/lottery.js";
+import { FISH, isFish } from "@/helpers/economy/fish.js";
+import { getLots, MAX_LOTS, sellableGoods } from "@/helpers/economy/market.js";
+import { MARKET_FEE, marketFee, MAX_PRICE, minBid } from "@/helpers/economy/market-price.js";
 import { currentPet, feedPrice, findPet, isFull, PET_IDS, petBonuses, PETS, satiety } from "@/helpers/economy/pets.js";
 import {
 	activeEffects,
@@ -22,6 +25,7 @@ import { Guild, GuildMember, PermissionFlagsBits } from "discord.js";
 import { FastifyRequest } from "fastify";
 import { getSendableChannel } from "./channels.js";
 import { getActor } from "./member.js";
+import { getPeople } from "./people.js";
 
 const GOAL_TOP = 5;
 const MAX_TRANSACTIONS = 20;
@@ -146,6 +150,61 @@ const serializeGoal = async ({ guild, id }: GuildMember) => {
 	};
 };
 
+/** The dashboard translates fish itself, items only have the name from the shop */
+const serializeGoods = (id: string, items: ShopItem[]) => {
+	const [type, key] = id.split(":");
+	if (type === "fish" && isFish(key)) return { id, emoji: FISH[key].emoji, fish: key, name: null };
+
+	const item = items.find(({ _id }) => _id.toString() === key);
+
+	return item ? { id, emoji: item.emoji, fish: null, name: item.name } : null;
+};
+
+const serializeMarket = async (
+	{ guild, id }: GuildMember,
+	memberData: Pick<IMemberSchema, "fish" | "inventory">,
+	items: ShopItem[],
+) => {
+	const lots = await getLots(guild.id);
+	const sellers = await getPeople(
+		guild,
+		lots.map(lot => lot.sellerId),
+	);
+
+	return {
+		fee: MARKET_FEE,
+		maxLots: MAX_LOTS,
+		maxPrice: MAX_PRICE,
+		lots: lots.flatMap(lot => {
+			const goods = serializeGoods(lot.goods, items);
+			if (!goods) return [];
+
+			const price = lot.bid || lot.price;
+
+			return {
+				id: lot._id.toString(),
+				goods,
+				quantity: lot.quantity,
+				auction: lot.auction,
+				price,
+				hasBid: lot.bid > 0,
+				minBid: minBid(lot),
+				payout: price - marketFee(price),
+				seller: sellers.get(lot.sellerId)!,
+				own: lot.sellerId === id,
+				leading: lot.bidderId === id,
+				endsAt: lot.endsAt.getTime(),
+			};
+		}),
+		/** What the member can sell */
+		goods: sellableGoods(memberData).flatMap(entry => {
+			const goods = serializeGoods(entry.goods, items);
+
+			return goods ? { ...goods, quantity: entry.quantity } : [];
+		}),
+	};
+};
+
 const serializeCard = (stats: Awaited<ReturnType<typeof loadTitles>>) => {
 	const memberData = stats.member;
 	return {
@@ -178,10 +237,11 @@ export const getEconomy = async (req: FastifyRequest) => {
 		getEconomySettings(req.guild.id),
 	]);
 	const memberData = stats.member;
-	const [role, lottery, goal] = await Promise.all([
+	const [role, lottery, goal, market] = await Promise.all([
 		serializeRole(member, memberData, settings.role),
 		serializeLottery(member, settings.lottery),
 		serializeGoal(member),
+		serializeMarket(member, memberData, items),
 	]);
 	const job = currentJob(memberData);
 	const activePet = currentPet(memberData)?.kind;
@@ -230,6 +290,7 @@ export const getEconomy = async (req: FastifyRequest) => {
 		role,
 		lottery,
 		goal,
+		market,
 		card: serializeCard(stats),
 		commands: COMMANDS.filter(name => settings[name].enabled).map(name => ({
 			name,

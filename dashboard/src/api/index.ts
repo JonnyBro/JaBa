@@ -459,6 +459,13 @@ export const endLottery = (id: string, action: "draw" | "cancel") =>
 	post<GuildEconomy>(guildUrl(id, `/economy/lottery/${action}`));
 export const moveLottery = async (id: string, channelId: string) =>
 	(await api.put<Response<GuildEconomy>>(guildUrl(id, "/economy/lottery/channel"), { channelId })).data.data;
+export const createLot = (id: string, body: { goods: string; quantity: number; auction: boolean; price: number }) =>
+	post<GuildEconomy>(guildUrl(id, "/economy/market"), body);
+const lotUrl = (id: string, lotId: string) => guildUrl(id, `/economy/market/${encodeURIComponent(lotId)}`);
+export const buyLot = (id: string, lotId: string) => post<GuildEconomy>(`${lotUrl(id, lotId)}/buy`);
+export const bidOnLot = (id: string, lotId: string, amount: number) =>
+	post<GuildEconomy>(`${lotUrl(id, lotId)}/bid`, { amount });
+export const cancelLot = (id: string, lotId: string) => post<GuildEconomy>(`${lotUrl(id, lotId)}/cancel`);
 export const contributeToGoal = (id: string, amount: number) =>
 	post<GuildEconomy>(guildUrl(id, "/economy/goal/contribute"), { amount });
 export const getGoalRoles = (id: string) => get<GuildRole[]>(guildUrl(id, "/economy/goal/roles"));

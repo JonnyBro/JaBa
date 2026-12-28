@@ -2,6 +2,7 @@ import useClient from "@/utils/use-client.js";
 import {
 	BaseInteraction,
 	CacheType,
+	escapeMarkdown,
 	Guild,
 	GuildMember,
 	Interaction,
@@ -194,6 +195,9 @@ export const getUsername = (arg: User | GuildMember): string => {
 
 	return arg.discriminator !== "0" ? arg.tag : arg.username;
 };
+
+export const serverLink = (guild: Guild) =>
+	`[${escapeMarkdown(guild.name.replace(/[[\]]/g, ""))}](https://discord.com/channels/${guild.id})`;
 
 export const getXpForNextLevel = (level: number): number => 5 * level * level + 80 * level + 100;
 

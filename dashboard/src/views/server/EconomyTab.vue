@@ -7,6 +7,7 @@ import GoalPanel from "@/components/economy/GoalPanel.vue";
 import InventoryPanel from "@/components/economy/InventoryPanel.vue";
 import JobsPanel from "@/components/economy/JobsPanel.vue";
 import LotteryPanel from "@/components/economy/LotteryPanel.vue";
+import MarketPanel from "@/components/economy/MarketPanel.vue";
 import PetsPanel from "@/components/economy/PetsPanel.vue";
 import RolePanel from "@/components/economy/RolePanel.vue";
 import ShopPanel from "@/components/economy/ShopPanel.vue";
@@ -22,6 +23,7 @@ const PANELS = {
 	bank: BankPanel,
 	shop: ShopPanel,
 	inventory: InventoryPanel,
+	market: MarketPanel,
 	jobs: JobsPanel,
 	pets: PetsPanel,
 	role: RolePanel,
@@ -31,7 +33,7 @@ const PANELS = {
 type Section = keyof typeof PANELS;
 const SECTIONS = Object.keys(PANELS) as Section[];
 // These keep all their texts together, so the name is inside too
-const NESTED = new Set<Section>(["role", "lottery", "goal"]);
+const NESTED = new Set<Section>(["role", "lottery", "goal", "market"]);
 
 const props = defineProps<{ guild: GuildInfo }>();
 

@@ -501,6 +501,40 @@ export type EconomyLottery = {
 	last: { name: string; prize: number } | null;
 };
 
+export type MarketGoods = {
+	id: string;
+	emoji: string | null;
+	/** Kind of the fish, the site translates it. Shop items have a name */
+	fish: string | null;
+	name: string | null;
+};
+
+export type MarketLot = {
+	id: string;
+	goods: MarketGoods;
+	quantity: number;
+	auction: boolean;
+	/** The highest bid if there is one */
+	price: number;
+	hasBid: boolean;
+	minBid: number;
+	/** What the seller gets after the fee */
+	payout: number;
+	seller: { id: string; name: string; avatar: string | null };
+	own: boolean;
+	leading: boolean;
+	endsAt: number;
+};
+
+export type EconomyMarket = {
+	/** Percent of the price that burns */
+	fee: number;
+	maxLots: number;
+	maxPrice: number;
+	lots: MarketLot[];
+	goods: (MarketGoods & { quantity: number })[];
+};
+
 export type GuildEconomy = {
 	money: number;
 	bank: number;
@@ -514,6 +548,7 @@ export type GuildEconomy = {
 	role: EconomyRole | null;
 	lottery: EconomyLottery | null;
 	goal: EconomyGoal;
+	market: EconomyMarket;
 	card: EconomyCard;
 	/** When each command can be used again, without the ones the server turned off */
 	commands: { name: string; readyAt: number }[];

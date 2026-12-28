@@ -12,10 +12,10 @@ import {
 	takeFromInventory,
 	withLock,
 } from "@/helpers/economy/shop.js";
-import { createT } from "@/helpers/functions.js";
+import { createT, serverLink } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
-import { IMemberSchema } from "@/models/MemberModel.js";
 import MarketLotModel, { IMarketLotSchema } from "@/models/MarketLotModel.js";
+import { IMemberSchema } from "@/models/MemberModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
 import { containerMessage, createContainer, createText } from "@/utils/create-container.js";
 import useClient from "@/utils/use-client.js";
@@ -87,7 +87,7 @@ const notify = async (guild: Guild, userId: string, lot: Lot, key: string, credi
 	const text = await t(`DM:${key}`, {
 		item: `**${(await goodsLabel(guild, lot.goods)) ?? "?"}** x${lot.quantity}`,
 		credits: await formatCredits(guild, credits),
-		server: guild.name,
+		server: serverLink(guild),
 	});
 
 	// Many members have DMs closed

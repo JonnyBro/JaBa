@@ -1,4 +1,4 @@
-import { createT, translateContext } from "@/helpers/functions.js";
+import { createT, serverLink, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { COLORS, postModLog } from "@/helpers/moderation/modlog.js";
 import { WarnRule, WarnSettings } from "@/models/GuildModel.js";
@@ -83,7 +83,7 @@ export const addWarn = async (target: GuildMember, moderatorId: string, reason: 
 			.send(
 				message(
 					[
-						await t("DM", { server: guild.name, count }),
+						await t("DM", { server: serverLink(guild), count }),
 						`> ${reasonText}`,
 						punishment && `-# ${await t("DM_PUNISHMENT", { punishment })}`,
 					]

@@ -1,4 +1,4 @@
-import { createT, replyError, replySuccess, translateContext } from "@/helpers/functions.js";
+import { createT, replyError, replySuccess, serverLink, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import SuggestionModel, { ISuggestionSchema, SUGGESTION_STATUSES, SuggestionStatus } from "@/models/SuggestionModel.js";
 import { componentRouter } from "@/utils/component-router.js";
@@ -201,7 +201,7 @@ export const createSuggestion = async (guild: Guild, authorId: string, text: str
 const notifyAuthor = async (guild: Guild, suggestion: Suggestion) => {
 	const status = await statusLabel(suggestion);
 	const t = createT(suggestion.guildId, "general/suggest");
-	const text = await t("DM", { number: suggestion.number, guild: guild.name, status });
+	const text = await t("DM", { number: suggestion.number, guild: serverLink(guild), status });
 	const lines = [text, suggestion.response && (await responseText(suggestion)), suggestionUrl(suggestion)];
 	const container = createContainer(STATUSES[suggestion.status].color).addTextDisplayComponents(
 		createText(lines.filter(Boolean).join("\n\n")),

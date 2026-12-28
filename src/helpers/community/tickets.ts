@@ -1,4 +1,4 @@
-import { createT, translateContext } from "@/helpers/functions.js";
+import { createT, serverLink, translateContext } from "@/helpers/functions.js";
 import logger from "@/helpers/logger.js";
 import { buildTranscript } from "@/helpers/community/ticket-transcript.js";
 import TicketModel from "@/models/TicketModel.js";
@@ -132,7 +132,7 @@ const sendTranscript = async (thread: ThreadChannel, closedBy: User, reason?: st
 		const author = await thread.client.users.fetch(authorId).catch(() => null);
 		const text = await t("TRANSCRIPT_DM", {
 			subject: record?.subject ?? thread.name,
-			server: thread.guild.name,
+			server: serverLink(thread.guild),
 		});
 
 		await author?.send(statusMessage(text, [file])).catch(() => null);

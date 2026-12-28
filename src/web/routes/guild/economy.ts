@@ -2,7 +2,9 @@ import { moveCredits, transferCredits } from "@/helpers/economy/bank.js";
 import { buyCustomRole, editCustomRole, extendCustomRole, RoleResult } from "@/helpers/economy/custom-role.js";
 import { getEconomySettings } from "@/helpers/economy/economy-settings.js";
 import { formatCredits } from "@/helpers/economy/economy.js";
-import { translateContext } from "@/helpers/functions.js";
+import { buyLot, cancelLot, createLot, MAX_LOTS, placeBid, sellableGoods } from "@/helpers/economy/market.js";
+import { MAX_PRICE } from "@/helpers/economy/market-price.js";
+import { isInt, translateContext } from "@/helpers/functions.js";
 import { catchGingerbread } from "@/helpers/economy/gingerbread.js";
 import { contribute } from "@/helpers/economy/goal.js";
 import { isJob, knowsJob, learnJob, switchJob } from "@/helpers/economy/jobs.js";
@@ -95,6 +97,12 @@ const replyRole = async (req: FastifyRequest, reply: FastifyReply, result: RoleR
 		credits: await formatPlainCredits(req, price),
 	});
 };
+
+const failMarket = (req: FastifyRequest, reply: FastifyReply, error: string) =>
+	failWith(req, reply, `economy/market:ERRORS:${error}`, { max: MAX_LOTS });
+
+const replyMarket = async (req: FastifyRequest, reply: FastifyReply, result: object | string) =>
+	typeof result === "string" ? failMarket(req, reply, result) : send(reply, await getEconomy(req));
 
 export default async function economyRoutes(fastify: FastifyInstance) {
 	fastify.addHook("preHandler", requireMember);
@@ -307,6 +315,39 @@ export default async function economyRoutes(fastify: FastifyInstance) {
 				credits: await formatPlainCredits(req, tickets * ticketPrice),
 				limit: maxTickets,
 			});
+
+		return send(reply, await getEconomy(req));
+	});
+
+	fastify.post("/economy/market", async (req, reply) => {
+		const { goods, quantity, auction, price } = (req.body ?? {}) as Record<string, unknown>;
+		if (!isInt(quantity, 1, MAX_PRICE) || !isInt(price, 1, MAX_PRICE)) return failMarket(req, reply, "NUMBER");
+
+		const owned = sellableGoods(await getMember(req)).find(entry => entry.goods === goods);
+		if (!owned) return failMarket(req, reply, "NOT_HELD");
+
+		const lot = { goods: owned.goods, quantity, auction: auction === true, price };
+
+		return replyMarket(req, reply, await createLot(req.guild, req.session.user!.id, lot));
+	});
+
+	fastify.post("/economy/market/:lotId/buy", async (req, reply) => {
+		const { lotId } = req.params as { lotId: string };
+
+		return replyMarket(req, reply, await buyLot(req.guild, req.session.user!.id, lotId));
+	});
+
+	fastify.post("/economy/market/:lotId/bid", async (req, reply) => {
+		const { lotId } = req.params as { lotId: string };
+		const bid = parseCredits(req);
+		if (!bid) return failMarket(req, reply, "NUMBER");
+
+		return replyMarket(req, reply, await placeBid(req.guild, req.session.user!.id, lotId, bid));
+	});
+
+	fastify.post("/economy/market/:lotId/cancel", async (req, reply) => {
+		const { lotId } = req.params as { lotId: string };
+		if (!(await cancelLot(req.guild, req.session.user!.id, lotId))) return failMarket(req, reply, "HAS_BID");
 
 		return send(reply, await getEconomy(req));
 	});
