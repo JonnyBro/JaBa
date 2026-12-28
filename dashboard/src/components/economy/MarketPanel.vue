@@ -107,7 +107,12 @@ const placeBid = () => {
 	act(() => bidOnLot(props.guildId, lot.id, bid), t("economy.market.bidDone"));
 };
 
-const form = reactive({ goods: "", type: "sale", quantity: 1, price: "" });
+const form = reactive<{ goods: string; type: string; quantity: number | ""; price: number | "" }>({
+	goods: "",
+	type: "sale",
+	quantity: 1,
+	price: "",
+});
 const selected = computed(() => market.value.goods.find(({ id }) => id === form.goods));
 const payout = computed(() => Number(form.price) - Math.ceil((Number(form.price) * market.value.fee) / 100));
 const canSell = computed(
