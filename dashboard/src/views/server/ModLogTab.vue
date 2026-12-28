@@ -102,7 +102,7 @@ const save = useMutation({
 			</p>
 		</section>
 
-		<section class="hud-panel grid gap-6 p-4 md:grid-cols-3">
+		<section class="hud-panel grid grid-cols-1 gap-6 p-4 md:grid-cols-3">
 			<div v-for="group in GROUPS" :key="group.name" class="space-y-2">
 				<h3 class="font-medium">{{ $t(`modlog.groups.${group.name}`) }}</h3>
 				<Label v-for="event in group.events" :key="event" class="flex items-center gap-2 font-normal">

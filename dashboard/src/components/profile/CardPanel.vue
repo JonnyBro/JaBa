@@ -108,7 +108,7 @@ const priceLabel = (item: CardItem) => {
 				<Button variant="ghost" :disabled="busy || !isChanged" @click="draft = { ...card.style }">
 					{{ $t("economy.card.reset") }}
 				</Button>
-				<p v-if="isChanged && locked" class="text-sm text-destructive">{{ locked }}</p>
+				<p v-if="isChanged && locked" class="text-sm text-destructive-foreground">{{ locked }}</p>
 			</div>
 		</div>
 
@@ -164,7 +164,7 @@ const priceLabel = (item: CardItem) => {
 					:aria-pressed="draft.frame === item.id"
 					:class="
 						cn(
-							'hud-panel flex cursor-pointer items-center gap-3 p-2 text-left text-sm transition-colors hover:border-hl',
+							'hud-panel flex cursor-pointer flex-col items-start gap-3 p-2 text-left text-sm transition-colors hover:border-hl sm:flex-row sm:items-center',
 							draft.frame === item.id && 'border-hl',
 						)
 					"
@@ -182,7 +182,7 @@ const priceLabel = (item: CardItem) => {
 		<div class="space-y-3">
 			<h3 class="hud-title text-lg">{{ $t("economy.card.titleSection") }}</h3>
 			<p class="text-sm text-muted-foreground">{{ $t("economy.card.titleHint") }}</p>
-			<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 				<button
 					type="button"
 					:aria-pressed="!draft.title"

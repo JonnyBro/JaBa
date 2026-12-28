@@ -62,7 +62,7 @@ const saveName = () => {
 <template>
 	<section class="space-y-4">
 		<SectionTitle :title="$t('economy.pets')" :subtitle="$t('economy.petsHint')" />
-		<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 			<div
 				v-for="pet in economy.pets"
 				:key="pet.id"
@@ -97,7 +97,14 @@ const saveName = () => {
 						<div class="h-2 overflow-hidden rounded-full bg-muted">
 							<div class="h-full bg-hl" :style="{ width: `${pet.owned.satiety * 100}%` }" />
 						</div>
-						<p :class="cn('text-sm', pet.owned.satiety ? 'text-muted-foreground' : 'text-destructive')">
+						<p
+							:class="
+								cn(
+									'text-sm',
+									pet.owned.satiety ? 'text-muted-foreground' : 'text-destructive-foreground',
+								)
+							"
+						>
 							{{
 								pet.owned.satiety
 									? $t("economy.petHungryAt", { time: formatRelative(pet.owned.fedUntil) })
@@ -140,7 +147,7 @@ const saveName = () => {
 						<p>{{ $t("economy.food", { n: formatNumber(pet.food) }) }}</p>
 					</div>
 					<div class="mt-auto space-y-2">
-						<p v-if="lockReason(pet)" class="text-sm text-destructive">{{ lockReason(pet) }}</p>
+						<p v-if="lockReason(pet)" class="text-sm text-destructive-foreground">{{ lockReason(pet) }}</p>
 						<Button size="sm" :disabled="busy || Boolean(lockReason(pet))" @click="askBuy(pet)">
 							{{ $t("economy.buy") }}
 						</Button>

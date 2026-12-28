@@ -94,12 +94,12 @@
 	},
 	"servers": {
 		"title": "Servers",
-		"subtitle": "Servers where you can manage the bot",
+		"subtitle": "Servers with the bot and servers you can add it to",
 		"empty": "No servers",
-		"emptyText": "Servers show up here if you have the Manage Server permission on them.",
+		"emptyText": "Servers show up here if the bot is on them or you can add it.",
 		"manage": "Manage",
 		"invite": "Invite",
-		"music": "Music"
+		"open": "Open"
 	},
 	"server": {
 		"back": "All servers",

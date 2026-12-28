@@ -82,7 +82,7 @@ const saveHideAge = useMutation({
 <template>
 	<Skeleton v-if="!profile.data.value" class="h-48" />
 
-	<section v-else class="grid gap-4 lg:grid-cols-2">
+	<section v-else class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 		<LeaveGuard :dirty="isDirty" />
 		<form class="hud-panel space-y-3 p-4" @submit.prevent="saveBio.mutate()">
 			<Label for="bio" class="hud-title text-lg">{{ $t("profile.bio") }}</Label>

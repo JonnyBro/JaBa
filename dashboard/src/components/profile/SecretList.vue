@@ -11,7 +11,7 @@ defineProps<{ secrets: Secrets }>();
 			:title="`${$t('secrets.title')} ${secrets.found.length} / ${secrets.total}`"
 			:subtitle="$t('secrets.hint')"
 		/>
-		<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+		<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 			<li v-for="id in secrets.found" :key="id" class="hud-panel p-3">
 				<p class="font-hud">{{ $t(`secrets.names.${id}`) }}</p>
 				<p class="text-sm text-muted-foreground">{{ $t(`secrets.descriptions.${id}`) }}</p>

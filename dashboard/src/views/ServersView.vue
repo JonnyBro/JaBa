@@ -7,7 +7,7 @@ import UserAvatar from "@/components/common/UserAvatar.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { Music, Plus, Settings } from "@lucide/vue";
+import { ArrowRight, Plus, Settings } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 
 const guilds = useQuery({ queryKey: ["guilds"], queryFn: getGuilds });
@@ -60,9 +60,9 @@ const guilds = useQuery({ queryKey: ["guilds"], queryFn: getGuilds });
 					</RouterLink>
 				</Button>
 				<Button v-else-if="guild.botPresent" as-child variant="outline" size="sm">
-					<RouterLink :to="{ name: 'server-music', params: { id: guild.id } }">
-						<Music />
-						{{ $t("servers.music") }}
+					<RouterLink :to="{ name: 'server-profile', params: { id: guild.id } }">
+						<ArrowRight />
+						{{ $t("servers.open") }}
 					</RouterLink>
 				</Button>
 				<Button

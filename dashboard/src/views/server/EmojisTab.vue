@@ -162,7 +162,7 @@ const remove = useMutation({
 			</div>
 
 			<EmptyState v-if="!shown.length" :title="$t(data.emojis.length ? 'emojis.notFound' : 'emojis.empty')" />
-			<ul v-else class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+			<ul v-else class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
 				<li v-for="emoji in shown" :key="emoji.id" class="hud-panel flex items-center gap-3 p-2">
 					<img :src="emoji.url" :alt="emoji.name" loading="lazy" class="size-10 shrink-0 object-contain" />
 					<div class="min-w-0 flex-1">

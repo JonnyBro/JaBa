@@ -96,7 +96,7 @@ const remove = useMutation({
 			:description="$t('gameservers.emptyText')"
 		/>
 
-		<div class="grid gap-3 md:grid-cols-2">
+		<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
 			<article
 				v-for="server in servers.data.value.servers"
 				:key="server.id"

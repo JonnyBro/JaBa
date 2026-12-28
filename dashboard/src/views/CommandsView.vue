@@ -49,7 +49,7 @@ const lines = (text: string) => text.split("\n").filter(Boolean);
 		</SectionTitle>
 
 		<ErrorState v-if="commands.isError.value" :error="commands.error.value" @retry="commands.refetch()" />
-		<div v-else-if="commands.isPending.value" class="grid gap-4 md:grid-cols-2">
+		<div v-else-if="commands.isPending.value" class="grid grid-cols-1 gap-4 md:grid-cols-2">
 			<Skeleton v-for="i in 6" :key="i" class="h-40" />
 		</div>
 		<EmptyState v-else-if="!groups.length" :title="$t('commands.empty')" />

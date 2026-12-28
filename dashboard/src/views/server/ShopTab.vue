@@ -297,7 +297,7 @@ const typeDetails = (item: ShopItem) => {
 				<DialogDescription>{{ $t("shop.formHint") }}</DialogDescription>
 			</DialogHeader>
 
-			<form id="shop-item" class="grid gap-4 sm:grid-cols-[1fr_8rem]" @submit.prevent="save.mutate()">
+			<form id="shop-item" class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_8rem]" @submit.prevent="save.mutate()">
 				<div class="space-y-2">
 					<Label for="shop-name">{{ $t("shop.name") }}</Label>
 					<Input id="shop-name" v-model="form.name" maxlength="50" required />

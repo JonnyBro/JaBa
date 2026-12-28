@@ -67,7 +67,7 @@ const removeRole = (id: string) => (xp.value.multipliers = xp.value.multipliers.
 		</div>
 
 		<div class="space-y-6" :class="!xp.enabled && 'opacity-60'">
-			<div class="grid gap-4 sm:grid-cols-3">
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 				<div v-for="{ field, min, max } in NUMBERS" :key="field" class="space-y-2">
 					<Label :for="`xp-${field}`">{{ $t(`levels.xp.${field}`) }}</Label>
 					<Input
@@ -92,7 +92,7 @@ const removeRole = (id: string) => (xp.value.multipliers = xp.value.multipliers.
 					{{ $t("levels.xp.voice.enabled") }}
 				</Label>
 				<template v-if="xp.voice.enabled">
-					<div class="grid gap-4 sm:grid-cols-3">
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 						<div v-for="{ field, max } in VOICE_NUMBERS" :key="field" class="space-y-2">
 							<Label :for="`xp-voice-${field}`">{{ $t(`levels.xp.voice.${field}`) }}</Label>
 							<Input

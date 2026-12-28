@@ -331,7 +331,7 @@ const preview = computed(() => {
 </script>
 
 <template>
-	<div class="grid gap-6 lg:grid-cols-2">
+	<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 		<div class="space-y-4">
 			<LeaveGuard :dirty="isDirty" />
 			<div v-if="editing" class="hud-panel flex flex-wrap items-center gap-2 p-4">
@@ -383,7 +383,7 @@ const preview = computed(() => {
 				@drop="onDrop"
 				@paste="onPaste"
 			>
-				<div class="hud-panel grid gap-4 p-4 sm:grid-cols-2">
+				<div class="hud-panel grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
 					<div v-if="!editing" class="space-y-2 sm:col-span-2">
 						<Label for="message-channel">{{ $t("messages.channel") }}</Label>
 						<ChannelSelect id="message-channel" v-model="channelId" :channels="guild.channels" />

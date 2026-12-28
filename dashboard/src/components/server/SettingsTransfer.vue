@@ -154,7 +154,7 @@ const apply = useMutation({
 						<p v-if="section.missing.length" class="pl-6 text-xs wrap-break-word text-muted-foreground">
 							{{ $t("settingsFile.missing", { names: section.missing.join(", ") }) }}
 						</p>
-						<p v-if="errors[section.name]" class="pl-6 text-xs wrap-break-word text-destructive">
+						<p v-if="errors[section.name]" class="pl-6 text-xs wrap-break-word text-destructive-foreground">
 							{{ errors[section.name] }}
 						</p>
 					</li>

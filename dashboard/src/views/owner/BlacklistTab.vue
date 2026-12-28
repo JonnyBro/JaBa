@@ -46,7 +46,10 @@ const remove = useMutation({
 
 <template>
 	<div class="space-y-4">
-		<form class="hud-panel grid gap-2 p-3 sm:grid-cols-[9rem_14rem_1fr_auto]" @submit.prevent="add.mutate()">
+		<form
+			class="hud-panel grid grid-cols-1 gap-2 p-3 sm:grid-cols-[9rem_14rem_1fr_auto]"
+			@submit.prevent="add.mutate()"
+		>
 			<Select v-model="type">
 				<SelectTrigger class="w-full">
 					<SelectValue />

@@ -73,7 +73,7 @@ const lists = computed(() =>
 			/>
 		</div>
 
-		<div v-if="lists.length" class="grid items-start gap-4 lg:grid-cols-3">
+		<div v-if="lists.length" class="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
 			<section v-for="list in lists" :key="list.title" class="hud-panel space-y-3 p-4">
 				<h4 class="hud-title text-lg">{{ list.title }}</h4>
 				<ol class="space-y-2">

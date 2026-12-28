@@ -77,7 +77,10 @@ const save = useMutation({
 				</Label>
 			</div>
 
-			<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" :class="!form[section].enabled && 'opacity-60'">
+			<div
+				class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+				:class="!form[section].enabled && 'opacity-60'"
+			>
 				<div v-for="([min, max], field) in fields" :key="field" class="space-y-2">
 					<Label :for="`${section}-${field}`">{{ $t(`economySettings.fields.${field}`) }}</Label>
 					<Input

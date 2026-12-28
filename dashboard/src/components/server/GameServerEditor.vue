@@ -223,7 +223,7 @@ const save = useMutation({
 </script>
 
 <template>
-	<form class="hud-panel grid gap-6 p-4 lg:grid-cols-2" @submit.prevent="save.mutate()">
+	<form class="hud-panel grid grid-cols-1 gap-6 p-4 lg:grid-cols-2" @submit.prevent="save.mutate()">
 		<div class="space-y-4">
 			<h2 class="hud-title text-lg">
 				{{ server ? $t("gameservers.editTitle") : $t("gameservers.addTitle") }}
@@ -287,13 +287,13 @@ const save = useMutation({
 						})
 					}}
 				</p>
-				<p v-else-if="testResult" class="flex items-center gap-1.5 text-sm text-destructive">
+				<p v-else-if="testResult" class="flex items-center gap-1.5 text-sm text-destructive-foreground">
 					<CircleX class="size-4 shrink-0" />
 					{{ $t(`gameservers.errors.${testResult.reason}`) }}
 				</p>
 			</div>
 
-			<div class="grid gap-3 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<div class="space-y-2">
 					<Label for="gs-channel">{{ $t("gameservers.channel") }}</Label>
 					<ChannelSelect id="gs-channel" v-model="form.channelId" :channels="guild.channels" />

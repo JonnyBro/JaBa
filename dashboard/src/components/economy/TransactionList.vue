@@ -21,7 +21,16 @@ defineProps<{ transactions: GuildEconomy["transactions"] }>();
 					<p class="truncate">{{ entry.user }}</p>
 					<p class="text-xs text-muted-foreground">{{ formatDateTime(entry.date) }}</p>
 				</div>
-				<span :class="cn('shrink-0 font-hud', entry.type === 'got' ? 'text-emerald-500' : 'text-destructive')">
+				<span
+					:class="
+						cn(
+							'shrink-0 font-hud',
+							entry.type === 'got'
+								? 'text-emerald-700 dark:text-emerald-400'
+								: 'text-destructive-foreground',
+						)
+					"
+				>
 					{{ entry.type === "got" ? "+" : "-" }}{{ formatNumber(entry.amount) }}
 				</span>
 			</li>

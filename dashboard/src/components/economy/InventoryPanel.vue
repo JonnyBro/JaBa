@@ -79,7 +79,7 @@ const sendGift = () => {
 			:title="$t('economy.inventoryEmpty')"
 			:description="$t('economy.inventoryEmptyHint')"
 		/>
-		<div v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+		<div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 			<div v-for="item in economy.inventory" :key="item.id" class="hud-panel flex flex-col gap-3 p-3">
 				<ItemInfo :item="item" :count="item.held" />
 				<div class="mt-auto flex flex-wrap gap-2">

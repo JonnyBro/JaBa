@@ -246,7 +246,7 @@ const itemName = (id: string | null) => giveaways.data.value?.items.find(item =>
 				<DialogDescription>{{ $t("giveaways.formHint") }}</DialogDescription>
 			</DialogHeader>
 
-			<form id="giveaway-form" class="grid gap-4 sm:grid-cols-2" @submit.prevent="create.mutate()">
+			<form id="giveaway-form" class="grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="create.mutate()">
 				<div class="space-y-2 sm:col-span-2">
 					<Label for="giveaway-prize">{{ $t("giveaways.prize") }}</Label>
 					<Input id="giveaway-prize" v-model="form.prize" maxlength="200" required />

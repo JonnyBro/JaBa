@@ -82,7 +82,7 @@ const channelId = computed({
 			</Button>
 		</SectionTitle>
 
-		<p v-if="bonus" class="hud-panel p-4 text-emerald-600 dark:text-emerald-400">
+		<p v-if="bonus" class="hud-panel p-4 text-emerald-700 dark:text-emerald-400">
 			{{ $t("economy.goal.bonus", { n: bonus.percent, time: formatRelative(bonus.until) }) }}
 		</p>
 
@@ -92,7 +92,7 @@ const channelId = computed({
 			:description="$t(manageable ? 'economy.goal.emptyAdmin' : 'economy.goal.emptyText')"
 		/>
 
-		<div v-else class="grid items-start gap-4 lg:grid-cols-2">
+		<div v-else class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
 			<div class="hud-panel space-y-4 p-4">
 				<div class="space-y-2">
 					<h3 class="hud-title text-lg wrap-anywhere">{{ goal.title }}</h3>
@@ -169,8 +169,8 @@ const channelId = computed({
 							{{ $t("economy.goal.most") }}
 						</Button>
 					</div>
-					<p v-if="valid && locked" class="text-sm text-destructive">{{ locked }}</p>
-					<p v-else-if="Number(amount) > room" class="text-sm text-destructive">
+					<p v-if="valid && locked" class="text-sm text-destructive-foreground">{{ locked }}</p>
+					<p v-else-if="Number(amount) > room" class="text-sm text-destructive-foreground">
 						{{ $t("economy.goal.tooMuch", { n: formatNumber(room) }) }}
 					</p>
 					<Button type="submit" :disabled="busy || !valid || Boolean(locked)">

@@ -57,7 +57,7 @@ const submit = () => {
 	<section class="space-y-4">
 		<SectionTitle :title="$t('economy.bank')" :subtitle="$t('economy.bankHint')" />
 
-		<div class="grid items-start gap-6 lg:grid-cols-2">
+		<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
 			<form class="hud-panel space-y-4 p-4" @submit.prevent="submit">
 				<div class="flex flex-wrap gap-2">
 					<Button
@@ -86,7 +86,7 @@ const submit = () => {
 							{{ $t("economy.all") }}
 						</Button>
 					</div>
-					<p :class="tooMuch ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'">
+					<p :class="tooMuch ? 'text-sm text-destructive-foreground' : 'text-sm text-muted-foreground'">
 						{{ $t("economy.available", { n: formatNumber(available) }) }}
 					</p>
 				</div>

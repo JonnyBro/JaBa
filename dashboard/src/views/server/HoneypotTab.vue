@@ -157,7 +157,7 @@ const save = useMutation({
 			</p>
 		</section>
 
-		<section class="hud-panel grid gap-4 p-4 sm:grid-cols-2">
+		<section class="hud-panel grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
 			<h2 class="hud-title text-lg sm:col-span-2">{{ $t("honeypot.punishTitle") }}</h2>
 
 			<div class="space-y-2">
@@ -202,7 +202,7 @@ const save = useMutation({
 			</p>
 		</section>
 
-		<section class="hud-panel grid gap-6 p-4 lg:grid-cols-2">
+		<section class="hud-panel grid grid-cols-1 gap-6 p-4 lg:grid-cols-2">
 			<div class="space-y-4">
 				<div>
 					<h2 class="hud-title text-lg">{{ $t("honeypot.warningTitle") }}</h2>

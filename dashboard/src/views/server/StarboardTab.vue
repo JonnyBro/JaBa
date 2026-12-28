@@ -96,7 +96,7 @@ const save = useMutation({
 				<p class="text-sm text-muted-foreground">{{ $t("starboard.hint") }}</p>
 			</div>
 
-			<div class="grid gap-4 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="space-y-2">
 					<Label for="starboard-channel">{{ $t("starboard.channel") }}</Label>
 					<ChannelSelect id="starboard-channel" v-model="form.channel" :channels="guild.channels" nullable />

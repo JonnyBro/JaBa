@@ -148,7 +148,7 @@ const send = useMutation({
 				</div>
 			</div>
 
-			<div class="grid gap-4 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="space-y-2">
 					<Label for="ticket-log">{{ $t("tickets.logChannel") }}</Label>
 					<ChannelSelect id="ticket-log" v-model="settings.logChannel" :channels="guild.channels" nullable />
@@ -163,7 +163,7 @@ const send = useMutation({
 			<FormActions :dirty="isDirty" :saving="save.isPending.value" @reset="reset(tickets.data.value.settings)" />
 		</form>
 
-		<div class="grid gap-6 lg:grid-cols-2">
+		<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 			<form class="hud-panel space-y-4 p-4" @submit.prevent="send.mutate()">
 				<!-- The settings above ask on their own, one question is enough -->
 				<LeaveGuard :dirty="!isDirty && panel !== sentPanel" />

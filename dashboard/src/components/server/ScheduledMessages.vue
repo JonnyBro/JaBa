@@ -58,7 +58,7 @@ const summary = ({ content, blocks, files }: ScheduledMessage) =>
 					<Badge v-if="item.repeat" variant="secondary">{{ $t(`messages.repeats.${item.repeat}`) }}</Badge>
 					<Badge v-if="item.failed" variant="destructive">{{ $t("messages.notSent") }}</Badge>
 				</p>
-				<p v-if="item.error" class="text-xs text-destructive">{{ item.error }}</p>
+				<p v-if="item.error" class="text-xs text-destructive-foreground">{{ item.error }}</p>
 			</div>
 			<Button
 				type="button"

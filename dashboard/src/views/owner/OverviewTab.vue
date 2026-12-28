@@ -73,7 +73,7 @@ const tiles = computed(() => [
 			<StatTile v-for="tile in tiles" :key="tile.label" :label="tile.label" :value="tile.value" />
 		</div>
 
-		<div class="grid gap-4 lg:grid-cols-2">
+		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 			<form
 				class="hud-panel space-y-3 p-4"
 				:class="form.maintenance && 'hud-edge'"

@@ -277,7 +277,7 @@ const renameTrack = useMutation({
 		<ErrorState v-if="list.isError.value" :error="list.error.value" @retry="list.refetch()" />
 		<Skeleton v-else-if="!list.data.value" class="h-64" />
 
-		<div v-else class="grid gap-4 lg:grid-cols-[18rem_1fr]">
+		<div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-[18rem_1fr]">
 			<aside class="space-y-3">
 				<form class="flex gap-2" @submit.prevent="create.mutate()">
 					<Input

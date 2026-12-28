@@ -106,7 +106,7 @@ const askExtend = () =>
 				}}
 			</p>
 			<p class="text-sm text-muted-foreground">{{ $t("economy.role.price", terms, role.days) }}</p>
-			<p v-if="locked" class="text-sm text-destructive">{{ locked }}</p>
+			<p v-if="locked" class="text-sm text-destructive-foreground">{{ locked }}</p>
 
 			<div class="flex flex-wrap gap-2">
 				<Button type="submit" :disabled="busy || !name.trim() || (owned ? !changed : Boolean(locked))">

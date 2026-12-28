@@ -134,7 +134,7 @@ const channelId = computed({
 							</Button>
 						</div>
 					</div>
-					<p v-if="valid && locked" class="text-sm text-destructive">{{ locked }}</p>
+					<p v-if="valid && locked" class="text-sm text-destructive-foreground">{{ locked }}</p>
 				</template>
 			</template>
 		</form>

@@ -178,7 +178,7 @@ const sell = () => {
 			:description="$t('economy.market.emptyHint')"
 		/>
 		<EmptyState v-else-if="!lots.length" :title="$t('economy.market.notFound')" />
-		<div v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+		<div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 			<div v-for="lot in lots" :key="lot.id" class="hud-panel flex flex-col gap-3 p-3">
 				<p class="flex items-center justify-between gap-2 font-medium">
 					<span class="truncate">{{ lotName(lot) }}</span>
@@ -198,11 +198,13 @@ const sell = () => {
 					<p>{{ $t("economy.market.ends", { time: formatRelative(lot.endsAt) }) }}</p>
 				</div>
 				<div class="mt-auto space-y-2">
-					<p v-if="lot.leading" class="text-sm text-emerald-500">{{ $t("economy.market.leading") }}</p>
+					<p v-if="lot.leading" class="text-sm text-emerald-700 dark:text-emerald-400">
+						{{ $t("economy.market.leading") }}
+					</p>
 					<p v-else-if="lot.own && lot.hasBid" class="text-sm text-muted-foreground">
 						{{ $t("economy.market.hasBid") }}
 					</p>
-					<p v-else-if="lotLock(lot)" class="text-sm text-destructive">{{ lotLock(lot) }}</p>
+					<p v-else-if="lotLock(lot)" class="text-sm text-destructive-foreground">{{ lotLock(lot) }}</p>
 					<Button
 						v-if="lot.own"
 						size="sm"

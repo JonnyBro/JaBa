@@ -65,7 +65,9 @@ const isReady = (until: number) => until <= Date.now();
 		>
 			<p v-for="{ name, readyAt } in data.commands" :key="name" class="flex justify-between gap-2">
 				<span class="font-hud">/{{ name }}</span>
-				<span :class="cn(isReady(readyAt) ? 'text-emerald-500' : 'text-muted-foreground')">
+				<span
+					:class="cn(isReady(readyAt) ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground')"
+				>
 					{{ isReady(readyAt) ? $t("economy.ready") : formatRelative(readyAt) }}
 				</span>
 			</p>

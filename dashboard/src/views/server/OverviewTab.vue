@@ -87,7 +87,7 @@ const describe = (problem: GuildProblem) => {
 const status = (feature: GuildFeature) => {
 	if (feature.problems.length) return { text: "overview.broken", class: "text-amber-600 dark:text-amber-400" };
 	return feature.enabled
-		? { text: "overview.on", class: "text-emerald-600 dark:text-emerald-400" }
+		? { text: "overview.on", class: "text-emerald-700 dark:text-emerald-400" }
 		: { text: "overview.off", class: "text-muted-foreground" };
 };
 </script>
@@ -118,7 +118,7 @@ const status = (feature: GuildFeature) => {
 				</div>
 			</section>
 			<p v-else class="hud-panel flex items-center gap-2 p-4">
-				<CircleCheck class="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+				<CircleCheck class="size-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
 				{{ $t("overview.allGood") }}
 			</p>
 

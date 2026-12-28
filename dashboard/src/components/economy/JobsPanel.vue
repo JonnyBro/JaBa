@@ -31,7 +31,7 @@ const askLearn = (job: EconomyJob) =>
 <template>
 	<section class="space-y-4">
 		<SectionTitle :title="$t('economy.jobs')" :subtitle="$t('economy.jobsHint')" />
-		<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 			<div
 				v-for="job in economy.jobs"
 				:key="job.id"
@@ -61,7 +61,7 @@ const askLearn = (job: EconomyJob) =>
 						{{ $t("economy.work") }}
 					</Button>
 					<template v-else>
-						<p v-if="lockReason(job)" class="text-sm text-destructive">{{ lockReason(job) }}</p>
+						<p v-if="lockReason(job)" class="text-sm text-destructive-foreground">{{ lockReason(job) }}</p>
 						<Button size="sm" :disabled="busy || Boolean(lockReason(job))" @click="askLearn(job)">
 							{{ $t("economy.learn") }}
 						</Button>

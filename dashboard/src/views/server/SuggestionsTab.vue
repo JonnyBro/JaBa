@@ -69,7 +69,7 @@ const save = useMutation({
 				<p class="text-sm text-muted-foreground">{{ $t("suggestions.hint") }}</p>
 			</div>
 
-			<div class="grid gap-4 sm:grid-cols-2">
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="space-y-2">
 					<Label for="suggestions-channel">{{ $t("suggestions.channel") }}</Label>
 					<ChannelSelect

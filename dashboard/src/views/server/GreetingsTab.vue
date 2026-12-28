@@ -164,9 +164,9 @@ const toggleRole = (id: string, on: boolean) => {
 			</Button>
 		</nav>
 
-		<div class="grid gap-6 lg:grid-cols-2">
+		<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 			<div class="space-y-4">
-				<div class="hud-panel grid gap-4 p-4 sm:grid-cols-2">
+				<div class="hud-panel grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
 					<p class="text-sm text-muted-foreground sm:col-span-2">{{ $t(`greetings.hints.${kind}`) }}</p>
 
 					<Label class="flex items-center gap-2 font-normal sm:col-span-2">
@@ -242,7 +242,7 @@ const toggleRole = (id: string, on: boolean) => {
 			<p v-if="!greetings.data.value.roles.length" class="text-sm text-muted-foreground">
 				{{ $t("greetings.noRoles") }}
 			</p>
-			<div v-else class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+			<div v-else class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 				<Label
 					v-for="role in greetings.data.value.roles"
 					:key="role.id"

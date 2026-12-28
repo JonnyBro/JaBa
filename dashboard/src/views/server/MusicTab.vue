@@ -211,7 +211,7 @@ const repeatLabel = computed(() => t(`music.repeat.${active.value?.repeatMode ??
 				<template v-else>{{ $t("music.cantControl") }}</template>
 			</p>
 
-			<section v-if="active" class="hud-panel hud-edge grid gap-4 p-4 sm:grid-cols-[10rem_1fr]">
+			<section v-if="active" class="hud-panel hud-edge grid grid-cols-1 gap-4 p-4 sm:grid-cols-[10rem_1fr]">
 				<img
 					v-if="active.current.artworkUrl"
 					:src="active.current.artworkUrl"
@@ -454,7 +454,7 @@ const repeatLabel = computed(() => t(`music.repeat.${active.value?.repeatMode ??
 				@submit.prevent="playPlaylist.mutate()"
 			>
 				<Select v-model="playlistId" :disabled="!canAdd">
-					<SelectTrigger class="w-full sm:flex-1">
+					<SelectTrigger class="w-full sm:min-w-0 sm:flex-1">
 						<SelectValue :placeholder="$t('music.pickPlaylist')" />
 					</SelectTrigger>
 					<SelectContent>

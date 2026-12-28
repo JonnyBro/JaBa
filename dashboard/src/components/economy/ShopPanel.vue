@@ -42,7 +42,7 @@ const askBuy = (item: EconomyItem) => {
 		<SectionTitle :title="$t('economy.shop')" :subtitle="$t('economy.shopHint')" />
 
 		<EmptyState v-if="!economy.shop.length" :title="$t('economy.shopEmpty')" />
-		<div v-else class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+		<div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
 			<div v-for="item in economy.shop" :key="item.id" class="hud-panel flex flex-col gap-3 p-3">
 				<ItemInfo :item="item" />
 				<div class="text-sm text-muted-foreground">
@@ -51,7 +51,7 @@ const askBuy = (item: EconomyItem) => {
 					<p v-if="item.held">{{ $t("economy.held", { n: formatNumber(item.held) }) }}</p>
 				</div>
 				<div class="mt-auto space-y-2">
-					<p v-if="lockReason(item)" class="text-sm text-destructive">{{ lockReason(item) }}</p>
+					<p v-if="lockReason(item)" class="text-sm text-destructive-foreground">{{ lockReason(item) }}</p>
 					<Button size="sm" :disabled="busy || Boolean(lockReason(item))" @click="askBuy(item)">
 						{{ $t("economy.buy") }}
 					</Button>

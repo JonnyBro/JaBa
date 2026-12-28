@@ -112,7 +112,7 @@ const selectedUser = ref<string | null>(null);
 
 	<div v-else-if="warns.data.value" class="space-y-6">
 		<form class="space-y-6" @submit.prevent="save.mutate()">
-			<section class="hud-panel grid gap-4 p-4 sm:grid-cols-2">
+			<section class="hud-panel grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
 				<h2 class="hud-title text-lg sm:col-span-2">{{ $t("warns.settingsTitle") }}</h2>
 
 				<div class="space-y-2">

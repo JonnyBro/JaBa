@@ -103,7 +103,7 @@ const removeRemind = useMutation({
 				<SectionTitle :title="$t('profile.reminds')" :subtitle="$t('profile.remindsHint')" />
 
 				<form
-					class="hud-panel grid gap-3 p-4 sm:grid-cols-2 sm:items-end lg:grid-cols-[1fr_14rem_11rem_auto]"
+					class="hud-panel grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:items-end lg:grid-cols-[1fr_14rem_11rem_auto]"
 					@submit.prevent="addRemind.mutate()"
 				>
 					<div class="space-y-1 sm:col-span-2 lg:col-span-1">
@@ -185,7 +185,7 @@ const removeRemind = useMutation({
 				<SectionTitle :title="$t('profile.economy')" :subtitle="$t('profile.economyHint')" />
 
 				<EmptyState v-if="!profile.data.value.servers.length" :title="$t('profile.noEconomy')" />
-				<div v-else class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				<div v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 					<RouterLink
 						v-for="server in profile.data.value.servers"
 						:key="server.id"
