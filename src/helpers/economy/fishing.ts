@@ -60,18 +60,33 @@ export const castLine = async (member: MemberRef & FishingData) => {
 	return claimed ? luckOf(currentRod(member), bait) : null;
 };
 
+/** Fish from the market goes to the basket, the collection only counts what the member caught */
+export const giveFish = async (member: Pick<MemberRef, "_id">, kind: string, quantity: number) => {
+	const increase = () =>
+		updateMember({ _id: member._id, "fish.kind": kind } as QueryFilter<IMemberSchema>, {
+			$inc: { "fish.$.held": quantity },
+		});
+	if ((await increase()).modifiedCount) return;
+
+	const added = await updateMember({ _id: member._id, "fish.kind": { $ne: kind } } as QueryFilter<IMemberSchema>, {
+		$push: { fish: { kind, held: quantity, caught: 0, best: 0 } },
+	});
+	// Someone has just added the same fish
+	if (!added.modifiedCount) await increase();
+};
+
 export const catchFish = async (member: MemberRef & FishData, luck: number) => {
 	const { kind, grams } = rollFish(luck);
 	const known = member.fish.find(entry => entry.kind === kind);
 
-	if (known)
-		await updateMember({ _id: member._id, "fish.kind": kind } as QueryFilter<IMemberSchema>, {
-			$inc: { "fish.$.held": 1, "fish.$.caught": 1 },
-			$max: { "fish.$.best": grams },
-		});
-	else await updateMember({ _id: member._id }, { $push: { fish: { kind, held: 1, caught: 1, best: grams } } });
+	await giveFish(member, kind, 1);
+	await updateMember({ _id: member._id, "fish.kind": kind } as QueryFilter<IMemberSchema>, {
+		$inc: { "fish.$.caught": 1 },
+		$max: { "fish.$.best": grams },
+	});
 
-	return { kind, grams, isNew: !known, isRecord: !!known && grams > known.best };
+	// Bought fish has an entry too, but with nothing caught
+	return { kind, grams, isNew: !known?.caught, isRecord: !!known?.caught && grams > known.best };
 };
 
 /** Returns the credits for the whole basket, 0 if it's empty or has just changed */

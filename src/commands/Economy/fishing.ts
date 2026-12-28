@@ -6,7 +6,6 @@ import {
 	FISH_IDS,
 	FishId,
 	isBait,
-	isFish,
 	isPaidBait,
 	PAID_BAITS,
 	PaidBait,
@@ -169,7 +168,7 @@ const renderShop = async (interaction: Interaction, status?: string) => {
 
 const renderCollection = async (interaction: Interaction) => {
 	const memberData = await getMember(interaction);
-	const caught = new Map(memberData.fish.map(entry => [entry.kind, entry]));
+	const caught = new Map(memberData.fish.filter(entry => entry.caught > 0).map(entry => [entry.kind, entry]));
 
 	const t = createT(interaction, "economy/fishing");
 	const describe = async (id: FishId) => {
@@ -189,7 +188,7 @@ const renderCollection = async (interaction: Interaction) => {
 		}),
 	);
 
-	const found = memberData.fish.filter(entry => isFish(entry.kind)).length;
+	const found = FISH_IDS.filter(id => caught.has(id)).length;
 	const progress = await t("FOUND", { found, total: FISH_IDS.length });
 	const container = createContainer()
 		.addTextDisplayComponents(createText(`## 📖 ${await t("COLLECTION")}\n-# ${progress}`))

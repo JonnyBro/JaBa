@@ -12,6 +12,7 @@ export const CREDIT_SOURCES = [
 	"jobs",
 	"pets",
 	"fishing",
+	"market",
 	"role",
 	"profile",
 	"levels",

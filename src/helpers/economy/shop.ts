@@ -49,7 +49,7 @@ export const withLock = async <T>(key: string, fn: () => Promise<T>): Promise<T 
 	}
 };
 
-const addToInventory = async (member: MemberRef, itemId: Types.ObjectId, quantity: number) => {
+export const addToInventory = async (member: MemberRef, itemId: Types.ObjectId, quantity: number) => {
 	const increase = () =>
 		updateMember({ _id: member._id, "inventory.item": itemId } as QueryFilter<IMemberSchema>, {
 			$inc: { "inventory.$.quantity": quantity },
@@ -64,7 +64,7 @@ const addToInventory = async (member: MemberRef, itemId: Types.ObjectId, quantit
 	if (!added.modifiedCount) await increase();
 };
 
-const takeFromInventory = async (member: MemberRef, itemId: Types.ObjectId, quantity: number) => {
+export const takeFromInventory = async (member: MemberRef, itemId: Types.ObjectId, quantity: number) => {
 	const result = await updateMember(
 		{ _id: member._id, inventory: { $elemMatch: { item: itemId, quantity: { $gte: quantity } } } },
 		{ $inc: { "inventory.$.quantity": -quantity } },
@@ -268,11 +268,11 @@ export const describeType = async (context: Interaction, item: ShopItem) => {
 	});
 };
 
-export const paginate = <T>(entries: T[], page: number) => {
-	const pages = Math.max(Math.ceil(entries.length / PAGE_SIZE), 1);
+export const paginate = <T>(entries: T[], page: number, size = PAGE_SIZE) => {
+	const pages = Math.max(Math.ceil(entries.length / size), 1);
 	const current = Math.min(Math.max(page, 0), pages - 1);
 
-	return { page: current, pages, slice: entries.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE) };
+	return { page: current, pages, slice: entries.slice(current * size, (current + 1) * size) };
 };
 
 /** Arrows around a disabled page counter, the ids differ so all three fit in one row */

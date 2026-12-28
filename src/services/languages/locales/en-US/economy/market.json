@@ -1,0 +1,69 @@
+{
+	"DESCRIPTION": "Buy and sell items and fish with other members",
+	"USAGE": "",
+	"EXAMPLES": "market",
+
+	"TITLE": "Market",
+	"HINT": "🏷️ fixed price, 🔨 auction",
+	"CASH": "Cash on hand: {{credits}}",
+	"EMPTY": "Nothing for sale yet",
+	"MINE": "My lots",
+	"ALL": "All lots",
+	"SELL": "Sell something",
+	"BACK": "Back",
+
+	"SELLER": "Seller: {{user}}",
+	"PRICE": "Price: {{credits}}",
+	"START_PRICE": "Starting price: {{credits}}",
+	"BID": "Highest bid: {{credits}}",
+	"MIN_BID": "Minimum bid: {{credits}}",
+	"YOU_LEAD": "Your bid is the highest. If someone outbids it, you'll get the credits back",
+	"PAYOUT": "You'll get {{credits}} after the fee",
+	"ENDS": "Ends {{time}}",
+	"BUY": "Buy",
+	"CUSTOM_BID": "Custom bid",
+	"YOUR_BID": "Your bid",
+	"CANCEL": "Take off sale",
+
+	"SELL_HINT": "The market takes {{fee}}% of every sale. You can have up to {{max}} lots at once",
+	"NO_GOODS": "You have nothing to sell. Fish and items from the shop can go here",
+	"SELECT_GOODS": "Pick what to sell",
+	"TYPE": "How to sell",
+	"TYPE_SALE": "Fixed price",
+	"TYPE_SALE_HINT": "For 7 days, the first buyer gets it",
+	"TYPE_AUCTION": "Auction",
+	"TYPE_AUCTION_HINT": "For 24 hours, the highest bid wins",
+	"QUANTITY": "Quantity",
+	"LOT_PRICE": "Price for the whole lot",
+
+	"CREATED": "The lot is on the market",
+	"BID_PLACED": "Your bid is accepted, the credits are already taken",
+	"BOUGHT": "You bought {{item}}",
+	"CANCELLED": "The lot is off sale, everything is back with you",
+
+	"TRANSACTION_BUY": "Market: {{item}}",
+	"TRANSACTION_BID": "Bid: {{item}}",
+	"TRANSACTION_SOLD": "Sold: {{item}}",
+	"TRANSACTION_REFUND": "Bid or payment returned",
+
+	"DM": {
+		"SOLD": "You sold {{item}} for {{credits}} after the fee. Server: {{server}}",
+		"OUTBID": "Someone bid {{credits}} on {{item}}, more than you did. Your credits are back. Server: {{server}}",
+		"WON": "You won the auction for {{item}} with a bid of {{credits}}. Server: {{server}}",
+		"EXPIRED": "Nobody bought {{item}}, it's back with you. Server: {{server}}"
+	},
+
+	"ERRORS": {
+		"BUSY": "Hold on, I'm still busy with your last action",
+		"NOT_HELD": "You don't have that many",
+		"TOO_MANY": "You can have up to {{max}} lots at once",
+		"GONE": "This lot is already closed or has just changed",
+		"OWN": "This is your own lot",
+		"LEADING": "Your bid is already the highest",
+		"LOW_BID": "The bid is too low",
+		"LIMIT": "You can't hold that many of this item",
+		"NOT_ENOUGH": "You don't have enough credits on hand",
+		"HAS_BID": "This lot already has a bid or is closed",
+		"NUMBER": "Enter a whole number from 1 to 10000000"
+	}
+}

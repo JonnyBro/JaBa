@@ -1,7 +1,9 @@
 import { updateMember } from "@/helpers/economy/economy.js";
 import { getUsername } from "@/helpers/functions.js";
+import { removeLots } from "@/helpers/economy/market.js";
 import { getShopItems, isInventoryItem } from "@/helpers/economy/shop.js";
 import { canWarn } from "@/helpers/moderation/warns.js";
+import MarketLotModel from "@/models/MarketLotModel.js";
 import MemberModel from "@/models/MemberModel.js";
 import UserModel from "@/models/UserModel.js";
 import { recordCredits } from "@/services/economy-stats/index.js";
@@ -237,6 +239,7 @@ export default async function membersRoutes(fastify: FastifyInstance) {
 
 		if (target.user.bot) return fail(reply, 400, "Bots don't take part in the economy");
 
+		await removeLots(req.guild, { sellerId: target.id });
 		await MemberModel.deleteOne({ guildID: req.guild.id, id: target.id });
 		await logAction(req, req.guild.id, {
 			action: "member.reset",
@@ -247,6 +250,7 @@ export default async function membersRoutes(fastify: FastifyInstance) {
 	});
 
 	fastify.post("/economy/reset", async (req, reply) => {
+		await MarketLotModel.deleteMany({ guildId: req.guild.id });
 		const { deletedCount } = await MemberModel.deleteMany({ guildID: req.guild.id });
 
 		await logAction(req, req.guild.id, { action: "economy.reset", details: { members: deletedCount } });

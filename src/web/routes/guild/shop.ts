@@ -1,3 +1,4 @@
+import { removeLots } from "@/helpers/economy/market.js";
 import { addStarterItems } from "@/helpers/economy/shop-starter.js";
 import { getShopItems, isInventoryItem, MAX_SHOP_ITEMS } from "@/helpers/economy/shop.js";
 import { isInt } from "@/helpers/functions.js";
@@ -175,6 +176,8 @@ export default async function shopRoutes(fastify: FastifyInstance) {
 
 		// Bought roles stay with their owners, only inventory copies go away with the item
 		await MemberModel.updateMany({ guildID: req.guild.id }, { $pull: { inventory: { item: item._id } } });
+
+		await removeLots(req.guild, { goods: `item:${itemId}` });
 
 		await logAction(req, req.guild.id, { action: "shop.delete", target: { id: itemId, name: item.name } });
 
